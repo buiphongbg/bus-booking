@@ -10,7 +10,13 @@
         <div id="page-container">
             @include('layouts.header')
 
-            @yield('content')
+            <div id="inner-container">
+                @include('layouts.side_bar')
+
+                @yield('content')
+
+                @include('layouts.footer')
+            </div>
 
         </div>
         <!-- Scroll to top link, check main.js - scrollToTop() -->
