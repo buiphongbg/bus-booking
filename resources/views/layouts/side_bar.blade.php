@@ -15,10 +15,40 @@
             <li>
                 <a href="index.html" class="active"><i class="fa fa-fire"></i>Dashboard</a>
             </li>
+
+            @can('can bus_drivers')
             <li>
                 <a href="page_ui_elements.html"><i class="fa fa-glass"></i>Bus Driver Management</a>
             </li>
-            
+            @endcan
+
+            @can('can branches')
+            <li>
+                <a href="#"><i class="fa fa-th-list"></i>Branch Management</a>
+                <ul>
+                    <li>
+                        <a href="{{ route('branches.index') }}"><i class="fa fa-file-text"></i>Listing</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('branches.create') }}"><i class="fa fa-exclamation-triangle"></i>Create Branch</a>
+                    </li>
+                </ul>
+            </li>
+            @endcan
+
+            @can('can users')
+            <li>
+                <a href="#"><i class="fa fa-th-list"></i>User Management</a>
+                <ul>
+                    <li>
+                        <a href="{{ route('users.index') }}"><i class="fa fa-file-text"></i>Listing</a>
+                    </li>
+                    <li>
+                        <a href="{{ route('users.create') }}"><i class="fa fa-exclamation-triangle"></i>Create User</a>
+                    </li>
+                </ul>
+            </li>
+            @endcan
         </ul>
     </nav>
     <!-- END Primary Navigation -->

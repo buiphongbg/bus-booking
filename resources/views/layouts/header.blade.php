@@ -237,8 +237,11 @@
                 
                 <li class="divider"></li>
                 <li>
-                    <a href="page_login.html"><i class="fa fa-lock"></i> Log out</a>
+                    <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i class="fa fa-lock"></i> Log out</a>
                 </li>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                      @csrf 
+                </form>
             </ul>
         </li>
         <!-- END User Menu -->
