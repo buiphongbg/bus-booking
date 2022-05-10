@@ -5,14 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Branch extends Model
+class Route extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'location',
-        'address',
-        'city',
-        'phone'
+        'start', 'end', 'stop_by', 'start_time', 'quantity', 'status'
     ];
 }

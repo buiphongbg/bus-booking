@@ -7,7 +7,8 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 
 use App\Models\User;
-use App\Models\Branch;
+use App\Models\Location;
+use App\Models\BusType;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
@@ -25,26 +26,13 @@ class RolesAndPermissionsSeeder extends Seeder
         Permission::create(['name' => 'can users']);
         Permission::create(['name' => 'can bus_drivers']);
         Permission::create(['name' => 'can customers']);
-        Permission::create(['name' => 'can branches']);
-        // Permission::create(['name' => 'delete articles']);
-        // Permission::create(['name' => 'publish articles']);
+        Permission::create(['name' => 'can locations']);
+        Permission::create(['name' => 'can bustypes']);
         Permission::create(['name' => 'can booking']);
 
-        // create roles and assign created permissions
-
-        // this can be done as separate statements
-        $role = Role::create(['name' => 'agent']);
-        $role->givePermissionTo('can booking');
-        $manager = User::create([
-            'name' => 'Agent 01',
-            'email' => 'agent_01@gmail.com',
-            'password' => bcrypt('123456'),
-        ]);
-        $manager->assignRole($role);
-        
         // or may be done by chaining
         $role = Role::create(['name' => 'manager'])
-            ->givePermissionTo(['can users', 'can bus_drivers', 'can branches']);
+            ->givePermissionTo(['can users', 'can bus_drivers', 'can locations', 'can bustypes']);
         $manager = User::create([
             'name' => 'Manager 01',
             'email' => 'manager_01@gmail.com',
@@ -61,12 +49,69 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         $admin->assignRole($role);
 
-        Branch::create([
-            'location' => 'Văn phòng Hồ Chí Minh',
+        BusType::create([
+            'name' => 'Xe Khach',
+            'seat_quantity' => 44
+        ]);
+
+        BusType::create([
+            'name' => 'Xe VIP',
+            'seat_quantity' => 33
+        ]);
+
+        Location::create([
+            'name' => 'Văn phòng Hồ Chí Minh',
+            'loc_id' => 1,
             'address' => '161 Nguyễn Cư Trinh, Quận 1',
             'city' => 'Tp Hồ Chí Minh',
             'phone' => '(028)3920 5653 - (028)3920 9665'
         ]);
+
+        Location::create([
+            'name' => 'Văn phòng Phan Thiết',
+            'loc_id' => 2,
+            'address' => '133 Tôn Đức Thắng',
+            'city' => 'Tp Phan Thiết',
+            'phone' => '(0252) 3833 277 - (0252) 3833 270 - (0252) 3847 560'
+        ]);
+
+        Location::create([
+            'name' => 'Văn phòng Mũi Né',
+            'loc_id' => 2,
+            'address' => '16 Huỳnh Tấn Phát',
+            'city' => 'Tp Phan Thiết',
+            'phone' => '(0252) 3833 277 - (0252) 3833 270 - (0252) 3847 560'
+        ]);
+
+        Location::create([
+            'name' => 'Văn phòng Diên Khánh',
+            'loc_id' => 3,
+            'address' => '55 Chất Đốt',
+            'city' => 'Huyện Diên Khánh',
+            'phone' => '(0258) 3850 925 - (0258) 3850 042'
+        ]);
+
+        Location::create([
+            'name' => 'Văn phòng Nha Trang',
+            'loc_id' => 3,
+            'address' => '14A Trần Hưng Đạo',
+            'city' => 'Tp Nha Trang',
+            'phone' => '(0258) 3527 525 - (0258) 3522 373'
+        ]);
+
+        $role = Role::create(['name' => 'agent']);
+        $role->givePermissionTo('can booking');
+
+        $locations = Location::get();
+        foreach($locations as $item){
+            $agent = User::create([
+                'name' => 'Agent '. $item->location,
+                'email' => 'agent_'. $item->id .'@gmail.com',
+                'password' => bcrypt('123456'),
+                'location_id' => $item->id
+            ]);
+            $agent->assignRole($role);
+        }
         
     }
 }
