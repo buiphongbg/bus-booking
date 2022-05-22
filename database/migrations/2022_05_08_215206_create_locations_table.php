@@ -15,7 +15,9 @@ class CreateLocationsTable extends Migration
     {
         Schema::create('locations', function (Blueprint $table) {
             $table->id();
+            $table->string('code');
             $table->integer('loc_id');
+            $table->boolean('main')->default(true);
             $table->string('name')->nullable();
             $table->string('address')->nullable();
             $table->string('city')->nullable();

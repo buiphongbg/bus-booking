@@ -11,7 +11,7 @@
         </ul>
         <!-- END Navigation info -->
 
-        <h5><u>Location:</u> {{ $user->location->name }}</h5>
+        <h5><small>Current Location:</small> {{ $user->location->name }}</h5>
         <!-- Text Inputs -->
         <form action="" method="post" class="form-horizontal form-box">
 

@@ -60,7 +60,8 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
 
         Location::create([
-            'name' => 'Văn phòng Hồ Chí Minh',
+            'code' => 'SG',
+            'name' => 'Hồ Chí Minh',
             'loc_id' => 1,
             'address' => '161 Nguyễn Cư Trinh, Quận 1',
             'city' => 'Tp Hồ Chí Minh',
@@ -68,7 +69,8 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
 
         Location::create([
-            'name' => 'Văn phòng Phan Thiết',
+            'code' => 'PT',
+            'name' => 'Phan Thiết',
             'loc_id' => 2,
             'address' => '133 Tôn Đức Thắng',
             'city' => 'Tp Phan Thiết',
@@ -76,23 +78,28 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
 
         Location::create([
-            'name' => 'Văn phòng Mũi Né',
+            'code' => 'MN',
+            'name' => 'Mũi Né',
             'loc_id' => 2,
+            'main' => false,
             'address' => '16 Huỳnh Tấn Phát',
             'city' => 'Tp Phan Thiết',
             'phone' => '(0252) 3833 277 - (0252) 3833 270 - (0252) 3847 560'
         ]);
 
         Location::create([
-            'name' => 'Văn phòng Diên Khánh',
+            'code' => 'DK',
+            'name' => 'Diên Khánh',
             'loc_id' => 3,
-            'address' => '55 Chất Đốt',
+            'main' => false,
+            'address' => '175 Lac Long Quan',
             'city' => 'Huyện Diên Khánh',
             'phone' => '(0258) 3850 925 - (0258) 3850 042'
         ]);
 
         Location::create([
-            'name' => 'Văn phòng Nha Trang',
+            'code' => 'NT',
+            'name' => 'Nha Trang',
             'loc_id' => 3,
             'address' => '14A Trần Hưng Đạo',
             'city' => 'Tp Nha Trang',

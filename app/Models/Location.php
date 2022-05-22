@@ -9,5 +9,11 @@ class Location extends Model
 {
     use HasFactory;
 
-    
+    protected $fillable = [
+        'code', 'name', 'loc_id', 'main', 'address', 'city', 'phone'
+    ];
+
+    public function getLocation(){
+        return $this->name;
+    }
 }

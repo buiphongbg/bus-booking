@@ -12,4 +12,5 @@ class Route extends Model
     protected $fillable = [
         'start', 'end', 'stop_by', 'start_time', 'quantity', 'status'
     ];
+
 }
