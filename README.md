@@ -1,29 +1,25 @@
-# README #
+## Config Requirement:
+- PHP 7.4 - 8.0
 
-This README would normally document whatever steps are necessary to get your application up and running.
 
-### What is this repository for? ###
+## Install instructions
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+Follow by step below:
 
-### How do I get set up? ###
+- #composer install
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-### Contribution guidelines ###
+## Contributing
 
-* Writing tests
-* Code review
-* Other guidelines
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-### Who do I talk to? ###
+## License
 
-* Repo owner or admin
-* Other community or team contact
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
