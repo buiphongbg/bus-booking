@@ -15,10 +15,10 @@ class BranchSeeder extends Seeder
     public function run()
     {
         Branch::create([
-            'location' => 'Văn phòng Hồ Chí Minh',
-            'address' => '161 Nguyễn Cư Trinh, Quận 1',
-            'city' => 'Tp Hồ Chí Minh',
-            'phone' => '(028)3920 5653 - (028)3920 9665'
+            'location' => '',
+            'address' => '',
+            'city' => '',
+            'phone' => '4803297930'
         ]);
     }
 }
