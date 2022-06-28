@@ -68,5 +68,6 @@ Route::middleware('auth')->group(function () {
     Route::resource('locations', LocationController::class);
 
     Route::resource('booking', BookingController::class);
-    
+
+    // Route::post('/booking/step1/post', [BookingController::class, ''])->name();
 });

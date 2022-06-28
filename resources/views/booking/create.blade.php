@@ -22,7 +22,8 @@
                 <div class="form-group">
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Noi Di</label>
                     <div class="col-md-2">
-                        <select id="example-select-chosen" name="example-select-chosen" class="form-control">
+                        <select id="from-select-chosen" name="from-select-chosen" class="form-control">
+                            <option value="0">Chon noi di</option> 
                             @foreach($locations as $localItem)
                                 <option value="{{ $localItem->id }}" 
                                         @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
@@ -32,18 +33,18 @@
                     </div>
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Noi Den</label>
                     <div class="col-md-2">
-                        <select id="example-select-chosen" name="example-select-chosen" class="form-control">
-                            <option>Ho Chi Minh</option>
-                            <option>Phan Thiet</option>
-                            <option>Mui Ne</option>
-                            <option>Dien Khanh</option>
-                            <option>Nha Trang</option>
+                        <select id="to-select-chosen" name="to-select-chosen" class="form-control">
+                            <option value="0">Chon noi den</option> 
+                            @foreach($locations as $localItem)
+                                <option value="{{ $localItem->id }}" 
+                                        @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
+                            @endforeach
                         </select>
                        
                     </div>
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Loai Xe</label>
                     <div class="col-md-2">
-                        <select id="example-select-chosen" name="example-select-chosen" class="form-control">
+                        <select id="bus-select-chosen" name="example-select-chosen" class="form-control">
                             @foreach($busTypes as $busItem)
                                 <option value="{{ $busItem->id }}">{{ $busItem->name }}</option>
                             @endforeach
@@ -56,26 +57,28 @@
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Ngay Di</label>
                     <div class="col-md-2">
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                            <input type="text" id="example-input-datepicker2" name="example-input-datepicker2" class="form-control">
+                            <input type="text" id="khoihanh-input-datepicker2" name="khoihanh-input-datepicker2" class="form-control">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
                    
                     <label class="control-label col-md-1" for="example-input-timepicker">Chon Gio Di</label>
                     <div class="col-md-2">
-                        <div class="input-group bootstrap-timepicker">
-                            <input type="text" id="example-input-timepicker" name="example-input-timepicker" class="form-control input-timepicker">
-                            <span class="input-group-addon"><i class="fa fa-clock-o"></i></span>
-                        </div>
+                        <select id="hour-select-choosen" name="hour-select-choosen" class="form-control">
+                        </select>
                     </div>
                     <div class="col-md-6"></div>
                 </div>
                 
+                <div class="form-group">
+                    <div class="col-md-12">
+                        Gia ve: <span id="gia-ve-xe"></span>
+                    </div>
+                </div>
 
                 <div class="form-group form-actions">
                     <div class="col-md-10 col-md-offset-1">
                         <input type="submit" class="btn btn-success" value="Submit">
-                        
                     </div>
                 </div>
             </div>
@@ -85,3 +88,65 @@
 
 <!-- END Inner Container -->
 @stop
+
+@push('scripts')
+    <script>
+        $(document).ready(function(){
+            $('#from-select-chosen').change(function(){
+                let from_id = $('#from-select-chosen').val();
+                $.ajax({
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    url : "{{ route('location.ajax.get_all_to') }}",
+                    data : {'from_id' : from_id},
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(result){
+                        $('#to-select-chosen').empty();
+                        $('#to-select-chosen').append($('<option>',{
+                            value: "0",
+                            text : "Chon noi den"
+                        }));
+                        result.forEach(element => {
+                            $('#to-select-chosen').append($('<option>',
+                            {
+                                value: element.id,
+                                text : element.name
+                            }));
+                        });
+                    }
+                });
+            });
+
+            $('#to-select-chosen').change(function(){
+                let from_id = $('#from-select-chosen').val();
+                let to_id = $('#to-select-chosen').val();
+
+                $.ajax({
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    url : "{{ route('tuyen_hour.ajax.get_all') }}",
+                    data : {'from_id' : from_id, 'to_id': to_id},
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(result){
+                        console.log(result);
+                        if(null != result){
+                            $('#hour-select-choosen').empty();
+                            result.forEach(element => {
+                                $('#hour-select-choosen').append($('<option>',
+                                {
+                                    value: element.id,
+                                    text : element.hour
+                                }));
+                            });
+                        }
+                    }
+                });
+            });
+
+        });
+    </script>
+@endpush

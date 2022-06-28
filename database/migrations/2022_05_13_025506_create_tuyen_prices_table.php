@@ -15,12 +15,11 @@ class CreateTuyenPricesTable extends Migration
     {
         Schema::create('tuyen_prices', function (Blueprint $table) {
             $table->id();
-            $table->integer('from');
-            $table->integer('to');
+            $table->integer('tuyen_id');
             $table->integer('bus_type_id');
-            $table->date('special_date')->nullable();
-            $table->string('price_code')->nullable();
-            $table->double('price');
+            $table->double('reg_price');
+            //$table->integer('holiday_id');
+            $table->double('special_price');
             $table->timestamps();
         });
     }

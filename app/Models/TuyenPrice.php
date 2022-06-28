@@ -9,15 +9,7 @@ class TuyenPrice extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['from', 'to', 'bus_type_id', 'special_date', 'price_code', 'price'];
-
-    public function fromLocation(){
-        $this->belongsTo(Location::class, 'from', 'id');
-    }
-
-    public function toLocation(){
-        $this->belongsTo(Location::class, 'to', 'id');
-    }
+    protected $fillable = ['tuyen_id', 'bus_type_id', 'reg_price', 'special_price'];
 
     public function busType(){
         $this->belongsTo(BusType::class, 'bus_type_id', 'id');

@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\MainController;
+use App\Http\Controllers\LocationController;
+use App\Http\Controllers\TuyenHourController;
 
 use App\Models\Location;
 use App\Models\Tuyen;
@@ -44,6 +46,9 @@ Route::get('test/locations', function(){
         }
     }*/
 });
+
+Route::post('/location/ajax/getAllTo', [LocationController::class, 'ajaxGetAllTo'])->name('location.ajax.get_all_to');
+Route::post('/tuyen-hour/ajax/getAll', [TuyenHourController::class, 'ajaxGetAll'])->name('tuyen_hour.ajax.get_all');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [MainController::class, 'dashboard'])->name('dashboard');

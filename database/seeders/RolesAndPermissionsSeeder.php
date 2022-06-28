@@ -60,50 +60,40 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
 
         Location::create([
-            'code' => 'SG',
-            'name' => 'Hồ Chí Minh',
+            'code' => 'New Mexico',
+            'name' => 'NM',
             'loc_id' => 1,
-            'address' => '161 Nguyễn Cư Trinh, Quận 1',
-            'city' => 'Tp Hồ Chí Minh',
-            'phone' => '(028)3920 5653 - (028)3920 9665'
+            'address' => '123 abc',
+            'city' => 'New Mexico',
+            'phone' => '4803297930'
         ]);
 
         Location::create([
-            'code' => 'PT',
-            'name' => 'Phan Thiết',
+            'code' => 'DL',
+            'name' => 'Dallas',
             'loc_id' => 2,
-            'address' => '133 Tôn Đức Thắng',
-            'city' => 'Tp Phan Thiết',
-            'phone' => '(0252) 3833 277 - (0252) 3833 270 - (0252) 3847 560'
+            'address' => '',
+            'city' => 'Dallas',
+            'phone' => '4803297930'
         ]);
 
         Location::create([
-            'code' => 'MN',
-            'name' => 'Mũi Né',
+            'code' => 'HT',
+            'name' => 'Houston',
             'loc_id' => 2,
             'main' => false,
-            'address' => '16 Huỳnh Tấn Phát',
-            'city' => 'Tp Phan Thiết',
-            'phone' => '(0252) 3833 277 - (0252) 3833 270 - (0252) 3847 560'
+            'address' => '2345 sdsdfsdf',
+            'city' => 'Houston',
+            'phone' => '4803297930'
         ]);
 
         Location::create([
-            'code' => 'DK',
-            'name' => 'Diên Khánh',
+            'code' => 'CA',
+            'name' => 'California',
             'loc_id' => 3,
-            'main' => false,
-            'address' => '175 Lac Long Quan',
-            'city' => 'Huyện Diên Khánh',
-            'phone' => '(0258) 3850 925 - (0258) 3850 042'
-        ]);
-
-        Location::create([
-            'code' => 'NT',
-            'name' => 'Nha Trang',
-            'loc_id' => 3,
-            'address' => '14A Trần Hưng Đạo',
-            'city' => 'Tp Nha Trang',
-            'phone' => '(0258) 3527 525 - (0258) 3522 373'
+            'address' => '123 abc',
+            'city' => 'California',
+            'phone' => '4803297930'
         ]);
 
         $role = Role::create(['name' => 'agent']);
@@ -119,6 +109,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ]);
             $agent->assignRole($role);
         }
+        
         
     }
 }

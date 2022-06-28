@@ -12,7 +12,7 @@
     <!-- END Mobile Navigation -->
 
     <!-- Logo -->
-    <a href="index.html" class="navbar-brand"><img src="{{ asset('img/logotamhanh_sm.png') }}" alt="Tamhanh Travel" height="30"></a>
+    <a href="index.html" class="navbar-brand"><img src="{{ asset('img/logo.png') }}" alt=" Travel" height="30"></a>
 
     <!-- Loading Indicator, Used for demostrating how loading of widgets could happen, check main.js - uiDemo() -->
     <div id="loading" class="pull-left"><i class="fa fa-certificate fa-spin"></i></div>
@@ -62,7 +62,7 @@
                 <li class="li-hover">
                     <div class="media">
                         <a class="pull-left" href="javascript:void(0)">
-                            <img src="img/placeholders/image_dark_64x64.png" alt="fakeimg">
+                            <img src="/uadmin/img/placeholders/image_dark_64x64.png" alt="fakeimg">
                         </a>
                         <div class="media-body">
                             <h6 class="media-heading"><a href="javascript:void(0)">Michael</a><span class="label label-info">just now</span></h6>
@@ -74,7 +74,7 @@
                 <li class="li-hover">
                     <div class="media">
                         <a class="pull-left" href="javascript:void(0)">
-                            <img src="img/placeholders/image_dark_64x64.png" alt="fakeimg">
+                            <img src="/uadmin/img/placeholders/image_dark_64x64.png" alt="fakeimg">
                         </a>
                         <div class="media-body">
                             <h6 class="media-heading"><a href="javascript:void(0)">Monica</a><span class="label label-info">3 min ago</span></h6>
@@ -86,7 +86,7 @@
                 <li class="li-hover">
                     <div class="media">
                         <a class="pull-left" href="javascript:void(0)">
-                            <img src="img/placeholders/image_dark_64x64.png" alt="fakeimg">
+                            <img src="/uadmin/img/placeholders/image_dark_64x64.png" alt="fakeimg">
                         </a>
                         <div class="media-body">
                             <h6 class="media-heading"><a href="javascript:void(0)">Steven</a><span class="label label-info">45 min ago</span></h6>
@@ -98,7 +98,7 @@
                 <li class="li-hover">
                     <div class="media">
                         <a class="pull-left" href="javascript:void(0)">
-                            <img src="img/placeholders/image_dark_64x64.png" alt="fakeimg">
+                            <img src="/uadmin/img/placeholders/image_dark_64x64.png" alt="fakeimg">
                         </a>
                         <div class="media-body">
                             <h6 class="media-heading"><a href="javascript:void(0)">Tim</a><span class="label label-info">1 hour ago</span></h6>
@@ -125,7 +125,7 @@
                 <li class="new-on">
                     <div class="media">
                         <a class="pull-left" href="javascript:void(0)">
-                            <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                            <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                         </a>
                         <div class="media-body">
                             <h6 class="media-heading"><a href="javascript:void(0)">George</a><span class="label label-success">2 min ago</span></h6>
@@ -137,7 +137,7 @@
                 <li>
                     <div class="media">
                         <a class="pull-left" href="javascript:void(0)">
-                            <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                            <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                         </a>
                         <div class="media-body">
                             <h6 class="media-heading"><a href="javascript:void(0)">Mike</a><span class="label label-default">6 hours ago</span></h6>
@@ -149,7 +149,7 @@
                 <li>
                     <div class="media">
                         <a class="pull-left" href="javascript:void(0)">
-                            <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                            <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                         </a>
                         <div class="media-body">
                             <h6 class="media-heading"><a href="javascript:void(0)">Julia</a><span class="label label-default">1 day ago</span></h6>
@@ -223,7 +223,7 @@
 
         <!-- User Menu -->
         <li class="dropdown pull-right dropdown-user">
-            <a href="javascript:void(0)" class="dropdown-toggle" data-toggle="dropdown"><img src="img/template/avatar.png" alt="avatar"> <b class="caret"></b></a>
+            <a href="javascript:void(0)" class="dropdown-toggle" data-toggle="dropdown"><img src="/uadmin/img/template/avatar.png" alt="avatar"> <b class="caret"></b></a>
             <ul class="dropdown-menu">
                 <!-- Just a button demostrating how loading of widgets could happen, check main.js- - uiDemo() -->
                 <li>

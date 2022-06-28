@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Tuyen;
 use App\Models\TuyenHour;
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreTuyenHourRequest;
 use App\Http\Requests\UpdateTuyenHourRequest;
 
@@ -82,5 +84,30 @@ class TuyenHourController extends Controller
     public function destroy(TuyenHour $tuyenHour)
     {
         //
+    }
+
+    public function ajaxGetAll( Request $request ){
+        $from = $request->from_id;
+        $to = $request->to_id;
+        $tuyen = Tuyen::where('from', $from)
+                        ->where('to', $to)
+                        ->first();
+        if(isset($tuyen)){
+            $tuyen_id = 0;
+            if($tuyen->parent == 0){
+                $tuyen_id = $tuyen->id;
+            }else{
+                $tuyen_id = $tuyen->parent;
+            }
+
+            if($tuyen_id != 0){
+                return TuyenHour::where('tuyen_id', $tuyen_id)
+                                ->orderBy('hour')
+                                ->get();
+            }
+            return null;
+        }else{
+            return null;
+        }
     }
 }

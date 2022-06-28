@@ -531,7 +531,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin1</a>
                                         </li>
@@ -543,7 +543,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin2</a>
                                         </li>
@@ -555,7 +555,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin3</a>
                                         </li>
@@ -567,7 +567,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin4</a>
                                         </li>
@@ -579,7 +579,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin5</a>
                                         </li>
@@ -591,7 +591,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin6</a>
                                         </li>
@@ -603,7 +603,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin7</a>
                                         </li>
@@ -615,7 +615,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Admin8</a>
                                         </li>
@@ -634,7 +634,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod1</a>
                                         </li>
@@ -646,7 +646,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod2</a>
                                         </li>
@@ -658,7 +658,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod3</a>
                                         </li>
@@ -670,7 +670,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod4</a>
                                         </li>
@@ -682,7 +682,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod5</a>
                                         </li>
@@ -694,7 +694,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod6</a>
                                         </li>
@@ -706,7 +706,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod7</a>
                                         </li>
@@ -718,7 +718,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-rounded" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">Mod8</a>
                                         </li>
@@ -737,7 +737,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User1</a>
                                         </li>
@@ -749,7 +749,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User2</a>
                                         </li>
@@ -761,7 +761,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User3</a>
                                         </li>
@@ -773,7 +773,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User4</a>
                                         </li>
@@ -785,7 +785,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User5</a>
                                         </li>
@@ -797,7 +797,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User6</a>
                                         </li>
@@ -809,7 +809,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User7</a>
                                         </li>
@@ -821,7 +821,7 @@
                                                 </div>
                                             </div>
                                             <a href="javascript:void(0)" class="thumbnail">
-                                                <img src="img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
+                                                <img src="/uadmin/img/placeholders/image_light_64x64.png" class="img-circle" alt="fakeimg">
                                             </a>
                                             <a href="javascript:void(0)" class="thumbnail thumbnail-borderless text-center">User8</a>
                                         </li>

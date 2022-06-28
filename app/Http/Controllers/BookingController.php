@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\BusType;
 use App\Models\Location;
+
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +34,11 @@ class BookingController extends Controller
         $busTypes = BusType::all();
         $locations = Location::all();
         return view('booking.create', compact('user', 'busTypes', 'locations'));
+    }
+
+    public function createStep1Post()
+    {
+
     }
 
     /**

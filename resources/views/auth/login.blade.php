@@ -2,7 +2,7 @@
     <x-auth-card>
         <x-slot name="logo">
             <a href="/">
-                <img src="{{ asset('img/logotamhanh.png') }}" />
+                <img src="{{ asset('img/logo.png') }}" />
             </a>
         </x-slot>
 

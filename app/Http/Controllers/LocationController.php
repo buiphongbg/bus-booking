@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Location;
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreLocationRequest;
 use App\Http\Requests\UpdateLocationRequest;
 
@@ -82,5 +83,13 @@ class LocationController extends Controller
     public function destroy(Location $location)
     {
         //
+    }
+
+    public function ajaxGetAllTo(Request $request){
+        $query = "SELECT lo.id, lo.name FROM locations lo
+                WHERE lo.loc_id NOT IN (SELECT loc_id FROM locations WHERE id = ?)
+                AND lo.main = 1";
+
+        return \DB::select($query, [$request->from_id]);
     }
 }
