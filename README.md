@@ -1,6 +1,6 @@
 ## Config Requirement:
 - PHP 7.4 - 8.0
-- DB schema: 
+- DB schema: https://dbdiagram.io/d/625626c32514c979031d75bd
 
 ## Install instructions
 
