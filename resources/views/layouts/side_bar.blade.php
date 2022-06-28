@@ -16,21 +16,26 @@
                 <a href="index.html" class="active"><i class="fa fa-fire"></i>Dashboard</a>
             </li>
 
+            <li>
+                <a href="{{ route('booking.create') }}"><i class="fa fa-glass"></i>Dat ve</a>
+                <a href="{{ route('booking.index') }}"><i class="fa fa-glass"></i>Listing All</a>
+            </li>
+
             @can('can bus_drivers')
             <li>
                 <a href="page_ui_elements.html"><i class="fa fa-glass"></i>Bus Driver Management</a>
             </li>
             @endcan
 
-            @can('can branches')
+            @can('can locations')
             <li>
-                <a href="#"><i class="fa fa-th-list"></i>Branch Management</a>
+                <a href="#"><i class="fa fa-th-list"></i>Location Management</a>
                 <ul>
                     <li>
-                        <a href="{{ route('branches.index') }}"><i class="fa fa-file-text"></i>Listing</a>
+                        <a href="{{ route('locations.index') }}"><i class="fa fa-file-text"></i>Listing</a>
                     </li>
                     <li>
-                        <a href="{{ route('branches.create') }}"><i class="fa fa-exclamation-triangle"></i>Create Branch</a>
+                        <a href="{{ route('locations.create') }}"><i class="fa fa-exclamation-triangle"></i>Create Location</a>
                     </li>
                 </ul>
             </li>

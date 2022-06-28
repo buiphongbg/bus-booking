@@ -16,6 +16,7 @@
 
             @csrf
             <h4 class="form-box-header">Create Branch</h4>
+            <div></div>
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
