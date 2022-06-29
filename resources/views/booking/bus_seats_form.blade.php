@@ -1,0 +1,3 @@
+<div>
+    Seats form
+</div>

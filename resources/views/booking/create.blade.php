@@ -12,9 +12,17 @@
         <!-- END Navigation info -->
 
         <h5><small>Current Location:</small> {{ $user->location->name }}</h5>
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <!-- Text Inputs -->
-        <form action="" method="post" class="form-horizontal form-box">
-
+        <form action="" method="post" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
             <h4 class="form-box-header">Booking Form</h4>
             <div class="form-box-content">
@@ -22,34 +30,34 @@
                 <div class="form-group">
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Noi Di</label>
                     <div class="col-md-2">
-                        <select id="from-select-chosen" name="from-select-chosen" class="form-control">
-                            <option value="0">Chon noi di</option> 
+                        <select id="from-select-chosen" name="from_id" class="form-control">
+                            <option value="0">Chon noi di</option>
                             @foreach($locations as $localItem)
-                                <option value="{{ $localItem->id }}" 
+                                <option value="{{ $localItem->id }}"
                                         @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
                             @endforeach
                         </select>
-                       
+
                     </div>
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Noi Den</label>
                     <div class="col-md-2">
-                        <select id="to-select-chosen" name="to-select-chosen" class="form-control">
-                            <option value="0">Chon noi den</option> 
+                        <select id="to-select-chosen" name="to_id" class="form-control">
+                            <option value="0">Chon noi den</option>
                             @foreach($locations as $localItem)
-                                <option value="{{ $localItem->id }}" 
+                                <option value="{{ $localItem->id }}"
                                         @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
                             @endforeach
                         </select>
-                       
+
                     </div>
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Loai Xe</label>
                     <div class="col-md-2">
-                        <select id="bus-select-chosen" name="example-select-chosen" class="form-control">
+                        <select id="bus-select-chosen" name="bus_type_id" class="form-control">
                             @foreach($busTypes as $busItem)
                                 <option value="{{ $busItem->id }}">{{ $busItem->name }}</option>
                             @endforeach
                         </select>
-                       
+
                     </div>
                     <div class="col-md-3"></div>
                 </div>
@@ -57,19 +65,19 @@
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Ngay Di</label>
                     <div class="col-md-2">
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                            <input type="text" id="khoihanh-input-datepicker2" name="khoihanh-input-datepicker2" class="form-control">
+                            <input type="text" id="khoihanh-input-datepicker2" name="leave_date" class="form-control">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
-                   
+
                     <label class="control-label col-md-1" for="example-input-timepicker">Chon Gio Di</label>
                     <div class="col-md-2">
-                        <select id="hour-select-choosen" name="hour-select-choosen" class="form-control">
+                        <select id="hour-select-choosen" name="leave_time" class="form-control">
                         </select>
                     </div>
                     <div class="col-md-6"></div>
                 </div>
-                
+
                 <div class="form-group">
                     <div class="col-md-12">
                         Gia ve: <span id="gia-ve-xe"></span>
@@ -83,6 +91,9 @@
                 </div>
             </div>
         </form>
+        <div id="booking-seats-form" class="mt-4">
+
+        </div>
     </div>
     <!-- END Page Content -->
 
@@ -95,9 +106,6 @@
             $('#from-select-chosen').change(function(){
                 let from_id = $('#from-select-chosen').val();
                 $.ajax({
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
                     url : "{{ route('location.ajax.get_all_to') }}",
                     data : {'from_id' : from_id},
                     type : 'POST',
@@ -124,9 +132,6 @@
                 let to_id = $('#to-select-chosen').val();
 
                 $.ajax({
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
                     url : "{{ route('tuyen_hour.ajax.get_all') }}",
                     data : {'from_id' : from_id, 'to_id': to_id},
                     type : 'POST',
@@ -147,6 +152,14 @@
                 });
             });
 
+            $('#filter-booking-form').submit(function () {
+                $.post('{{ route('booking.submit_step1') }}', $(this).serialize(), function (res) {
+                    if (res.html) {
+                        $('#booking-seats-form').html(res.html);
+                    }
+                });
+                return false;
+            });
         });
     </script>
 @endpush

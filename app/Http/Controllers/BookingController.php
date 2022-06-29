@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SubmitBookingStep1Request;
 use App\Models\Booking;
 use App\Models\BusType;
 use App\Models\Location;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\View;
 
 class BookingController extends Controller
 {
@@ -36,9 +38,12 @@ class BookingController extends Controller
         return view('booking.create', compact('user', 'busTypes', 'locations'));
     }
 
-    public function createStep1Post()
+    public function createStep1Post(SubmitBookingStep1Request $request)
     {
-
+        $view = View::make('booking.bus_seats_form');
+        return [
+            'html' => $view->render()
+        ];
     }
 
     /**

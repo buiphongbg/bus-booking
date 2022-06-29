@@ -86,21 +86,15 @@ class TuyenHourController extends Controller
         //
     }
 
-    public function ajaxGetAll( Request $request ){
-        $from = $request->from_id;
-        $to = $request->to_id;
-        $tuyen = Tuyen::where('from', $from)
-                        ->where('to', $to)
+    public function ajaxGetAll( Request $request )
+    {
+        $tuyen = Tuyen::where('from', $request->from_id)
+                        ->where('to', $request->to_id)
                         ->first();
-        if(isset($tuyen)){
-            $tuyen_id = 0;
-            if($tuyen->parent == 0){
-                $tuyen_id = $tuyen->id;
-            }else{
-                $tuyen_id = $tuyen->parent;
-            }
+        if (!empty($tuyen)) {
+            $tuyen_id = $tuyen->parent == 0 ? $tuyen->id : $tuyen->parent;
 
-            if($tuyen_id != 0){
+            if ($tuyen_id != 0) {
                 return TuyenHour::where('tuyen_id', $tuyen_id)
                                 ->orderBy('hour')
                                 ->get();

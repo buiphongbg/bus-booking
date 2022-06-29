@@ -24,9 +24,9 @@ Route::middleware('guest')->group(function () {
 
     Route::post('register', [RegisteredUserController::class, 'store']);
 
-    
 
-    
+
+
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
                 ->name('password.request');
@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('locations', LocationController::class);
 
+    Route::post('booking/create', [BookingController::class, 'createStep1Post'])->name('booking.submit_step1');
     Route::resource('booking', BookingController::class);
 
     // Route::post('/booking/step1/post', [BookingController::class, ''])->name();
