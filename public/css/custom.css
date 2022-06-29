@@ -1,0 +1,15 @@
+.flex-row-seats {
+    display: flex;
+    flex-flow: row wrap;
+}
+.flex-row-seats .seat-item {
+    flex: 1;
+}
+.seat-item {
+    border: 1px solid #ddd;
+    min-height: 50px;
+    padding: 5px;
+}
+.seat-item:hover {
+    cursor: pointer;
+}

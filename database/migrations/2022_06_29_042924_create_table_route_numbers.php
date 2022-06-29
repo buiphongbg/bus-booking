@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTableRouteNumber extends Migration
+class CreateTableRouteNumbers extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,9 @@ class CreateTableRouteNumber extends Migration
      */
     public function up()
     {
-        Schema::create('route_number', function (Blueprint $table) {
+        Schema::create('route_numbers', function (Blueprint $table) {
             $table->id();
-            $table->integer('route_id', false, true)->default(0);
+            $table->integer('tuyen_hour_id', false, true)->default(0);
             $table->integer('holiday_id', false, true)->default(0)->index();
             $table->tinyInteger('quantity', false, true)->default(1);
             $table->timestamps();
@@ -30,6 +30,6 @@ class CreateTableRouteNumber extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('route_number');
+        Schema::dropIfExists('route_numbers');
     }
 }

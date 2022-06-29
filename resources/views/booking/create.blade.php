@@ -65,14 +65,14 @@
                     <label class="control-label col-md-1" for="example-select-chosen">Chon Ngay Di</label>
                     <div class="col-md-2">
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                            <input type="text" id="khoihanh-input-datepicker2" name="leave_date" class="form-control">
+                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
 
                     <label class="control-label col-md-1" for="example-input-timepicker">Chon Gio Di</label>
                     <div class="col-md-2">
-                        <select id="hour-select-choosen" name="leave_time" class="form-control">
+                        <select id="hour-select-choosen" name="tuyen_hour_id" class="form-control">
                         </select>
                     </div>
                     <div class="col-md-6"></div>
@@ -91,7 +91,7 @@
                 </div>
             </div>
         </form>
-        <div id="booking-seats-form" class="mt-4">
+        <div id="booking-seats-form" class="mt-4 row">
 
         </div>
     </div>

@@ -2,19 +2,25 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\SubmitBookingStep1Request;
+use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Booking;
 use App\Models\BusType;
 use App\Models\Location;
-
-use Illuminate\Http\Request;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
+use App\Services\BookingService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 
 class BookingController extends Controller
 {
+    protected $bookingService;
+
+    public function __construct(BookingService $bookingService)
+    {
+        $this->bookingService = $bookingService;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -38,11 +44,20 @@ class BookingController extends Controller
         return view('booking.create', compact('user', 'busTypes', 'locations'));
     }
 
-    public function createStep1Post(SubmitBookingStep1Request $request)
+    public function createStep1Post(GetBookingOrderRequest $request)
     {
-        $view = View::make('booking.bus_seats_form');
+        $busType = BusType::where('id', $request->bus_type_id)->first();
+        if (!empty($busType)) {
+            $order = $this->bookingService->getOrder($request);
+
+            $view = View::make('booking.bus_seats_form_' . $busType->seat_quantity);
+            return [
+                'html' => $view->render()
+            ];
+        }
         return [
-            'html' => $view->render()
+            'success' => false,
+            'message' => __('invalid_data')
         ];
     }
 

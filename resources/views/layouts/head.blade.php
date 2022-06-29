@@ -38,7 +38,7 @@
     <!-- The themes stylesheet of this template (for using specific theme color in individual elements - must included last) -->
     <link rel="stylesheet" href="{{ asset('uadmin/css/themes.css') }}">
     <!-- END Stylesheets -->
-
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
     <!-- Modernizr (browser feature detection library) & Respond.js (Enable responsive CSS code on browsers that don't support it, eg IE8) -->
     <script src="{{ asset('uadmin/js/vendor/modernizr-respond.min.js') }}"></script>
 </head>

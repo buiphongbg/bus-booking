@@ -4,7 +4,16 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class SubmitBookingStep1Request extends FormRequest
+/**
+ * Class GetBookingOrderRequest
+ * @package App\Http\Requests
+ * @property int $from_id
+ * @property int $to_id
+ * @property int $bus_type_id
+ * @property string $pickup_date
+ * @property int $tuyen_hour_id
+ */
+class GetBookingOrderRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -27,8 +36,8 @@ class SubmitBookingStep1Request extends FormRequest
             'from_id' => 'required',
             'to_id' => 'required',
             'bus_type_id' => 'required',
-            'leave_date' => 'required',
-            'leave_time' => 'required'
+            'pickup_date' => 'required',
+            'tuyen_hour_id' => 'required'
         ];
     }
 }
