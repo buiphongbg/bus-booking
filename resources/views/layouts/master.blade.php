@@ -195,6 +195,7 @@
         <!-- Jquery plugins and custom javascript code -->
         <script src="{{ asset('uadmin/js/plugins.js') }}"></script>
         <script src="{{ asset('uadmin/js/main.js') }}"></script>
+        <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
         <script type="text/javascript">
             $.ajaxSetup({
                 headers: {

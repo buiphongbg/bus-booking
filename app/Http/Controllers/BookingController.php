@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\GetBookingOrderRequest;
-use App\Models\Booking;
 use App\Models\BusType;
 use App\Models\Location;
-use App\Http\Requests\StoreBookingRequest;
-use App\Http\Requests\UpdateBookingRequest;
 use App\Services\BookingService;
+use Carbon\Carbon;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 
@@ -32,9 +32,7 @@ class BookingController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
     public function create()
     {
@@ -44,7 +42,7 @@ class BookingController extends Controller
         return view('booking.create', compact('user', 'busTypes', 'locations'));
     }
 
-    public function createStep1Post(GetBookingOrderRequest $request)
+    public function createStep1Post(GetBookingOrderRequest $request): array
     {
         $bus_type = BusType::where('id', $request->bus_type_id)->first();
         if (!empty($bus_type)) {
@@ -69,59 +67,42 @@ class BookingController extends Controller
         ];
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreBookingRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreBookingRequest $request)
+    public function bookSeat(BookSeatRequest $request): array
     {
-        //
+        $pickup_date = !empty($request->pickup_date) ? Carbon::createFromFormat('m-d-Y', $request->pickup_date)->toDateString() : '';
+        $result = $this->bookingService->bookSeat($request->seat_id, $request->order_id, $pickup_date);
+        if ($result['success']) {
+            return [
+                'success' => true,
+                'id' => $result['id']
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => $result['message']
+            ];
+        }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Booking  $booking
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Booking $booking)
+    public function cancelBooking($id): array
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Booking  $booking
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Booking $booking)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateBookingRequest  $request
-     * @param  \App\Models\Booking  $booking
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateBookingRequest $request, Booking $booking)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Booking  $booking
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Booking $booking)
-    {
-        //
+        if (!empty($id)) {
+            $result = $this->bookingService->cancelBooking($id);
+            if ($result['success']) {
+                return [
+                    'success' => true,
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'message' => $result['message']
+                ];
+            }
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Missing param')
+            ];
+        }
     }
 }

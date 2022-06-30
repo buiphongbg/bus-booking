@@ -5,7 +5,7 @@
         <div class="col-md-12">
             <div class="flex-row-seats">
                 @for($index = 19; $index <= 23; $index++)
-                    <div class="seat-item" data-id="B-{{ $index }}" data-status="">
+                    <div class="seat-item" data-id="B{{ $index }}" data-status="">
                         {{ $index }}
                     </div>
                 @endfor
@@ -18,7 +18,7 @@
                     @for($col = 0; $col < 3; $col++)
                         @php $seatIndex = 3 * (7 - $index) - $col; @endphp
                         <div class="col-md-4">
-                            <div class="seat-item" data-id="B-{{ $seatIndex }}" data-status="{{ $xe_order->booking_seats_info['B' . $seatIndex] ?? '' }}">
+                            <div class="seat-item" data-id="B{{ $seatIndex }}" data-status="{{ $xe_order->booking_seats_info['B' . $seatIndex]['seat_status'] ?? '' }}" data-book-id="{{ $xe_order->booking_seats_info['B' . $seatIndex]['id'] ?? '' }}">
                                 {{ $seatIndex }}
                             </div>
                         </div>
@@ -31,23 +31,15 @@
     <div class="row">
         <div class="col-md-12">
             @for($index = 1; $index <= 6; $index++)
-                @php $seatIndex = 7 - $index; @endphp
                 <div class="row">
-                    <div class="col-md-4">
-                        <div class="seat-item" data-id="A-{{ 3 * $seatIndex }}">
-                            {{ 3 * $seatIndex }}
+                    @for($col = 0; $col < 3; $col++)
+                        @php $seatIndex = 3 * (7 - $index) - $col; @endphp
+                        <div class="col-md-4">
+                            <div class="seat-item" data-id="A{{ $seatIndex }}">
+                                {{ $seatIndex }}
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="seat-item" data-id="A-{{ (3 * $seatIndex) - 1 }}">
-                            {{ (3 * $seatIndex) - 1 }}
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="seat-item" data-id="A-{{ (3 * $seatIndex) - 2 }}">
-                            {{ (3 * $seatIndex) - 2 }}
-                        </div>
-                    </div>
+                    @endfor
                 </div>
             @endfor
         </div>

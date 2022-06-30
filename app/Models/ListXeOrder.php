@@ -29,6 +29,6 @@ class ListXeOrder extends Model
 
     public function getBookingSeatsInfoAttribute()
     {
-        return $this->order_details->pluck('seat_status', 'seat_id')->toArray();
+        return $this->order_details->keyBy('seat_id')->toArray();
     }
 }

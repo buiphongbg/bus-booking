@@ -12,7 +12,9 @@ use App\Models\RouteNumber;
 use App\Models\Tuyen;
 use App\Models\TuyenHour;
 use App\Models\TuyenPrice;
+use App\Models\XeOrderDetail;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
@@ -85,17 +87,64 @@ class BookingService
         return $query->first();
     }
 
-    public function checkHoliday(string $checkDate)
+    public function checkHoliday(string $check_date)
     {
-        return Cache::remember('holiday_for_' . $checkDate, 60 * 10, function () use ($checkDate) {
-            return Holiday::where('start_date', '>=', $checkDate)
-                ->where('end_date', '<=', $checkDate)->first();
+        return Cache::remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {
+            return Holiday::where('start_date', '>=', $check_date)
+                ->where('end_date', '<=', $check_date)->first();
         });
     }
 
-    public function getSeatsLayout(BusType $busType): array
+    public function bookSeat(string $seat_id, int $order_id, string $pickup_date)
     {
-        switch ($busType->seat_quantity) {
+        try {
+            $order_detail = new XeOrderDetail([
+                'xe_order_id' => $order_id,
+                'seat_id' => $seat_id,
+                'gio_xuat_phat' => $pickup_date,
+                'status' => 'incomplete',
+                'created_by' => Auth::id()
+            ]);
+            $order_detail->save();
+            return [
+                'success' => true,
+                'id' => $order_detail->id
+            ];
+        } catch (\Exception $exception) {
+            return [
+                'success' => false,
+                'message' => __('The reservation could not be made, please try again')
+            ];
+        }
+    }
+
+    public function cancelBooking(int $id)
+    {
+        try {
+            /** @var XeOrderDetail $order_detail */
+            $order_detail = XeOrderDetail::where('id', $id)->first();
+            if (!empty($order_detail) && $order_detail->canCancel()) {
+                $order_detail->delete();
+                return [
+                    'success' => true
+                ];
+            } else {
+                return [
+                    'success' => false,
+                    'message' => __('Cannot cancel booking')
+                ];
+            }
+        } catch (\Exception $exception) {
+            return [
+                'success' => false,
+                'message' => __('The reservation could not be made, please try again')
+            ];
+        }
+    }
+
+    public function getSeatsLayout(BusType $bus_type): array
+    {
+        switch ($bus_type->seat_quantity) {
             case 41:
                 return [
                     'A' => [
