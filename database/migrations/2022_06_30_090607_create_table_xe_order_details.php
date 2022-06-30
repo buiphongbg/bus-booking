@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateTableXeOrderDetails extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('xe_order_details', function (Blueprint $table) {
+            $table->id();
+            $table->bigInteger('xe_order_id', false, true)->default(0)->index();
+            $table->string('seat_id', 50)->nullable()->index();
+            $table->tinyInteger('midpoint_count', false, true)->default(0);
+            $table->bigInteger('customer_id', false, true)->default(0)->index();
+            $table->time('gio_xuat_phat')->nullable();
+            $table->enum('seat_status', ['incomplete', 'complete'])->index();
+            $table->integer('created_by', false, true)->default(0)->index();
+            $table->timestamps();
+            $table->unique(['xe_order_id', 'seat_id']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('xe_order_details');
+    }
+}

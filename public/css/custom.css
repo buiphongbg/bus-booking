@@ -13,3 +13,12 @@
 .seat-item:hover {
     cursor: pointer;
 }
+
+.seat-item[data-status='complete'] {
+    background-color: #2b542c;
+    color: #fff;
+}
+.seat-item[data-status='incomplete'] {
+    background-color: #737357;
+    color: #fff;
+}

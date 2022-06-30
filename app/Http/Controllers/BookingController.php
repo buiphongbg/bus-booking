@@ -46,13 +46,21 @@ class BookingController extends Controller
 
     public function createStep1Post(GetBookingOrderRequest $request)
     {
-        $busType = BusType::where('id', $request->bus_type_id)->first();
-        if (!empty($busType)) {
-            $order = $this->bookingService->getOrder($request);
+        $bus_type = BusType::where('id', $request->bus_type_id)->first();
+        if (!empty($bus_type)) {
+            $xe_orders = $this->bookingService->getOrder($request);
+            $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
 
-            $view = View::make('booking.bus_seats_form_' . $busType->seat_quantity);
+            $listBusLayout = [];
+
+            foreach ($xe_orders as $xe_order) {
+                $view = View::make('booking.bus_seats_form_' . $bus_type->seat_quantity, compact(
+                    'seats_layout', 'xe_order'));
+                $listBusLayout[] = $view->render();
+            }
+
             return [
-                'html' => $view->render()
+                'html' => implode(PHP_EOL, $listBusLayout)
             ];
         }
         return [
