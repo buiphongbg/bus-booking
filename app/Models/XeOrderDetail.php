@@ -4,6 +4,7 @@ namespace App\Models;
 
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Class XeOrderDetail
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $xe_order_id
  * @property string $seat_id
  * @property string $seat_status
+ * @property int $created_by
  */
 class XeOrderDetail extends Model
 {
@@ -21,6 +23,6 @@ class XeOrderDetail extends Model
 
     public function canCancel(): bool
     {
-        return $this->seat_status != 'complete';
+        return $this->seat_status != 'complete' && $this->created_by == Auth::id();
     }
 }

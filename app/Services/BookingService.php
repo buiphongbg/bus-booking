@@ -4,8 +4,10 @@
 namespace App\Services;
 
 
+use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
+use App\Models\Customer;
 use App\Models\Holiday;
 use App\Models\ListXeOrder;
 use App\Models\RouteNumber;
@@ -95,13 +97,15 @@ class BookingService
         });
     }
 
-    public function bookSeat(string $seat_id, int $order_id, string $pickup_date)
+    public function bookSeat(string $seat_id, int $order_id, int $tuyen_hour_id)
     {
         try {
+            /** @var TuyenHour $tuyen_hour */
+            $tuyen_hour = TuyenHour::where('id', $tuyen_hour_id)->first();
             $order_detail = new XeOrderDetail([
                 'xe_order_id' => $order_id,
                 'seat_id' => $seat_id,
-                'gio_xuat_phat' => $pickup_date,
+                'gio_xuat_phat' => $tuyen_hour->hour,
                 'status' => 'incomplete',
                 'created_by' => Auth::id()
             ]);
@@ -140,6 +144,39 @@ class BookingService
                 'message' => __('The reservation could not be made, please try again')
             ];
         }
+    }
+
+    public function confirmBooking(ConfirmBookingRequest $request)
+    {
+        $order_details = XeOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+        if ($order_details->where('created_by', '<>', Auth::id())->count() > 0) {
+            return [
+                'success' => false,
+                'message' => __('Invalid booking info')
+            ];
+        }
+        if ($order_details->where('seat_status', 'complete')->count() > 0) {
+            return [
+                'success' => false,
+                'message' => __('Booking already completed')
+            ];
+        }
+
+        $customer = Customer::where('phone', $request->customer_info['phone'])
+            ->orWhere('email', $request->customer_info['email'])->firts();
+        if (empty($customer)) {
+            $customer = new Customer($request->customer_info);
+            $customer->save();
+        }
+
+        XeOrderDetail::whereIn('id', $request->book_detail_ids)->update([
+            'customer_id' => $customer->id,
+            'seat_status' => 'complete'
+        ]);
+
+        return [
+            'success' => true
+        ];
     }
 
     public function getSeatsLayout(BusType $bus_type): array

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BookSeatRequest;
+use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
 use App\Models\Location;
@@ -69,8 +70,7 @@ class BookingController extends Controller
 
     public function bookSeat(BookSeatRequest $request): array
     {
-        $pickup_date = !empty($request->pickup_date) ? Carbon::createFromFormat('m-d-Y', $request->pickup_date)->toDateString() : '';
-        $result = $this->bookingService->bookSeat($request->seat_id, $request->order_id, $pickup_date);
+        $result = $this->bookingService->bookSeat($request->seat_id, $request->order_id, $request->tuyen_hour_id);
         if ($result['success']) {
             return [
                 'success' => true,
@@ -102,6 +102,22 @@ class BookingController extends Controller
             return [
                 'success' => false,
                 'message' => __('Missing param')
+            ];
+        }
+    }
+
+    public function confirm(ConfirmBookingRequest $request)
+    {
+        $result = $this->bookingService->confirmBooking($request);
+
+        if ($result['success']) {
+            return [
+                'success' => true,
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => $result['message']
             ];
         }
     }

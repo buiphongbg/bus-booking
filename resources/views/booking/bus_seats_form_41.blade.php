@@ -5,7 +5,13 @@
         <div class="col-md-12">
             <div class="flex-row-seats">
                 @for($index = 19; $index <= 23; $index++)
-                    <div class="seat-item" data-id="B{{ $index }}" data-status="">
+                    <div class="seat-item" data-id="B{{ $index }}"
+                         data-status="{{ $xe_order->booking_seats_info['B' . $index]['seat_status'] ?? '' }}"
+                         data-book-id="{{ $xe_order->booking_seats_info['B' . $index]['id'] ?? '' }}"
+                    >
+                        @if(!empty($xe_order->booking_seats_info['B' . $index]) && $xe_order->booking_seats_info['B' . $index]['seat_status'] != 'complete')
+                            <input type="hidden" name="book_ids[]" value="{{ $xe_order->booking_seats_info['B' . $index]['id'] }}"/>
+                        @endif
                         {{ $index }}
                     </div>
                 @endfor
@@ -18,7 +24,13 @@
                     @for($col = 0; $col < 3; $col++)
                         @php $seatIndex = 3 * (7 - $index) - $col; @endphp
                         <div class="col-md-4">
-                            <div class="seat-item" data-id="B{{ $seatIndex }}" data-status="{{ $xe_order->booking_seats_info['B' . $seatIndex]['seat_status'] ?? '' }}" data-book-id="{{ $xe_order->booking_seats_info['B' . $seatIndex]['id'] ?? '' }}">
+                            <div class="seat-item" data-id="B{{ $seatIndex }}"
+                                 data-status="{{ $xe_order->booking_seats_info['B' . $seatIndex]['seat_status'] ?? '' }}"
+                                 data-book-id="{{ $xe_order->booking_seats_info['B' . $seatIndex]['id'] ?? '' }}"
+                            >
+                                @if(!empty($xe_order->booking_seats_info['B' . $seatIndex]) && $xe_order->booking_seats_info['B' . $seatIndex]['seat_status'] != 'complete')
+                                    <input type="hidden" name="book_ids[]" value="{{ $xe_order->booking_seats_info['B' . $seatIndex]['id'] }}"/>
+                                @endif
                                 {{ $seatIndex }}
                             </div>
                         </div>
@@ -35,7 +47,13 @@
                     @for($col = 0; $col < 3; $col++)
                         @php $seatIndex = 3 * (7 - $index) - $col; @endphp
                         <div class="col-md-4">
-                            <div class="seat-item" data-id="A{{ $seatIndex }}">
+                            <div class="seat-item" data-id="A{{ $seatIndex }}"
+                                 data-status="{{ $xe_order->booking_seats_info['A' . $seatIndex]['seat_status'] ?? '' }}"
+                                 data-book-id="{{ $xe_order->booking_seats_info['A' . $seatIndex]['id'] ?? '' }}"
+                            >
+                                @if(!empty($xe_order->booking_seats_info['A' . $seatIndex]) && $xe_order->booking_seats_info['A' . $seatIndex]['seat_status'] != 'complete')
+                                    <input type="hidden" name="book_ids[]" value="{{ $xe_order->booking_seats_info['A' . $seatIndex]['id'] }}"/>
+                                @endif
                                 {{ $seatIndex }}
                             </div>
                         </div>

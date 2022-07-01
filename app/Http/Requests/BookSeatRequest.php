@@ -10,7 +10,7 @@ use Illuminate\Foundation\Http\FormRequest;
  *
  * @property string $seat_id
  * @property int $order_id
- * @property string $pickup_date
+ * @property int $tuyen_hour_id
  */
 class BookSeatRequest extends FormRequest
 {

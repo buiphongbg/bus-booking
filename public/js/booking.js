@@ -70,11 +70,18 @@ $(document).ready(function() {
 });
 
 function makeBooking(seatId, orderId) {
-    $('#filter-booking-form').waitMe();
-    $.post('/booking/book-seat', {seat_id: seatId, order_id: orderId}, function (res) {
-        $('#filter-booking-form').waitMe('hide');
+    let seatItem = $('.seat-item[data-id="' + seatId + '"]');
+    let formWrapper = seatItem.closest('.order-item');
+    formWrapper.waitMe();
+    $.post('/booking/book-seat', {
+        seat_id: seatId,
+        order_id: orderId,
+        tuyen_hour_id: $('[name=tuyen_hour_id]').val()
+    }, function (res) {
+        formWrapper.waitMe('hide');
         if (res.success) {
-            $('.seat-item[data-id="' + seatId + '"]').attr('data-status', 'incomplete');
+            seatItem.attr('data-status', 'incomplete').attr('data-book-id', res.id);
+            seatItem.append('<input type="hidden" name="book_ids[]" value="' + res.id + '"/>')
         } else {
             alert(res.message);
         }
@@ -82,17 +89,35 @@ function makeBooking(seatId, orderId) {
 }
 
 function cancelBooking(orderDetailId) {
-    $('#filter-booking-form').waitMe();
+    let seatItem = $('.seat-item[data-book-id="' + orderDetailId + '"]');
+    let formWrapper = seatItem.closest('.order-item');
+    formWrapper.waitMe();
     $.ajax({
         url: '/booking/' + orderDetailId,
         type: 'DELETE',
         success: function (res) {
-            $('#filter-booking-form').waitMe('hide');
+            formWrapper.waitMe('hide');
             if (res.success) {
-                $('.seat-item[data-book-id="' + orderDetailId + '"]').attr('data-status', '').attr('data-book-id', '');
+                seatItem.attr('data-status', '').attr('data-book-id', '');
+                seatItem.find('input').remove();
             } else {
                 alert(res.message);
             }
+        }
+    });
+}
+
+function confirmBooking() {
+    let bookDetailIds = $("[name='book_ids[]']").map(function() { return $(this).val();}).get();
+    let customerInfo = $('#modal-confirm-booking').find('form').serializeArray();
+    $.post('/booking/confirm', {
+        book_detail_ids: bookDetailIds,
+        customer_info: customerInfo
+    }, function (res) {
+        if (res.success) {
+
+        } else {
+            alert(res.message);
         }
     });
 }
