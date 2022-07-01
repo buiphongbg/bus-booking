@@ -163,7 +163,7 @@ class BookingService
         }
 
         $customer = Customer::where('phone', $request->customer_info['phone'])
-            ->orWhere('email', $request->customer_info['email'])->firts();
+            ->orWhere('email', $request->customer_info['email'])->first();
         if (empty($customer)) {
             $customer = new Customer($request->customer_info);
             $customer->save();

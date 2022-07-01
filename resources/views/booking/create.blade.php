@@ -110,17 +110,17 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Họ tên</label>
-                                        <input type="text" class="form-control" name="customer_name" required/>
+                                        <input type="text" class="form-control" name="name" required/>
                                     </div>
                                     <div class="form-group">
                                         <label class="control-label">Email</label>
-                                        <input type="text" class="form-control" name="customer_email" required/>
+                                        <input type="text" class="form-control" name="email" required/>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Số điện thoại</label>
-                                        <input type="text" class="form-control" name="customer_phone" required/>
+                                        <input type="text" class="form-control" name="phone" required/>
                                     </div>
                                 </div>
                             </div>

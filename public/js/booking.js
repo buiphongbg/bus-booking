@@ -1,3 +1,8 @@
+Echo.join('booking')
+    .here((e) => {
+        console.log(e);
+    });
+
 $(document).ready(function() {
     $('#from-select-chosen').change(function() {
         let from_id = $('#from-select-chosen').val();
@@ -109,7 +114,10 @@ function cancelBooking(orderDetailId) {
 
 function confirmBooking() {
     let bookDetailIds = $("[name='book_ids[]']").map(function() { return $(this).val();}).get();
-    let customerInfo = $('#modal-confirm-booking').find('form').serializeArray();
+    let customerInfo = {};
+    $.each($('#modal-confirm-booking').find('form').serializeArray(), function() {
+        customerInfo[this.name] = this.value;
+    });
     $.post('/booking/confirm', {
         book_detail_ids: bookDetailIds,
         customer_info: customerInfo

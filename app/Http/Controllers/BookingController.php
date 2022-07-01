@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BookingAdded;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
@@ -37,6 +38,7 @@ class BookingController extends Controller
      */
     public function create()
     {
+        event(new BookingAdded());
         $user = Auth::user();
         $busTypes = BusType::all();
         $locations = Location::all();
