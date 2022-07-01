@@ -1,6 +1,12 @@
-Echo.join('booking')
-    .here((e) => {
-        console.log(e);
+Echo.channel(CHANNEL_PREFIX + 'booking')
+    .listen('.booking.added', (data) => {
+        console.log('data', data)
+    })
+    .listen('.booking.cancelled', (data) => {
+        console.log('data', data)
+    })
+    .listen('.booking.confirmed', (data) => {
+        console.log('data', data)
     });
 
 $(document).ready(function() {

@@ -8,6 +8,10 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 use Illuminate\Support\Facades\Event;
 use App\Events\BookingAdded;
 use App\Listeners\BookingAddedListener;
+use App\Events\BookingCancelled;
+use App\Listeners\BookingCancelledListener;
+use App\Events\BookingConfirmed;
+use App\Listeners\BookingConfirmedListener;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -22,6 +26,12 @@ class EventServiceProvider extends ServiceProvider
         ],
         BookingAdded::class => [
             BookingAddedListener::class
+        ],
+        BookingCancelled::class => [
+            BookingCancelledListener::class
+        ],
+        BookingConfirmed::class => [
+            BookingConfirmedListener::class
         ]
     ];
 

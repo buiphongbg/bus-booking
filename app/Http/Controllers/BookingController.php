@@ -30,7 +30,7 @@ class BookingController extends Controller
      */
     public function index()
     {
-        //
+
     }
 
     /**
@@ -38,7 +38,6 @@ class BookingController extends Controller
      */
     public function create()
     {
-        event(new BookingAdded());
         $user = Auth::user();
         $busTypes = BusType::all();
         $locations = Location::all();

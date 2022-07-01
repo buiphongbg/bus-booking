@@ -204,6 +204,7 @@
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
+            const CHANNEL_PREFIX = '{{ config('database.redis.options.prefix') }}';
         </script>
         <!-- Javascript code only for this page -->
         @stack('scripts')

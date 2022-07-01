@@ -4,6 +4,7 @@
 namespace App\Services;
 
 
+use App\Events\BookingAdded;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
@@ -110,6 +111,7 @@ class BookingService
                 'created_by' => Auth::id()
             ]);
             $order_detail->save();
+            event(new BookingAdded($order_detail->id, $seat_id));
             return [
                 'success' => true,
                 'id' => $order_detail->id

@@ -15,14 +15,18 @@ class BookingAdded implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    public $book_detail_id;
+    public $seat_id;
+
     /**
      * Create a new event instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct($book_detail_id, $seat_id)
     {
-        //
+        $this->book_detail_id = $book_detail_id;
+        $this->seat_id = $seat_id;
     }
 
     public function broadcastAs(): string
@@ -37,11 +41,6 @@ class BookingAdded implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new PresenceChannel('booking');
-    }
-
-    public function broadcastWith(): array
-    {
-        return ['time' => Carbon::now()->toDateTimeString()];
+        return new Channel('booking');
     }
 }
