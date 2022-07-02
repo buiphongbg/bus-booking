@@ -5,6 +5,8 @@ namespace App\Services;
 
 
 use App\Events\BookingAdded;
+use App\Events\BookingCancelled;
+use App\Events\BookingConfirmed;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
@@ -131,6 +133,7 @@ class BookingService
             $order_detail = XeOrderDetail::where('id', $id)->first();
             if (!empty($order_detail) && $order_detail->canCancel()) {
                 $order_detail->delete();
+                event(new BookingCancelled($order_detail));
                 return [
                     'success' => true
                 ];
@@ -175,6 +178,11 @@ class BookingService
             'customer_id' => $customer->id,
             'seat_status' => 'complete'
         ]);
+
+        $order_details = XeOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+        foreach ($order_details as $order_detail) {
+            event(new BookingConfirmed($order_detail));
+        }
 
         return [
             'success' => true
