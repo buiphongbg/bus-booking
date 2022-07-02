@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Models\XeOrderDetail;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
@@ -10,18 +11,29 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class BookingConfirmed
+class BookingConfirmed implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public $book_detail_id;
+    public $seat_id;
+    public $status;
 
     /**
      * Create a new event instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(XeOrderDetail $xe_order_detail)
     {
-        //
+        $this->book_detail_id = $xe_order_detail->id;
+        $this->seat_id = $xe_order_detail->seat_id;
+        $this->status = $xe_order_detail->seat_status;
+    }
+
+    public function broadcastAs(): string
+    {
+        return 'booking.confirmed';
     }
 
     /**
@@ -31,6 +43,6 @@ class BookingConfirmed
      */
     public function broadcastOn()
     {
-        return new PrivateChannel('channel-name');
+        return new PrivateChannel('booking');
     }
 }

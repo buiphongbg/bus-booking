@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Models\XeOrderDetail;
 use Carbon\Carbon;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
@@ -17,16 +18,18 @@ class BookingAdded implements ShouldBroadcast
 
     public $book_detail_id;
     public $seat_id;
+    public $status;
 
     /**
      * Create a new event instance.
      *
      * @return void
      */
-    public function __construct($book_detail_id, $seat_id)
+    public function __construct(XeOrderDetail $xe_order_detail)
     {
-        $this->book_detail_id = $book_detail_id;
-        $this->seat_id = $seat_id;
+        $this->book_detail_id = $xe_order_detail->id;
+        $this->seat_id = $xe_order_detail->seat_id;
+        $this->status = $xe_order_detail->seat_status;
     }
 
     public function broadcastAs(): string
@@ -41,6 +44,6 @@ class BookingAdded implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new Channel('booking');
+        return new PrivateChannel('booking');
     }
 }

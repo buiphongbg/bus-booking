@@ -1,12 +1,12 @@
 Echo.channel(CHANNEL_PREFIX + 'booking')
     .listen('.booking.added', (data) => {
-        console.log('data', data)
+        updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
     })
     .listen('.booking.cancelled', (data) => {
-        console.log('data', data)
+        updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
     })
     .listen('.booking.confirmed', (data) => {
-        console.log('data', data)
+        updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
     });
 
 $(document).ready(function() {
@@ -134,4 +134,20 @@ function confirmBooking() {
             alert(res.message);
         }
     });
+}
+
+function updateSeatStatus(seatId, status, bookId) {
+    let seatItem = $('.seat-item[data-id="' + seatId + '"]');
+    switch (status) {
+        case 'complete':
+            seatItem.attr('data-status', '').attr('data-book-id', '');
+            seatItem.find('input').remove();
+            break;
+        case 'incomplete':
+            seatItem.attr('data-status', 'incomplete').attr('data-book-id', bookId);
+            if (seatItem.find('input').length === 0) {
+                seatItem.append('<input type="hidden" name="book_ids[]" value="' + bookId + '"/>');
+            }
+            break;
+    }
 }
