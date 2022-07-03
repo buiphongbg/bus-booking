@@ -94,7 +94,7 @@
         <div id="booking-seats-form" class="mt-4 row">
 
         </div>
-        <div class="text-center mt-5">
+        <div class="text-center mt-5 hidden confirm-booking-items">
             <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận</button>
         </div>
         <div id="modal-confirm-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-booking" aria-hidden="true">

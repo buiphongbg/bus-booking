@@ -2,16 +2,11 @@
 
 namespace App\Providers;
 
+use App\Events\BookingUpdated;
+use App\Listeners\BookingUpdatedListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Illuminate\Support\Facades\Event;
-use App\Events\BookingAdded;
-use App\Listeners\BookingAddedListener;
-use App\Events\BookingCancelled;
-use App\Listeners\BookingCancelledListener;
-use App\Events\BookingConfirmed;
-use App\Listeners\BookingConfirmedListener;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -24,14 +19,8 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
-        BookingAdded::class => [
-            BookingAddedListener::class
-        ],
-        BookingCancelled::class => [
-            BookingCancelledListener::class
-        ],
-        BookingConfirmed::class => [
-            BookingConfirmedListener::class
+        BookingUpdated::class => [
+            BookingUpdatedListener::class
         ]
     ];
 

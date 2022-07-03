@@ -9,9 +9,24 @@
     border: 1px solid #ddd;
     min-height: 50px;
     padding: 5px;
+    position: relative;
 }
 .seat-item:hover {
     cursor: pointer;
+}
+.seat-item.disabled:hover {
+    cursor: not-allowed;
+}
+.seat-item.disabled svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.seat-item.disabled svg line {
+    stroke: rgb(255, 0, 0);
+    stroke-width: 1;
 }
 
 .seat-item[data-status='complete'] {

@@ -4,9 +4,7 @@
 namespace App\Services;
 
 
-use App\Events\BookingAdded;
-use App\Events\BookingCancelled;
-use App\Events\BookingConfirmed;
+use App\Events\BookingUpdated;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
@@ -116,11 +114,11 @@ class BookingService
                 'xe_order_id' => $order_id,
                 'seat_id' => $seat_id,
                 'gio_xuat_phat' => $tuyen_hour->hour,
-                'status' => 'incomplete',
+                'seat_status' => 'incomplete',
                 'created_by' => Auth::id()
             ]);
             $order_detail->save();
-            event(new BookingAdded($order_detail));
+            event(new BookingUpdated($order_detail));
             return [
                 'success' => true,
                 'id' => $order_detail->id
@@ -140,7 +138,7 @@ class BookingService
             $order_detail = XeOrderDetail::where('id', $id)->first();
             if (!empty($order_detail) && $order_detail->canCancel()) {
                 $order_detail->delete();
-                event(new BookingCancelled($order_detail));
+                event(new BookingUpdated($order_detail));
                 return [
                     'success' => true
                 ];
@@ -188,7 +186,7 @@ class BookingService
 
         $order_details = XeOrderDetail::whereIn('id', $request->book_detail_ids)->get();
         foreach ($order_details as $order_detail) {
-            event(new BookingConfirmed($order_detail));
+            event(new BookingUpdated($order_detail));
         }
 
         return [
@@ -201,17 +199,19 @@ class BookingService
         switch ($bus_type->seat_quantity) {
             case 41:
                 return [
-                    'A' => [
-                        'total' => 18,
+                    'B' => [
+                        'floor_index' => 'up',
+                        'total' => 23,
                         'columns' => [
+                            [5, 1],
                             [3, 6]
                         ],
                         'disable' => []
                     ],
-                    'B' => [
-                        'total' => 23,
+                    'A' => [
+                        'floor_index' => 'down',
+                        'total' => 18,
                         'columns' => [
-                            [5, 1],
                             [3, 6]
                         ],
                         'disable' => []
@@ -219,14 +219,16 @@ class BookingService
                 ];
             case 37:
                 return [
-                    'A' => [
+                    'B' => [
+                        'floor_index' => 'up',
                         'total' => 18,
                         'columns' => [
                             [3, 6]
                         ],
                         'disable' => [2]
                     ],
-                    'B' => [
+                    'A' => [
+                        'floor_index' => 'down',
                         'total' => 18,
                         'columns' => [
                             [3, 6]

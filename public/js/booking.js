@@ -1,14 +1,3 @@
-Echo.channel(CHANNEL_PREFIX + 'booking')
-    .listen('.booking.added', (data) => {
-        updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
-    })
-    .listen('.booking.cancelled', (data) => {
-        updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
-    })
-    .listen('.booking.confirmed', (data) => {
-        updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
-    });
-
 $(document).ready(function() {
     $('#from-select-chosen').change(function() {
         let from_id = $('#from-select-chosen').val();
@@ -63,6 +52,7 @@ $(document).ready(function() {
         $.post('/booking/create', $(this).serialize(), function (res) {
             $('#filter-booking-form').waitMe('hide');
             if (res.html) {
+                initSubscriber(res.booking_code);
                 $('#booking-seats-form').html(res.html);
             } else {
                 if (!res.success && res.message) {
@@ -73,7 +63,7 @@ $(document).ready(function() {
         return false;
     });
 
-    $('#booking-seats-form').on('click', '.seat-item', function () {
+    $('#booking-seats-form').on('click', '.seat-item.available', function () {
         let orderId = $(this).closest('.order-item').find('#xe-order-id').val();
         let bookId = $(this).attr('data-book-id');
         if (bookId) {
@@ -154,4 +144,16 @@ function updateSeatStatus(seatId, status, bookId) {
             }
             break;
     }
+}
+
+function initSubscriber(bookingCode) {
+    Echo.private('booking.' + bookingCode)
+        .listen('.booking.updated', (data) => {
+            console.log('Booking updated.', data);
+            updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
+        });
+}
+
+function checkCanMakeConfirm() {
+
 }

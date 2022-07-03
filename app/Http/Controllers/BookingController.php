@@ -54,7 +54,7 @@ class BookingController extends Controller
             $listBusLayout = [];
             try {
                 foreach ($xe_orders as $xe_order) {
-                    $view = View::make('booking.bus_seats_form_' . $bus_type->seat_quantity, compact(
+                    $view = View::make('booking.bus_seats_form', compact(
                         'seats_layout', 'xe_order'));
                     $listBusLayout[] = $view->render();
                 }
@@ -67,7 +67,8 @@ class BookingController extends Controller
 
 
             return [
-                'html' => implode(PHP_EOL, $listBusLayout)
+                'html' => implode(PHP_EOL, $listBusLayout),
+                'booking_code' => $xe_orders->first()->booking_code
             ];
         }
         return [
