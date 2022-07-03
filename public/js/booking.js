@@ -64,6 +64,10 @@ $(document).ready(function() {
             $('#filter-booking-form').waitMe('hide');
             if (res.html) {
                 $('#booking-seats-form').html(res.html);
+            } else {
+                if (!res.success && res.message) {
+                    alert(res.message);
+                }
             }
         });
         return false;

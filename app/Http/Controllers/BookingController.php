@@ -52,12 +52,19 @@ class BookingController extends Controller
             $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
 
             $listBusLayout = [];
-
-            foreach ($xe_orders as $xe_order) {
-                $view = View::make('booking.bus_seats_form_' . $bus_type->seat_quantity, compact(
-                    'seats_layout', 'xe_order'));
-                $listBusLayout[] = $view->render();
+            try {
+                foreach ($xe_orders as $xe_order) {
+                    $view = View::make('booking.bus_seats_form_' . $bus_type->seat_quantity, compact(
+                        'seats_layout', 'xe_order'));
+                    $listBusLayout[] = $view->render();
+                }
+            } catch (\Exception $exception) {
+                return [
+                    'success' => false,
+                    'message' => __('Cannot load bus layout. ' . $exception->getMessage())
+                ];
             }
+
 
             return [
                 'html' => implode(PHP_EOL, $listBusLayout)

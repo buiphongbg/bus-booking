@@ -22,6 +22,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class BookingService
 {
@@ -38,20 +39,26 @@ class BookingService
             $price = $this->getPriceForBooking($tuyen_hour->tuyen_id, $pickup_date, $request->bus_type_id);
 
             $booking_time = Carbon::parse($pickup_date . ' ' . $tuyen_hour->hour)->timestamp;
-            $booking_code = $origin_tuyen->from_location->code . $origin_tuyen->to_location->code . $booking_time;
+            $booking_code = $origin_tuyen->from_location->code . $origin_tuyen->to_location->code .
+                $booking_time . Str::padLeft($request->bus_type_id, 3, '0');
 
             $bus_orders = ListXeOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
+
             if ($bus_orders->count() == 0) {
-                $bus_order = new ListXeOrder([
-                    'code' => $booking_code,
-                    'tuyen_xe_id' => $price->id ?? 0,
-                    'ngay_khoi_hanh' => $pickup_date,
-                    'pos_midpoint' => 0,
-                    'status' => 'pending',
-                    'created_by' => Auth::id()
-                ]);
-                $bus_order->save();
-                $bus_orders = collect([$bus_order]);
+                $bus_orders = [];
+                for ($number = 1; $number <= $number_of_bus; $number++) {
+                    $bus_orders[] = [
+                        'code' => $booking_code . Str::padLeft($number, 2, '0'),
+                        'tuyen_xe_id' => $price->id ?? 0,
+                        'ngay_khoi_hanh' => $pickup_date,
+                        'pos_midpoint' => 0,
+                        'status' => 'pending',
+                        'created_by' => Auth::id(),
+                        'created_at' => Carbon::now()->toDateTimeString()
+                    ];
+                }
+                ListXeOrder::insert($bus_orders);
+                $bus_orders = ListXeOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
             }
             return $bus_orders;
         }
@@ -100,7 +107,7 @@ class BookingService
         });
     }
 
-    public function bookSeat(string $seat_id, int $order_id, int $tuyen_hour_id)
+    public function bookSeat(string $seat_id, int $order_id, int $tuyen_hour_id): array
     {
         try {
             /** @var TuyenHour $tuyen_hour */
@@ -113,7 +120,7 @@ class BookingService
                 'created_by' => Auth::id()
             ]);
             $order_detail->save();
-            event(new BookingAdded($order_detail->id, $seat_id));
+            event(new BookingAdded($order_detail));
             return [
                 'success' => true,
                 'id' => $order_detail->id
@@ -126,7 +133,7 @@ class BookingService
         }
     }
 
-    public function cancelBooking(int $id)
+    public function cancelBooking(int $id): array
     {
         try {
             /** @var XeOrderDetail $order_detail */
@@ -151,7 +158,7 @@ class BookingService
         }
     }
 
-    public function confirmBooking(ConfirmBookingRequest $request)
+    public function confirmBooking(ConfirmBookingRequest $request): array
     {
         $order_details = XeOrderDetail::whereIn('id', $request->book_detail_ids)->get();
         if ($order_details->where('created_by', '<>', Auth::id())->count() > 0) {
@@ -196,12 +203,17 @@ class BookingService
                 return [
                     'A' => [
                         'total' => 18,
-                        'columns' => 3,
+                        'columns' => [
+                            [3, 6]
+                        ],
                         'disable' => []
                     ],
                     'B' => [
                         'total' => 23,
-                        'columns' => 3,
+                        'columns' => [
+                            [5, 1],
+                            [3, 6]
+                        ],
                         'disable' => []
                     ]
                 ];
@@ -209,12 +221,16 @@ class BookingService
                 return [
                     'A' => [
                         'total' => 18,
-                        'columns' => 3,
+                        'columns' => [
+                            [3, 6]
+                        ],
                         'disable' => [2]
                     ],
                     'B' => [
                         'total' => 18,
-                        'columns' => 3,
+                        'columns' => [
+                            [3, 6]
+                        ],
                         'disable' => [2]
                     ]
                 ];
