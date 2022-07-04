@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tuyen;
-use App\Models\TuyenHour;
+use App\Models\Route;
+use App\Models\RouteHour;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreTuyenHourRequest;
 use App\Http\Requests\UpdateTuyenHourRequest;
 
-class TuyenHourController extends Controller
+class RouteHourController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -44,10 +44,10 @@ class TuyenHourController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\TuyenHour  $tuyenHour
+     * @param  \App\Models\RouteHour  $tuyenHour
      * @return \Illuminate\Http\Response
      */
-    public function show(TuyenHour $tuyenHour)
+    public function show(RouteHour $tuyenHour)
     {
         //
     }
@@ -55,10 +55,10 @@ class TuyenHourController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\TuyenHour  $tuyenHour
+     * @param  \App\Models\RouteHour  $tuyenHour
      * @return \Illuminate\Http\Response
      */
-    public function edit(TuyenHour $tuyenHour)
+    public function edit(RouteHour $tuyenHour)
     {
         //
     }
@@ -67,10 +67,10 @@ class TuyenHourController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \App\Http\Requests\UpdateTuyenHourRequest  $request
-     * @param  \App\Models\TuyenHour  $tuyenHour
+     * @param  \App\Models\RouteHour  $tuyenHour
      * @return \Illuminate\Http\Response
      */
-    public function update(UpdateTuyenHourRequest $request, TuyenHour $tuyenHour)
+    public function update(UpdateTuyenHourRequest $request, RouteHour $tuyenHour)
     {
         //
     }
@@ -78,24 +78,24 @@ class TuyenHourController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\TuyenHour  $tuyenHour
+     * @param  \App\Models\RouteHour  $tuyenHour
      * @return \Illuminate\Http\Response
      */
-    public function destroy(TuyenHour $tuyenHour)
+    public function destroy(RouteHour $tuyenHour)
     {
         //
     }
 
     public function ajaxGetAll( Request $request )
     {
-        $tuyen = Tuyen::where('from', $request->from_id)
+        $route = Route::where('from', $request->from_id)
                         ->where('to', $request->to_id)
                         ->first();
-        if (!empty($tuyen)) {
-            $tuyen_id = $tuyen->parent == 0 ? $tuyen->id : $tuyen->parent;
+        if (!empty($route)) {
+            $route_id = $route->parent == 0 ? $route->id : $route->parent;
 
-            if ($tuyen_id != 0) {
-                return TuyenHour::where('tuyen_id', $tuyen_id)
+            if ($route_id != 0) {
+                return RouteHour::where('route_id', $route_id)
                                 ->orderBy('hour')
                                 ->get();
             }

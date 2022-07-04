@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 
-class ListXeOrderSeeder extends Seeder
+class ListBusOrderSeeder extends Seeder
 {
     /**
      * Run the database seeds.

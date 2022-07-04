@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 
-class TuyenPriceSeeder extends Seeder
+class RouteHourSeeder extends Seeder
 {
     /**
      * Run the database seeds.

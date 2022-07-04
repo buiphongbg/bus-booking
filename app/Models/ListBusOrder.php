@@ -10,30 +10,30 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 
 /**
- * Class ListXeOrder
+ * Class ListBusOrder
  * @package App\Models
  *
  * @property string $code
- * @property int $tuyen_id
+ * @property int $route_id
  * @property int $bus_type_id
  * @property string $ngay_khoi_hanh
  * @property string $booking_code
  * @property array $booking_seats_info
- * @property Tuyen $tuyen
+ * @property Route $route
  * @property BusType $bus_type
- * @property XeOrderDetail[] $order_details
+ * @property BusOrderDetail[] $order_details
  */
-class ListXeOrder extends Model
+class ListBusOrder extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'code', 'tuyen_id', 'bus_type_id', 'ngay_khoi_hanh', 'pos_midpoint', 'quantity','created_by','status'
+        'code', 'route_id', 'bus_type_id', 'ngay_khoi_hanh', 'pos_midpoint', 'quantity','created_by','status'
     ];
 
-    public function tuyen(): BelongsTo
+    public function route(): BelongsTo
     {
-        return $this->belongsTo(Tuyen::class);
+        return $this->belongsTo(Route::class);
     }
 
     public function bus_type(): BelongsTo
@@ -43,7 +43,7 @@ class ListXeOrder extends Model
 
     public function order_details(): HasMany
     {
-        return $this->hasMany(XeOrderDetail::class, 'xe_order_id');
+        return $this->hasMany(BusOrderDetail::class, 'bus_order_id');
     }
 
     public function getBookingSeatsInfoAttribute()

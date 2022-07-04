@@ -1,5 +1,5 @@
 <div class="order-item col-md-4">
-    <input type="hidden" id="xe-order-id" value="{{ $xe_order->id }}">
+    <input type="hidden" name="bus_order_id" value="{{ $bus_order->id }}">
     @foreach($seats_layout as $floor => $seat_layouts)
         @php $seat_index = $seat_layouts['total'] @endphp
         <h4>Tầng {{ $seat_layouts['floor_index'] == 'up' ? ' trên ' : ' dưới ' }} {{ $floor }}</h4>
@@ -17,7 +17,7 @@
                             @endif
                             @for($seat = 1; $seat <= $column[0]; $seat++)
                                 @php
-                                    $order_detail = $xe_order->order_details
+                                    $order_detail = $bus_order->order_details
                                             ->where('seat_id', $floor . $seat_index)
                                             ->first();
                                 @endphp

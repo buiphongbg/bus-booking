@@ -72,7 +72,7 @@
 
                     <label class="control-label col-md-1" for="example-input-timepicker">Chon Gio Di</label>
                     <div class="col-md-2">
-                        <select id="hour-select-choosen" name="tuyen_hour_id" class="form-control">
+                        <select id="hour-select-choosen" name="route_hour_id" class="form-control">
                         </select>
                     </div>
                     <div class="col-md-6"></div>

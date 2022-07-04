@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Location;
-use App\Models\Tuyen;
-use App\Models\TuyenHour;
+use App\Models\Route;
+use App\Models\RouteHour;
 
 use Rap2hpoutre\FastExcel\FastExcel;
 use Carbon\Carbon;
@@ -36,13 +36,13 @@ class TuyenSeeder extends Seeder
                             $parent = Location::where('loc_id', $from->loc_id)
                                                 ->where('main', 1)
                                                 ->first();
-                            $tuyen = Tuyen::create([
+                            $tuyen = Route::create([
                                 'from' => $from->id,
                                 'to' => $to->id,
-                                'parent' => ($parent->id)  
-                            ]);                   
+                                'parent' => ($parent->id)
+                            ]);
                         }else{
-                            $tuyen = Tuyen::create([
+                            $tuyen = Route::create([
                                 'from' => $from->id,
                                 'to' => $to->id
                             ]);
@@ -58,29 +58,29 @@ class TuyenSeeder extends Seeder
                                     if($item[$param] != ""){
                                         $hour = Carbon::parse($item[$param])->format('H:i');
                                     }
-                                    
+
                                     if(null != $hour){
-                                        TuyenHour::create([
+                                        RouteHour::create([
                                             'tuyen_id' => $tuyen->id,
                                             'hour' => $hour
                                         ]);
                                     }
                                 }
-                                
+
                                 break;
                             }
-                            
+
                         }
 
                     }
-                    
-                    
+
+
                 }
             }
         }
-        
 
-        
+
+
 
     }
 }

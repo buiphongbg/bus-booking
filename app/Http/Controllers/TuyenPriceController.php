@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TuyenPrice;
+use App\Models\RoutePrice;
 use App\Http\Requests\StoreTuyenPriceRequest;
 use App\Http\Requests\UpdateTuyenPriceRequest;
 
@@ -42,10 +42,10 @@ class TuyenPriceController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Http\Response
      */
-    public function show(TuyenPrice $tuyenPrice)
+    public function show(RoutePrice $tuyenPrice)
     {
         //
     }
@@ -53,10 +53,10 @@ class TuyenPriceController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Http\Response
      */
-    public function edit(TuyenPrice $tuyenPrice)
+    public function edit(RoutePrice $tuyenPrice)
     {
         //
     }
@@ -65,10 +65,10 @@ class TuyenPriceController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \App\Http\Requests\UpdateTuyenPriceRequest  $request
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Http\Response
      */
-    public function update(UpdateTuyenPriceRequest $request, TuyenPrice $tuyenPrice)
+    public function update(UpdateTuyenPriceRequest $request, RoutePrice $tuyenPrice)
     {
         //
     }
@@ -76,10 +76,10 @@ class TuyenPriceController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Http\Response
      */
-    public function destroy(TuyenPrice $tuyenPrice)
+    public function destroy(RoutePrice $tuyenPrice)
     {
         //
     }

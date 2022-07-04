@@ -15,7 +15,7 @@ class CreateTableRouteNumbers extends Migration
     {
         Schema::create('route_numbers', function (Blueprint $table) {
             $table->id();
-            $table->integer('tuyen_hour_id', false, true)->default(0);
+            $table->integer('route_hour_id', false, true)->default(0);
             $table->integer('holiday_id', false, true)->default(0)->index();
             $table->tinyInteger('quantity', false, true)->default(1);
             $table->timestamps();

@@ -2,7 +2,7 @@
 
 namespace App\Events;
 
-use App\Models\XeOrderDetail;
+use App\Models\BusOrderDetail;
 use Carbon\Carbon;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
@@ -26,12 +26,12 @@ class BookingUpdated implements ShouldBroadcast
      *
      * @return void
      */
-    public function __construct(XeOrderDetail $xe_order_detail)
+    public function __construct(BusOrderDetail $bus_order_detail)
     {
-        $this->book_detail_id = $xe_order_detail->id;
-        $this->seat_id = $xe_order_detail->seat_id;
-        $this->status = $xe_order_detail->seat_status;
-        $this->booking_code = $xe_order_detail->xe_order->booking_code;
+        $this->book_detail_id = $bus_order_detail->id;
+        $this->seat_id = $bus_order_detail->seat_id;
+        $this->status = $bus_order_detail->seat_status;
+        $this->booking_code = $bus_order_detail->bus_order->booking_code;
     }
 
     public function broadcastAs(): string

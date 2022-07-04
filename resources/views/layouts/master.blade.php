@@ -196,7 +196,7 @@
         <script src="{{ asset('uadmin/js/plugins.js') }}"></script>
         <script src="{{ asset('uadmin/js/main.js') }}"></script>
         <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
-        <script src="//localhost:6001/socket.io/socket.io.js"></script>
+        <script src="//{{ config('services.laravel_echo.host') }}/socket.io/socket.io.js"></script>
         <script src="{{ asset('js/app.js') }}"></script>
         <script type="text/javascript">
             $.ajaxSetup({

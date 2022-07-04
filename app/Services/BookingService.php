@@ -10,14 +10,13 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
 use App\Models\Customer;
 use App\Models\Holiday;
-use App\Models\ListXeOrder;
+use App\Models\ListBusOrder;
 use App\Models\RouteNumber;
-use App\Models\Tuyen;
-use App\Models\TuyenHour;
-use App\Models\TuyenPrice;
-use App\Models\XeOrderDetail;
+use App\Models\Route;
+use App\Models\RouteHour;
+use App\Models\RoutePrice;
+use App\Models\BusOrderDetail;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -27,27 +26,27 @@ class BookingService
     public function getOrder(GetBookingOrderRequest $request)
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
-        /** @var TuyenHour $tuyen_hour */
-        $tuyen_hour = TuyenHour::where('id', $request->tuyen_hour_id)->first();
-        if (!empty($tuyen_hour)) {
-            /** @var Tuyen $origin_tuyen */
-            $origin_tuyen = Tuyen::where('id', $tuyen_hour->origin_tuyen_id)->first();
+        /** @var RouteHour $route_hour */
+        $route_hour = RouteHour::where('id', $request->route_hour_id)->first();
+        if (!empty($route_hour)) {
+            /** @var Route $origin_route */
+            $origin_route = Route::where('id', $route_hour->origin_route_id)->first();
             // todo: check create code with number of bus
-            $number_of_bus = $this->getRouteNumber($tuyen_hour->id, $request->pickup_date);
-            $price = $this->getPriceForBooking($tuyen_hour->tuyen_id, $pickup_date, $request->bus_type_id);
+            $number_of_bus = $this->getRouteNumber($route_hour->id, $request->pickup_date);
 
-            $booking_time = Carbon::parse($pickup_date . ' ' . $tuyen_hour->hour)->timestamp;
-            $booking_code = $origin_tuyen->from_location->code . $origin_tuyen->to_location->code .
+            $booking_time = Carbon::parse($pickup_date . ' ' . $route_hour->hour)->timestamp;
+            $booking_code = $origin_route->from_location->code . $origin_route->to_location->code .
                 $booking_time . Str::padLeft($request->bus_type_id, 3, '0');
 
-            $bus_orders = ListXeOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
+            $bus_orders = ListBusOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
 
             if ($bus_orders->count() == 0) {
                 $bus_orders = [];
                 for ($number = 1; $number <= $number_of_bus; $number++) {
                     $bus_orders[] = [
                         'code' => $booking_code . Str::padLeft($number, 2, '0'),
-                        'tuyen_xe_id' => $price->id ?? 0,
+                        'route_id' => $origin_route->id ?? 0,
+                        'bus_type_id' => $request->bus_type_id,
                         'ngay_khoi_hanh' => $pickup_date,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
@@ -55,8 +54,8 @@ class BookingService
                         'created_at' => Carbon::now()->toDateTimeString()
                     ];
                 }
-                ListXeOrder::insert($bus_orders);
-                $bus_orders = ListXeOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
+                ListBusOrder::insert($bus_orders);
+                $bus_orders = ListBusOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
             }
             return $bus_orders;
         }
@@ -65,17 +64,17 @@ class BookingService
 
     public function getBusByRoute(int $from_location_id, int $to_location_id)
     {
-        return Tuyen::where('from', $$from_location_id)
+        return Route::where('from', $$from_location_id)
             ->where('to', $to_location_id)
             ->first();
     }
 
-    public function getRouteNumber(int $tuyen_hour_id, string $pickup_date): int
+    public function getRouteNumber(int $route_hour_id, string $pickup_date): int
     {
         $holiday = $this->checkHoliday($pickup_date);
         if (!empty($holiday)) {
             /** @var RouteNumber $route_number */
-            $route_number = RouteNumber::where('tuyen_hour_id', $tuyen_hour_id)
+            $route_number = RouteNumber::where('route_hour_id', $route_hour_id)
                 ->where('holiday_id', $holiday->id)->first();
             if (!empty($route_number)) {
                 return $route_number->quantity;
@@ -84,11 +83,11 @@ class BookingService
         return 1;
     }
 
-    public function getPriceForBooking(int $tuyen_id, string $pickup_date, int $bus_type_id)
+    public function getPriceForBooking(int $route_id, string $pickup_date, int $bus_type_id)
     {
         $holiday = $this->checkHoliday($pickup_date);
 
-        $query = TuyenPrice::where('tuyen_id', $tuyen_id)
+        $query = RoutePrice::where('route_id', $route_id)
             ->where('bus_type_id', $bus_type_id);
 
         if (!empty($holiday)) {
@@ -105,15 +104,22 @@ class BookingService
         });
     }
 
-    public function bookSeat(string $seat_id, int $order_id, int $tuyen_hour_id): array
+    public function bookSeat(string $seat_id, int $order_id, int $route_hour_id): array
     {
         try {
-            /** @var TuyenHour $tuyen_hour */
-            $tuyen_hour = TuyenHour::where('id', $tuyen_hour_id)->first();
-            $order_detail = new XeOrderDetail([
-                'xe_order_id' => $order_id,
+            /** @var ListBusOrder $bus_order */
+            $bus_order = ListBusOrder::where('id', $order_id)->first();
+            /** @var RouteHour $route_hour */
+            $route_hour = RouteHour::where('id', $route_hour_id)->first();
+            /** @var RoutePrice $price */
+            $price = $this->getPriceForBooking($route_hour->route_id, $bus_order->ngay_khoi_hanh, $bus_order->bus_type_id);
+
+            $order_detail = new BusOrderDetail([
+                'bus_order_id' => $order_id,
+                'route_id' => $route_hour->route_id,
+                'price' => !empty($price->special_price) ? $price->special_price : $price->reg_price,
                 'seat_id' => $seat_id,
-                'gio_xuat_phat' => $tuyen_hour->hour,
+                'gio_xuat_phat' => $route_hour->hour,
                 'seat_status' => 'incomplete',
                 'created_by' => Auth::id()
             ]);
@@ -134,8 +140,8 @@ class BookingService
     public function cancelBooking(int $id): array
     {
         try {
-            /** @var XeOrderDetail $order_detail */
-            $order_detail = XeOrderDetail::where('id', $id)->first();
+            /** @var BusOrderDetail $order_detail */
+            $order_detail = BusOrderDetail::where('id', $id)->first();
             if (!empty($order_detail) && $order_detail->canCancel()) {
                 $order_detail->delete();
                 event(new BookingUpdated($order_detail));
@@ -158,7 +164,7 @@ class BookingService
 
     public function confirmBooking(ConfirmBookingRequest $request): array
     {
-        $order_details = XeOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+        $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
         if ($order_details->where('created_by', '<>', Auth::id())->count() > 0) {
             return [
                 'success' => false,
@@ -179,12 +185,12 @@ class BookingService
             $customer->save();
         }
 
-        XeOrderDetail::whereIn('id', $request->book_detail_ids)->update([
+        BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
             'customer_id' => $customer->id,
             'seat_status' => 'complete'
         ]);
 
-        $order_details = XeOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+        $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
         foreach ($order_details as $order_detail) {
             event(new BookingUpdated($order_detail));
         }

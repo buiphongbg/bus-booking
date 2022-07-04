@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\BookingAdded;
+
 use App\Http\Requests\BookSeatRequest;
+use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
 use App\Models\Location;
+use App\Models\RoutePrice;
 use App\Services\BookingService;
 use Carbon\Carbon;
-use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 
@@ -48,14 +49,21 @@ class BookingController extends Controller
     {
         $bus_type = BusType::where('id', $request->bus_type_id)->first();
         if (!empty($bus_type)) {
-            $xe_orders = $this->bookingService->getOrder($request);
+            $bus_orders = $this->bookingService->getOrder($request);
             $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
+
+            if (empty($seats_layout)) {
+                return [
+                    'success' => false,
+                    'message' => __('Invalid bus type. Seats layout not found.')
+                ];
+            }
 
             $listBusLayout = [];
             try {
-                foreach ($xe_orders as $xe_order) {
+                foreach ($bus_orders as $bus_order) {
                     $view = View::make('booking.bus_seats_form', compact(
-                        'seats_layout', 'xe_order'));
+                        'seats_layout', 'bus_order'));
                     $listBusLayout[] = $view->render();
                 }
             } catch (\Exception $exception) {
@@ -68,7 +76,7 @@ class BookingController extends Controller
 
             return [
                 'html' => implode(PHP_EOL, $listBusLayout),
-                'booking_code' => $xe_orders->first()->booking_code
+                'booking_code' => $bus_orders->first()->booking_code
             ];
         }
         return [
@@ -79,7 +87,7 @@ class BookingController extends Controller
 
     public function bookSeat(BookSeatRequest $request): array
     {
-        $result = $this->bookingService->bookSeat($request->seat_id, $request->order_id, $request->tuyen_hour_id);
+        $result = $this->bookingService->bookSeat($request->seat_id, $request->order_id, $request->route_hour_id);
         if ($result['success']) {
             return [
                 'success' => true,
@@ -129,5 +137,13 @@ class BookingController extends Controller
                 'message' => $result['message']
             ];
         }
+    }
+
+    public function checkPrice(CheckPriceRequest $request): float
+    {
+        $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+        /** @var RoutePrice $price */
+        $price = $this->bookingService->getPriceForBooking($request->route_id, $pickup_date, $request->bus_type_id);
+        return $price->apply_price;
     }
 }

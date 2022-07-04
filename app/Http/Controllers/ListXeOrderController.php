@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ListXeOrder;
+use App\Models\ListBusOrder;
 use App\Http\Requests\StoreListXeOrderRequest;
 use App\Http\Requests\UpdateListXeOrderRequest;
 
@@ -42,10 +42,10 @@ class ListXeOrderController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\ListXeOrder  $listXeOrder
+     * @param  \App\Models\ListBusOrder  $listXeOrder
      * @return \Illuminate\Http\Response
      */
-    public function show(ListXeOrder $listXeOrder)
+    public function show(ListBusOrder $listXeOrder)
     {
         //
     }
@@ -53,10 +53,10 @@ class ListXeOrderController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\ListXeOrder  $listXeOrder
+     * @param  \App\Models\ListBusOrder  $listXeOrder
      * @return \Illuminate\Http\Response
      */
-    public function edit(ListXeOrder $listXeOrder)
+    public function edit(ListBusOrder $listXeOrder)
     {
         //
     }
@@ -65,10 +65,10 @@ class ListXeOrderController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \App\Http\Requests\UpdateListXeOrderRequest  $request
-     * @param  \App\Models\ListXeOrder  $listXeOrder
+     * @param  \App\Models\ListBusOrder  $listXeOrder
      * @return \Illuminate\Http\Response
      */
-    public function update(UpdateListXeOrderRequest $request, ListXeOrder $listXeOrder)
+    public function update(UpdateListXeOrderRequest $request, ListBusOrder $listXeOrder)
     {
         //
     }
@@ -76,10 +76,10 @@ class ListXeOrderController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\ListXeOrder  $listXeOrder
+     * @param  \App\Models\ListBusOrder  $listXeOrder
      * @return \Illuminate\Http\Response
      */
-    public function destroy(ListXeOrder $listXeOrder)
+    public function destroy(ListBusOrder $listXeOrder)
     {
         //
     }

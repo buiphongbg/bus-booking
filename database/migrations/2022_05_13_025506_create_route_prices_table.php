@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTuyenPricesTable extends Migration
+class CreateRoutePricesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,12 +13,12 @@ class CreateTuyenPricesTable extends Migration
      */
     public function up()
     {
-        Schema::create('tuyen_prices', function (Blueprint $table) {
+        Schema::create('route_prices', function (Blueprint $table) {
             $table->id();
-            $table->integer('tuyen_id');
-            $table->integer('bus_type_id');
+            $table->integer('route_id', false, true)->default(0)->index();
+            $table->integer('bus_type_id', false, true)->index();
             $table->double('reg_price');
-            //$table->integer('holiday_id');
+            $table->integer('holiday_id', false, true)->index();
             $table->double('special_price');
             $table->timestamps();
         });
@@ -31,6 +31,6 @@ class CreateTuyenPricesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('tuyen_prices');
+        Schema::dropIfExists('route_prices');
     }
 }

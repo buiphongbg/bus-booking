@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateListXeOrdersTable extends Migration
+class CreateListBusOrdersTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,13 +13,14 @@ class CreateListXeOrdersTable extends Migration
      */
     public function up()
     {
-        Schema::create('list_xe_orders', function (Blueprint $table) {
+        Schema::create('list_bus_orders', function (Blueprint $table) {
             $table->id();
-            $table->string('code'); 
-            $table->integer('tuyen_xe_id'); 
-            $table->date('ngay_khoi_hanh'); 
-            $table->integer('pos_midpoint'); 
-            $table->integer('quantity')->default(1); 
+            $table->string('code');
+            $table->integer('route_id', false, true)->default(0)->index();
+            $table->integer('bus_type_id', false, true)->default(0)->index();
+            $table->date('ngay_khoi_hanh');
+            $table->integer('pos_midpoint');
+            $table->integer('quantity')->default(1);
             $table->integer('created_by');
             $table->enum('status', ['pending', 'finish'])->default('pending');
             $table->timestamps();
@@ -33,6 +34,6 @@ class CreateListXeOrdersTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('list_xe_orders');
+        Schema::dropIfExists('list_bus_orders');
     }
 }

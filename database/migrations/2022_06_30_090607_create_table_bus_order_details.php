@@ -13,17 +13,19 @@ class CreateTableXeOrderDetails extends Migration
      */
     public function up()
     {
-        Schema::create('xe_order_details', function (Blueprint $table) {
+        Schema::create('bus_order_details', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('xe_order_id', false, true)->default(0)->index();
+            $table->bigInteger('bus_order_id', false, true)->default(0)->index();
+            $table->bigInteger('route_id', false, true)->default(0)->index();
             $table->string('seat_id', 50)->nullable()->index();
             $table->tinyInteger('midpoint_count', false, true)->default(0);
             $table->bigInteger('customer_id', false, true)->default(0)->index();
             $table->time('gio_xuat_phat')->nullable();
+            $table->decimal('price', 12, 2)->default(0);
             $table->enum('seat_status', ['incomplete', 'complete'])->index();
             $table->integer('created_by', false, true)->default(0)->index();
             $table->timestamps();
-            $table->unique(['xe_order_id', 'seat_id']);
+            $table->unique(['bus_order_id', 'seat_id']);
         });
     }
 
@@ -34,6 +36,6 @@ class CreateTableXeOrderDetails extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('xe_order_details');
+        Schema::dropIfExists('bus_order_details');
     }
 }
