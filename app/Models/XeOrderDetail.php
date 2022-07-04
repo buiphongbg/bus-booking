@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @package App\Models
  * @property int $id
  * @property int $xe_order_id
+ * @property int $tuyen_id
  * @property string $seat_id
  * @property string $seat_status
+ * @property float $price
  * @property int $created_by
  * @property bool $is_owner
  * @property ListXeOrder $xe_order
@@ -21,7 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class XeOrderDetail extends Model
 {
     protected $fillable = [
-        'xe_order_id', 'seat_id', 'midpoint_count', 'customer_id', 'gio_xuat_phat', 'seat_status', 'created_by'
+        'xe_order_id', 'tuyen_id', 'seat_id', 'midpoint_count', 'customer_id', 'gio_xuat_phat',
+        'price', 'seat_status', 'created_by'
     ];
 
     public function xe_order(): BelongsTo

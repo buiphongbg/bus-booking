@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 
 /**
@@ -13,8 +14,13 @@ use Illuminate\Support\Str;
  * @package App\Models
  *
  * @property string $code
+ * @property int $tuyen_id
+ * @property int $bus_type_id
+ * @property string $ngay_khoi_hanh
  * @property string $booking_code
  * @property array $booking_seats_info
+ * @property Tuyen $tuyen
+ * @property BusType $bus_type
  * @property XeOrderDetail[] $order_details
  */
 class ListXeOrder extends Model
@@ -22,8 +28,18 @@ class ListXeOrder extends Model
     use HasFactory;
 
     protected $fillable = [
-        'code', 'tuyen_xe_id', 'ngay_khoi_hanh', 'pos_midpoint', 'quantity','created_by','status'
+        'code', 'tuyen_id', 'bus_type_id', 'ngay_khoi_hanh', 'pos_midpoint', 'quantity','created_by','status'
     ];
+
+    public function tuyen(): BelongsTo
+    {
+        return $this->belongsTo(Tuyen::class);
+    }
+
+    public function bus_type(): BelongsTo
+    {
+        return $this->belongsTo(BusType::class);
+    }
 
     public function order_details(): HasMany
     {
@@ -35,7 +51,7 @@ class ListXeOrder extends Model
         return $this->order_details->keyBy('seat_id')->toArray();
     }
 
-    public function getBookingCodeAttribute()
+    public function getBookingCodeAttribute(): string
     {
         return Str::substr($this->code, 0, -2);
     }

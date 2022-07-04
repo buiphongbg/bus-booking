@@ -5,6 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Class TuyenPrice
+ * @package App\Models
+ * @property int $tuyen_id
+ * @property int $bus_type_id
+ * @property float $reg_price
+ * @property float $special_price
+ */
 class TuyenPrice extends Model
 {
     use HasFactory;
