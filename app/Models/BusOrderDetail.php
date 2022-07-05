@@ -18,18 +18,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float $price
  * @property int $created_by
  * @property bool $is_owner
+ * @property Customer $customer
  * @property ListBusOrder $bus_order
  */
 class BusOrderDetail extends Model
 {
     protected $fillable = [
-        'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_id', 'gio_xuat_phat',
+        'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_id', 'time_to_start',
         'price', 'seat_status', 'created_by'
     ];
 
     public function bus_order(): BelongsTo
     {
         return $this->belongsTo(ListBusOrder::class, 'bus_order_id');
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function canCancel(): bool

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @package App\Models
  *
  * @property int $id
- * @property int $parent_id
+ * @property int $parent
  * @property int $from
  * @property int $to
  * @property Location $from_location

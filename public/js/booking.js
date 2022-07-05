@@ -86,6 +86,7 @@ $(document).ready(function() {
     $('[name=agent_id]').on('change', function () {
         changeAgent();
     });
+    changeAgent();
 });
 
 function makeBooking(seatId, orderId) {
@@ -187,11 +188,13 @@ function checkCanMakeConfirm() {
 
 function checkPrice()
 {
+    $('#gia-ve-xe').waitMe();
     $.get('/booking/check-price', {
         route_hour_id: $('[name=route_hour_id]').val(),
         bus_type_id: $('[name=bus_type_id]').val(),
         pickup_date: $('[name=pickup_date]').val()
     }, function (res) {
+        $('#gia-ve-xe').waitMe('hide');
         if (res.success) {
             $('#gia-ve-xe').html(res.formatted_price);
         } else {

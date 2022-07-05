@@ -20,7 +20,7 @@ class CreateTableBusOrderDetails extends Migration
             $table->string('seat_id', 50)->nullable()->index();
             $table->tinyInteger('midpoint_count', false, true)->default(0);
             $table->bigInteger('customer_id', false, true)->default(0)->index();
-            $table->time('gio_xuat_phat')->nullable();
+            $table->time('time_to_start')->nullable();
             $table->decimal('price', 12, 2)->default(0);
             $table->enum('seat_status', ['incomplete', 'complete'])->index();
             $table->integer('created_by', false, true)->default(0)->index();

@@ -18,7 +18,6 @@ use App\Models\RouteHour;
 use App\Models\RoutePrice;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -35,7 +34,7 @@ class BookingService
             // todo: check create code with number of bus
             $number_of_bus = $this->getRouteNumber($route_hour->id, $request->pickup_date);
 
-            $booking_time = Carbon::parse($pickup_date . ' ' . $route_hour->hour)->timestamp;
+            $booking_time = Carbon::parse($pickup_date)->timestamp;
             $booking_code = $origin_route->from_location->code . $origin_route->to_location->code .
                 $booking_time . Str::padLeft($request->bus_type_id, 3, '0');
 
@@ -51,7 +50,7 @@ class BookingService
                         'ngay_khoi_hanh' => $pickup_date,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
-                        'created_by' => Auth::id(),
+                        'created_by' => session('booking_agent_id'),
                         'created_at' => Carbon::now()->toDateTimeString()
                     ];
                 }
@@ -84,13 +83,17 @@ class BookingService
         return 1;
     }
 
-    public function getPriceForBooking(int $route_hour_id, string $pickup_date, int $bus_type_id)
+    public function getPriceForBookingByRouteHour(int $route_hour_id, string $pickup_date, int $bus_type_id)
+    {
+        $route_hour = RouteHour::where('id', $route_hour_id)->first();
+        return $this->getPriceForBooking($route_hour->route_id, $pickup_date, $bus_type_id);
+    }
+
+    public function getPriceForBooking(int $route_id, string $pickup_date, int $bus_type_id)
     {
         $holiday = $this->checkHoliday($pickup_date);
-        /** @var RouteHour $route_hour */
-        $route_hour = RouteHour::where('id', $route_hour_id)->first();
 
-        $query = RoutePrice::where('route_id', $route_hour->route_id)
+        $query = RoutePrice::where('route_id', $route_id)
             ->where('bus_type_id', $bus_type_id);
 
         if (!empty($holiday)) {
@@ -122,7 +125,7 @@ class BookingService
                 'route_id' => $route_hour->route_id,
                 'price' => !empty($price->special_price) ? $price->special_price : $price->reg_price,
                 'seat_id' => $request->seat_id,
-                'gio_xuat_phat' => $route_hour->hour,
+                'time_to_start' => $route_hour->hour,
                 'seat_status' => 'incomplete',
                 'created_by' => $request->agent_id
             ]);
@@ -168,7 +171,7 @@ class BookingService
     public function confirmBooking(ConfirmBookingRequest $request): array
     {
         $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
-        if ($order_details->where('created_by', '<>', Auth::id())->count() > 0) {
+        if ($order_details->where('created_by', '<>', session('booking_agent_id'))->count() > 0) {
             return [
                 'success' => false,
                 'message' => __('Invalid booking info')
@@ -199,7 +202,19 @@ class BookingService
         }
 
         return [
-            'success' => true
+            'success' => true,
+            'order_id' => $order_details->first()->bus_order_id,
+            'customer_id' => $customer->id
+        ];
+    }
+
+    public function getBookingInfo(int $order_id, int $customer_id): array
+    {
+        return [
+            ListBusOrder::where('id', $order_id)->first(),
+            BusOrderDetail::where('bus_order_id', $order_id)->where('customer_id', $customer_id)
+                ->with('customer')
+                ->get()
         ];
     }
 

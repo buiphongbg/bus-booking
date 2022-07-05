@@ -29,6 +29,6 @@ class RouteHour extends Model
 
     public function getOriginRouteIdAttribute(): int
     {
-        return !empty($this->route->parent_id) ? $this->route->parent_id : $this->route->id;
+        return !empty($this->route->parent) ? $this->route->parent : $this->route->id;
     }
 }

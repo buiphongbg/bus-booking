@@ -134,6 +134,7 @@ class BookingController extends Controller
         if ($result['success']) {
             return [
                 'success' => true,
+                'summary_url' => route('booking.summary', ['order' => $result['order_id'], 'customer_id' => $result['customer_id']])
             ];
         } else {
             return [
@@ -147,7 +148,7 @@ class BookingController extends Controller
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         /** @var RoutePrice $price */
-        $price = $this->bookingService->getPriceForBooking($request->route_hour_id, $pickup_date, $request->bus_type_id);
+        $price = $this->bookingService->getPriceForBookingByRouteHour($request->route_hour_id, $pickup_date, $request->bus_type_id);
         return [
             'success' => true,
             'price' => $price->apply_price,
@@ -161,5 +162,12 @@ class BookingController extends Controller
             session(['booking_agent_id' => $request->input('agent_id')]);
         }
         return true;
+    }
+
+    public function summary(Request $request)
+    {
+        [$bus_order, $order_details] = $this->bookingService->getBookingInfo($request->input('order_id'), $request->input('customer_id'));
+        $customer = $order_details->first()->customer;
+        return view('booking.summary', compact('bus_order', 'order_details', 'customer'));
     }
 }

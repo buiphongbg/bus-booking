@@ -92,15 +92,10 @@ class RouteHourController extends Controller
                         ->where('to', $request->to_id)
                         ->first();
         if (!empty($route)) {
-            $route_id = $route->parent == 0 ? $route->id : $route->parent;
-
-            if ($route_id != 0) {
-                return RouteHour::where('route_id', $route_id)
-                                ->orderBy('hour')
-                                ->get();
-            }
-            return null;
-        }else{
+            return RouteHour::where('route_id', $route->id)
+                            ->orderBy('hour')
+                            ->get();
+        } else {
             return null;
         }
     }
