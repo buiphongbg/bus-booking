@@ -34,11 +34,11 @@ class BusOrderDetail extends Model
 
     public function canCancel(): bool
     {
-        return $this->seat_status != 'complete' && $this->created_by == Auth::id();
+        return $this->seat_status != 'complete' && $this->created_by == session('booking_agent_id');
     }
 
     public function getIsOwnerAttribute(): bool
     {
-        return $this->created_by == Auth::id();
+        return $this->created_by == session('booking_agent_id');
     }
 }

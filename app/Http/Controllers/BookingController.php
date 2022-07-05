@@ -7,11 +7,13 @@ use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
+use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\Location;
 use App\Models\RoutePrice;
 use App\Services\BookingService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 
@@ -42,7 +44,9 @@ class BookingController extends Controller
         $user = Auth::user();
         $busTypes = BusType::all();
         $locations = Location::all();
-        return view('booking.create', compact('user', 'busTypes', 'locations'));
+        $agents = Agent::all();
+
+        return view('booking.create', compact('user', 'busTypes', 'locations', 'agents'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array
@@ -87,7 +91,7 @@ class BookingController extends Controller
 
     public function bookSeat(BookSeatRequest $request): array
     {
-        $result = $this->bookingService->bookSeat($request->seat_id, $request->order_id, $request->route_hour_id);
+        $result = $this->bookingService->bookSeat($request);
         if ($result['success']) {
             return [
                 'success' => true,
@@ -139,11 +143,23 @@ class BookingController extends Controller
         }
     }
 
-    public function checkPrice(CheckPriceRequest $request): float
+    public function checkPrice(CheckPriceRequest $request): array
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         /** @var RoutePrice $price */
-        $price = $this->bookingService->getPriceForBooking($request->route_id, $pickup_date, $request->bus_type_id);
-        return $price->apply_price;
+        $price = $this->bookingService->getPriceForBooking($request->route_hour_id, $pickup_date, $request->bus_type_id);
+        return [
+            'success' => true,
+            'price' => $price->apply_price,
+            'formatted_price' => number_format($price->apply_price)
+        ];
+    }
+
+    public function changeAgent(Request $request): bool
+    {
+        if (!empty($request->input('agent_id'))) {
+            session(['booking_agent_id' => $request->input('agent_id')]);
+        }
+        return true;
     }
 }

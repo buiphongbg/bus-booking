@@ -73,6 +73,19 @@ $(document).ready(function() {
             makeBooking($(this).data('id'), orderId);
         }
     });
+
+    $('.can-check-price-input').on('change', function () {
+        let busTypeId = $('[name=bus_type_id]').val();
+        let pickupDate = $('[name=pickup_date]').val();
+        let pickupHour = $('[name=route_hour_id]').val();
+        if (busTypeId && pickupDate && pickupHour) {
+            checkPrice();
+        }
+    });
+
+    $('[name=agent_id]').on('change', function () {
+        changeAgent();
+    });
 });
 
 function makeBooking(seatId, orderId) {
@@ -82,7 +95,8 @@ function makeBooking(seatId, orderId) {
     $.post('/booking/book-seat', {
         seat_id: seatId,
         order_id: orderId,
-        route_hour_id: $('[name=route_hour_id]').val()
+        route_hour_id: $('[name=route_hour_id]').val(),
+        agent_id: $('[name=agent_id]').val()
     }, function (res) {
         formWrapper.waitMe('hide');
         if (res.success) {
@@ -179,9 +193,17 @@ function checkPrice()
         pickup_date: $('[name=pickup_date]').val()
     }, function (res) {
         if (res.success) {
-            $('#modal-confirm-booking').modal('hide');
+            $('#gia-ve-xe').html(res.formatted_price);
         } else {
             alert(res.message);
         }
     });
 }
+
+function changeAgent() {
+    $.post('/booking/change-agent', {
+        agent_id: $('[name=agent_id]').val()
+    }, function (res) {
+    });
+}
+

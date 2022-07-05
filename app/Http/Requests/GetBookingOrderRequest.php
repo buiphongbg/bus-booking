@@ -12,6 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @property int $bus_type_id
  * @property string $pickup_date
  * @property int $route_hour_id
+ * @property int $agent_id
  */
 class GetBookingOrderRequest extends FormRequest
 {

@@ -197,7 +197,6 @@
         <script src="{{ asset('uadmin/js/main.js') }}"></script>
         <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
         <script src="//{{ config('services.laravel_echo.host') }}/socket.io/socket.io.js"></script>
-        <script src="{{ asset('js/app.js') }}"></script>
         <script type="text/javascript">
             $.ajaxSetup({
                 headers: {
@@ -205,7 +204,9 @@
                 }
             });
             const CHANNEL_PREFIX = '{{ config('database.redis.options.prefix') }}';
+            const ECHO_HOST = '{{ config('services.laravel_echo.host') }}';
         </script>
+        <script src="{{ asset('js/app.js') }}"></script>
         <!-- Javascript code only for this page -->
         @stack('scripts')
         <script>

@@ -28,7 +28,7 @@
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
-                    <label class="control-label col-md-1" for="example-select-chosen">Chon Noi Di</label>
+                    <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đi</label>
                     <div class="col-md-2">
                         <select id="from-select-chosen" name="from_id" class="form-control">
                             <option value="0">Chon noi di</option>
@@ -39,7 +39,7 @@
                         </select>
 
                     </div>
-                    <label class="control-label col-md-1" for="example-select-chosen">Chon Noi Den</label>
+                    <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đến</label>
                     <div class="col-md-2">
                         <select id="to-select-chosen" name="to_id" class="form-control">
                             <option value="0">Chon noi den</option>
@@ -50,9 +50,9 @@
                         </select>
 
                     </div>
-                    <label class="control-label col-md-1" for="example-select-chosen">Chon Loai Xe</label>
+                    <label class="control-label col-md-1" for="example-select-chosen">Chọn loại xe</label>
                     <div class="col-md-2">
-                        <select id="bus-select-chosen" name="bus_type_id" class="form-control">
+                        <select id="bus-select-chosen" name="bus_type_id" class="form-control can-check-price-input">
                             @foreach($busTypes as $busItem)
                                 <option value="{{ $busItem->id }}">{{ $busItem->name }}</option>
                             @endforeach
@@ -62,20 +62,27 @@
                     <div class="col-md-3"></div>
                 </div>
                 <div class="form-group">
-                    <label class="control-label col-md-1" for="example-select-chosen">Chon Ngay Di</label>
+                    <label class="control-label col-md-1" for="example-select-chosen">Chọn ngày đi</label>
                     <div class="col-md-2">
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control">
+                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control can-check-price-input">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
 
-                    <label class="control-label col-md-1" for="example-input-timepicker">Chon Gio Di</label>
+                    <label class="control-label col-md-1" for="example-input-timepicker">Chọn giờ đi</label>
                     <div class="col-md-2">
-                        <select id="hour-select-choosen" name="route_hour_id" class="form-control">
+                        <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input">
                         </select>
                     </div>
-                    <div class="col-md-6"></div>
+                    <label class="control-label col-md-1" for="example-input-timepicker">Nhân viên đặt vé</label>
+                    <div class="col-md-2">
+                        <select id="agent-select-chosen" name="agent_id" class="form-control">
+                            @foreach($agents as $agent)
+                                <option value="{{ $agent->id }}">{{ $agent->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-group">

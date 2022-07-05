@@ -5,6 +5,7 @@ namespace App\Services;
 
 
 use App\Events\BookingUpdated;
+use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
@@ -83,11 +84,13 @@ class BookingService
         return 1;
     }
 
-    public function getPriceForBooking(int $route_id, string $pickup_date, int $bus_type_id)
+    public function getPriceForBooking(int $route_hour_id, string $pickup_date, int $bus_type_id)
     {
         $holiday = $this->checkHoliday($pickup_date);
+        /** @var RouteHour $route_hour */
+        $route_hour = RouteHour::where('id', $route_hour_id)->first();
 
-        $query = RoutePrice::where('route_id', $route_id)
+        $query = RoutePrice::where('route_id', $route_hour->route_id)
             ->where('bus_type_id', $bus_type_id);
 
         if (!empty($holiday)) {
@@ -104,24 +107,24 @@ class BookingService
         });
     }
 
-    public function bookSeat(string $seat_id, int $order_id, int $route_hour_id): array
+    public function bookSeat(BookSeatRequest $request): array
     {
         try {
             /** @var ListBusOrder $bus_order */
-            $bus_order = ListBusOrder::where('id', $order_id)->first();
+            $bus_order = ListBusOrder::where('id', $request->order_id)->first();
             /** @var RouteHour $route_hour */
-            $route_hour = RouteHour::where('id', $route_hour_id)->first();
+            $route_hour = RouteHour::where('id', $request->route_hour_id)->first();
             /** @var RoutePrice $price */
             $price = $this->getPriceForBooking($route_hour->route_id, $bus_order->ngay_khoi_hanh, $bus_order->bus_type_id);
 
             $order_detail = new BusOrderDetail([
-                'bus_order_id' => $order_id,
+                'bus_order_id' => $request->order_id,
                 'route_id' => $route_hour->route_id,
                 'price' => !empty($price->special_price) ? $price->special_price : $price->reg_price,
-                'seat_id' => $seat_id,
+                'seat_id' => $request->seat_id,
                 'gio_xuat_phat' => $route_hour->hour,
                 'seat_status' => 'incomplete',
-                'created_by' => Auth::id()
+                'created_by' => $request->agent_id
             ]);
             $order_detail->save();
             event(new BookingUpdated($order_detail));

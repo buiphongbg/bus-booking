@@ -75,6 +75,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/book-seat', [BookingController::class, 'bookSeat'])->name('booking.book_seat');
         Route::post('/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
         Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');
+        Route::post('/change-agent', [BookingController::class, 'changeAgent'])->name('booking.change_agent');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
     });
 });

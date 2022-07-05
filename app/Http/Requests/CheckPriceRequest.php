@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 /**
  * Class CheckPriceRequest
  * @package App\Http\Requests
- * @property int $route_id
+ * @property int $route_hour_id
  * @property int $bus_type_id
  * @property string $pickup_date
  */
@@ -31,7 +31,7 @@ class CheckPriceRequest extends FormRequest
     public function rules()
     {
         return [
-            'route_id' => 'required',
+            'route_hour_id' => 'required',
             'bus_type_id' => 'required',
             'pickup_date' => 'required'
         ];
