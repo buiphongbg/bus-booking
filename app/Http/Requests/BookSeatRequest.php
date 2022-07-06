@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @property string $seat_id
  * @property int $order_id
  * @property int $route_hour_id
- * @property int $agent_id
+ * @property string $agent_code
  */
 class BookSeatRequest extends FormRequest
 {
@@ -34,8 +34,7 @@ class BookSeatRequest extends FormRequest
     {
         return [
             'seat_id' => 'required',
-            'order_id' => 'required',
-            'agent_id' => 'required'
+            'order_id' => 'required'
         ];
     }
 }

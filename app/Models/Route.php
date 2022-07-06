@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $parent
  * @property int $from
  * @property int $to
+ * @property Route $parent_route
  * @property Location $from_location
  * @property Location $to_location
  */
@@ -23,6 +24,11 @@ class Route extends Model
 
     protected $fillable = ['from', 'to', 'parent'];
 
+    public function parent_route()
+    {
+        return $this->belongsTo(Route::class, 'parent');
+    }
+
     public function from_location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'from');
@@ -31,6 +37,21 @@ class Route extends Model
     public function to_location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'to');
+    }
+
+    public function wrap_routes(): array
+    {
+        $parent_id = $this->parent;
+        $checkRoute = $this;
+        $route_ids = [];
+        while (!empty($parent_id)) {
+            $route_ids[] = $parent_id;
+            $checkRoute = $checkRoute->parent_route;
+            if (!empty($checkRoute)) {
+                $parent_id = $checkRoute->parent;
+            }
+        }
+        return $route_ids;
     }
 
     public function getLocation($location){

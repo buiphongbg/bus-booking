@@ -82,11 +82,6 @@ $(document).ready(function() {
             checkPrice();
         }
     });
-
-    $('[name=agent_id]').on('change', function () {
-        changeAgent();
-    });
-    changeAgent();
 });
 
 function makeBooking(seatId, orderId) {
@@ -141,6 +136,9 @@ function confirmBooking() {
         if (res.success) {
             alert('Đặt vé thành công!');
             $('#modal-confirm-booking').modal('hide');
+            if (res.summary_url) {
+                window.location.href = res.summary_url;
+            }
         } else {
             alert(res.message);
         }
@@ -200,13 +198,6 @@ function checkPrice()
         } else {
             alert(res.message);
         }
-    });
-}
-
-function changeAgent() {
-    $.post('/booking/change-agent', {
-        agent_id: $('[name=agent_id]').val()
-    }, function (res) {
     });
 }
 

@@ -25,7 +25,7 @@ class CreateTableBusOrderDetails extends Migration
             $table->enum('seat_status', ['incomplete', 'complete'])->index();
             $table->integer('created_by', false, true)->default(0)->index();
             $table->timestamps();
-            $table->unique(['bus_order_id', 'seat_id']);
+            $table->unique(['bus_order_id', 'seat_id', 'route_id']);
         });
     }
 

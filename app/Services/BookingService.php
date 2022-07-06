@@ -120,6 +120,22 @@ class BookingService
             /** @var RoutePrice $price */
             $price = $this->getPriceForBooking($route_hour->route_id, $bus_order->ngay_khoi_hanh, $bus_order->bus_type_id);
 
+            $wrap_routes = $route_hour->route->wrap_routes();
+            $booked_seats = BusOrderDetail::where([
+                ['bus_order_id', $request->order_id],
+                ['seat_id', $request->seat_id],
+                [function ($query) use ($wrap_routes) {
+                    $query->whereIn('route_id', $wrap_routes);
+                }]
+            ])->count();
+
+            if ($booked_seats > 0) {
+                return [
+                    'success' => false,
+                    'message' => __('Seat have been booked')
+                ];
+            }
+
             $order_detail = new BusOrderDetail([
                 'bus_order_id' => $request->order_id,
                 'route_id' => $route_hour->route_id,
@@ -127,7 +143,7 @@ class BookingService
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
                 'seat_status' => 'incomplete',
-                'created_by' => $request->agent_id
+                'created_by' => session('booking_agent_id')
             ]);
             $order_detail->save();
             event(new BookingUpdated($order_detail));

@@ -30,7 +30,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đi</label>
                     <div class="col-md-2">
-                        <select id="from-select-chosen" name="from_id" class="form-control">
+                        <select id="from-select-chosen" name="from_id" class="form-control can-check-price-input">
                             <option value="0">Chon noi di</option>
                             @foreach($locations as $localItem)
                                 <option value="{{ $localItem->id }}"
@@ -41,7 +41,7 @@
                     </div>
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đến</label>
                     <div class="col-md-2">
-                        <select id="to-select-chosen" name="to_id" class="form-control">
+                        <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input">
                             <option value="0">Chon noi den</option>
                             @foreach($locations as $localItem)
                                 <option value="{{ $localItem->id }}"
@@ -77,17 +77,13 @@
                     </div>
                     <label class="control-label col-md-1" for="example-input-timepicker">Nhân viên đặt vé</label>
                     <div class="col-md-2">
-                        <select id="agent-select-chosen" name="agent_id" class="form-control">
-                            @foreach($agents as $agent)
-                                <option value="{{ $agent->id }}">{{ $agent->name }}</option>
-                            @endforeach
-                        </select>
+                        <input type="text" name="agent_code" class="form-control" required/>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <div class="col-md-12">
-                        Gia ve: <span id="gia-ve-xe"></span>
+                        Giá vé: <span id="gia-ve-xe"></span>
                     </div>
                 </div>
 

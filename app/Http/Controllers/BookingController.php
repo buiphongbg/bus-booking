@@ -10,6 +10,7 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\Location;
+use App\Models\Route;
 use App\Models\RoutePrice;
 use App\Services\BookingService;
 use Carbon\Carbon;
@@ -53,6 +54,12 @@ class BookingController extends Controller
     {
         $bus_type = BusType::where('id', $request->bus_type_id)->first();
         if (!empty($bus_type)) {
+            if (!empty($request->input('agent_code'))) {
+                /** @var Agent $agent */
+                $agent = Agent::where('code', $request->agent_code)->first();
+                session(['booking_agent_id' => $agent->id]);
+            }
+
             $bus_orders = $this->bookingService->getOrder($request);
             $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
 
