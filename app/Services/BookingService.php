@@ -4,6 +4,7 @@
 namespace App\Services;
 
 
+use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\ConfirmBookingRequest;
@@ -19,6 +20,7 @@ use App\Models\RoutePrice;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class BookingService
@@ -31,18 +33,23 @@ class BookingService
         if (!empty($route_hour)) {
             /** @var Route $origin_route */
             $origin_route = Route::where('id', $route_hour->origin_route_id)->first();
-            // todo: check create code with number of bus
-            $number_of_bus = $this->getRouteNumber($route_hour->id, $request->pickup_date);
 
-            $booking_time = Carbon::parse($pickup_date)->timestamp;
+            $number_of_bus = $this->getRouteNumber($route_hour->id, $pickup_date);
+
+            $origin_route_hour = $this->getParentRouteStartTime($route_hour, $origin_route);
+
+            $booking_time = Carbon::parse($pickup_date . (!empty($origin_route_hour) ? ' ' . $origin_route_hour : ''))
+                ->timestamp;
+
             $booking_code = $origin_route->from_location->code . $origin_route->to_location->code .
                 $booking_time . Str::padLeft($request->bus_type_id, 3, '0');
 
             $bus_orders = ListBusOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
 
-            if ($bus_orders->count() == 0) {
+            if ($bus_orders->count() < $number_of_bus) {
+                $start_index = $bus_orders->count() + 1;
                 $bus_orders = [];
-                for ($number = 1; $number <= $number_of_bus; $number++) {
+                for ($number = $start_index; $number <= $number_of_bus; $number++) {
                     $bus_orders[] = [
                         'code' => $booking_code . Str::padLeft($number, 2, '0'),
                         'route_id' => $origin_route->id ?? 0,
@@ -97,9 +104,12 @@ class BookingService
             ->where('bus_type_id', $bus_type_id);
 
         if (!empty($holiday)) {
-            $query->where('holiday_id', $holiday->id);
+            $query->where(function ($query) use ($holiday) {
+                $query->where('holiday_id', $holiday->id)
+                    ->orWhere('holiday_id', null);
+            });
         }
-        return $query->first();
+        return $query->orderBy('holiday_id', 'desc')->first();
     }
 
     public function checkHoliday(string $check_date)
@@ -120,14 +130,20 @@ class BookingService
             /** @var RoutePrice $price */
             $price = $this->getPriceForBooking($route_hour->route_id, $bus_order->ngay_khoi_hanh, $bus_order->bus_type_id);
 
-            $wrap_routes = $route_hour->route->wrap_routes();
-            $booked_seats = BusOrderDetail::where([
+            $end_time = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
+
+            $condition = [
                 ['bus_order_id', $request->order_id],
                 ['seat_id', $request->seat_id],
-                [function ($query) use ($wrap_routes) {
-                    $query->whereIn('route_id', $wrap_routes);
+                [function ($query) use ($route_hour) {
+                    $query->where('end_time', '>', $route_hour->hour)
+                        ->orWhere('end_time', null);
                 }]
-            ])->count();
+            ];
+            if (!empty($end_time)) {
+                $condition[] = ['time_to_start', '<', $end_time];
+            }
+            $booked_seats = BusOrderDetail::where($condition)->count();
 
             if ($booked_seats > 0) {
                 return [
@@ -142,6 +158,7 @@ class BookingService
                 'price' => !empty($price->special_price) ? $price->special_price : $price->reg_price,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
+                'end_time' => $end_time,
                 'seat_status' => 'incomplete',
                 'created_by' => session('booking_agent_id')
             ]);
@@ -152,6 +169,7 @@ class BookingService
                 'id' => $order_detail->id
             ];
         } catch (\Exception $exception) {
+            Log::error('[BookSeat] ' . $exception->getMessage());
             return [
                 'success' => false,
                 'message' => __('The reservation could not be made, please try again')
@@ -166,7 +184,7 @@ class BookingService
             $order_detail = BusOrderDetail::where('id', $id)->first();
             if (!empty($order_detail) && $order_detail->canCancel()) {
                 $order_detail->delete();
-                event(new BookingUpdated($order_detail));
+                event(new BookingCancelled($order_detail));
                 return [
                     'success' => true
                 ];
@@ -232,6 +250,60 @@ class BookingService
                 ->with('customer')
                 ->get()
         ];
+    }
+
+    public function getEndTimeForRoute(Route $route, $start_time)
+    {
+        if (!empty($route->parent)) {
+            $route_for_to_location = Route::where([
+                'parent' => $route->parent,
+                'from' => $route->to
+            ])->first();
+            if (!empty($route_for_to_location)) {
+                $route_hour = RouteHour::where([
+                    ['route_id', $route_for_to_location->id],
+                    ['status', 1],
+                    ['hour', '>', $start_time]
+                ])->orderBy('hour')->first();
+                if (!empty($route_hour)) {
+                    return $route_hour->hour;
+                }
+            }
+        }
+        return null;
+    }
+
+    public function getBookedSeatsForOrder(ListBusOrder $busOrder, int $route_hour_id)
+    {
+        /** @var RouteHour $route_hour */
+        $route_hour = RouteHour::where('id', $route_hour_id)->first();
+        $end_time = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
+        $query = BusOrderDetail::where([
+            ['bus_order_id', $busOrder->id],
+            [function ($query) use ($route_hour) {
+                $query->where('end_time', '>', $route_hour->hour)
+                    ->orWhere('end_time', null);
+            }]
+        ]);
+        if (!empty($end_time)) {
+            $query->where('time_to_start', '<', $end_time);
+        }
+        return $query->get();
+    }
+
+    public function getParentRouteStartTime(RouteHour $route_hour, Route $parent_route = null)
+    {
+        $list_hours = RouteHour::where('route_id', $route_hour->route_id)->orderBy('hour')->pluck('hour')->toArray();
+        if (!empty($parent_route)) {
+            $parent_route = Route::where('id', $route_hour->origin_route_id)->first();
+            $parent_route_hours = RouteHour::where('route_id', $parent_route->id)->orderBy('hour')
+                ->pluck('hour')->toArray();
+            $hour_index = array_search($route_hour->hour, $list_hours, true);
+            if (!empty($hour_index)) {
+                return $parent_route_hours[$hour_index];
+            }
+        }
+        return null;
     }
 
     public function getSeatsLayout(BusType $bus_type): array

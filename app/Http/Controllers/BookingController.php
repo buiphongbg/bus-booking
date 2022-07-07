@@ -16,6 +16,7 @@ use App\Services\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 
 class BookingController extends Controller
@@ -72,12 +73,14 @@ class BookingController extends Controller
 
             $listBusLayout = [];
             try {
-                foreach ($bus_orders as $bus_order) {
+                foreach ($bus_orders as $index => $bus_order) {
+                    $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
                     $view = View::make('booking.bus_seats_form', compact(
-                        'seats_layout', 'bus_order'));
+                        'seats_layout', 'bus_order', 'booked_seats', 'index'));
                     $listBusLayout[] = $view->render();
                 }
             } catch (\Exception $exception) {
+                Log::error('[SubmitBookingData] ' . $exception->getMessage(), $exception->getTrace());
                 return [
                     'success' => false,
                     'message' => __('Cannot load bus layout. ' . $exception->getMessage())
@@ -141,7 +144,7 @@ class BookingController extends Controller
         if ($result['success']) {
             return [
                 'success' => true,
-                'summary_url' => route('booking.summary', ['order' => $result['order_id'], 'customer_id' => $result['customer_id']])
+                'summary_url' => route('booking.summary', ['order_id' => $result['order_id'], 'customer_id' => $result['customer_id']])
             ];
         } else {
             return [
@@ -158,7 +161,7 @@ class BookingController extends Controller
         $price = $this->bookingService->getPriceForBookingByRouteHour($request->route_hour_id, $pickup_date, $request->bus_type_id);
         return [
             'success' => true,
-            'price' => $price->apply_price,
+            'price' => $price->apply_price ?? 0,
             'formatted_price' => number_format($price->apply_price)
         ];
     }

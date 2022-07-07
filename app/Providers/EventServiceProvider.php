@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
+use App\Listeners\BookingCancelledListener;
 use App\Listeners\BookingUpdatedListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -18,6 +20,9 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         Registered::class => [
             SendEmailVerificationNotification::class,
+        ],
+        BookingCancelled::class => [
+            BookingCancelledListener::class
         ],
         BookingUpdated::class => [
             BookingUpdatedListener::class

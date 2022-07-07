@@ -14,6 +14,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\CustomerController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -67,6 +68,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('users', UserController::class);
 
     Route::resource('locations', LocationController::class);
+
+    Route::get('/customers/auto-complete', [CustomerController::class, 'getDataForAutoComplete'])->name('customers.auto_complete');
 
     Route::group(['prefix' => 'booking'], function () {
         Route::get('/', [BookingController::class, 'index'])->name('booking.index');

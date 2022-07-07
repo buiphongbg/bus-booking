@@ -82,10 +82,26 @@ $(document).ready(function() {
             checkPrice();
         }
     });
+
+    $('#modal-confirm-booking [name=phone]').autocomplete({
+        serviceUrl: '/customers/auto-complete',
+        paramName: 'phone_number',
+        onSelect: function (response) {
+            if (response.name) {
+                $('#modal-confirm-booking [name=name]').val(response.name);
+            }
+            if (response.email) {
+                $('#modal-confirm-booking [name=email]').val(response.email);
+            }
+        },
+        onSearchComplete: function (query, suggestions) {
+
+        }
+    });
 });
 
 function makeBooking(seatId, orderId) {
-    let seatItem = $('.seat-item[data-id="' + seatId + '"]');
+    let seatItem = $('#booking-order-' + orderId + ' .seat-item[data-id="' + seatId + '"]');
     let formWrapper = seatItem.closest('.order-item');
     formWrapper.waitMe();
     $.post('/booking/book-seat', {
@@ -96,7 +112,7 @@ function makeBooking(seatId, orderId) {
     }, function (res) {
         formWrapper.waitMe('hide');
         if (res.success) {
-            updateSeatStatus(seatId, 'incomplete', res.id);
+            updateSeatStatus(seatId, 'incomplete', res.id, orderId);
             checkCanMakeConfirm();
         } else {
             alert(res.message);
@@ -145,11 +161,11 @@ function confirmBooking() {
     });
 }
 
-function updateSeatStatus(seatId, status, bookId) {
-    let seatItem = $('.seat-item[data-id="' + seatId + '"]');
+function updateSeatStatus(seatId, status, bookId, orderId) {
+    let seatItem = $('#booking-order-' + orderId + ' .seat-item[data-id="' + seatId + '"]');
     switch (status) {
         case 'complete':
-            seatItem.attr('data-status', '').attr('data-book-id', '');
+            seatItem.attr('data-status', 'complete').attr('data-book-id', '');
             seatItem.find('input').remove();
             break;
         case 'incomplete':
@@ -161,11 +177,21 @@ function updateSeatStatus(seatId, status, bookId) {
     }
 }
 
+function removeBookedSeat(seatId, bookId) {
+    let seatItem = $('.seat-item[data-book-id="' + bookId + '"]');
+    seatItem.attr('data-status', '').attr('data-book-id', '');
+    seatItem.find('input').remove();
+}
+
 function initSubscriber(bookingCode) {
     Echo.private('booking.' + bookingCode)
         .listen('.booking.updated', (data) => {
             console.log('Booking updated.', data);
-            updateSeatStatus(data.seat_id, data.status, data.book_detail_id);
+            updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_id);
+        })
+        .listen('.booking.cancelled', (data) => {
+            console.log('Booking cancelled.', data);
+            removeBookedSeat(data.seat_id, data.book_detail_id);
         });
 }
 

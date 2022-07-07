@@ -1,3 +1,10 @@
+.mb-10 {
+    margin-bottom: 10px;
+}
+.mt-10 {
+    margin-top: 10px;
+}
+
 .flex-row-seats {
     display: flex;
     flex-flow: row wrap;

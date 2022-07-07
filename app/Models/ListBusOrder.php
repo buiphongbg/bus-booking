@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Class ListBusOrder
  * @package App\Models
  *
+ * @property int $id
  * @property string $code
  * @property int $route_id
  * @property int $bus_type_id

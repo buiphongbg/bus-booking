@@ -68,6 +68,7 @@
                                 <thead>
                                     <tr>
                                         <th></th>
+                                        <th>Tuyến</th>
                                         <th>Số ghế</th>
                                         <th>Giá</th>
                                         <th>Thời gian đón</th>
@@ -77,6 +78,7 @@
                                     @foreach($order_details as $index => $order_detail)
                                         <tr class="success">
                                             <td>{{ $index + 1 }}</td>
+                                            <td>{{ $order_detail->route->from_location->name . ' - ' . $order_detail->route->to_location->name }}</td>
                                             <td>{{ $order_detail->seat_id }}</td>
                                             <td>{{ number_format($order_detail->price) }}</td>
                                             <td>{{ $order_detail->time_to_start }}</td>

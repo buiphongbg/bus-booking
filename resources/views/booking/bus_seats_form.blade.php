@@ -1,4 +1,5 @@
-<div class="order-item col-md-4">
+<div class="order-item col-md-4" id="booking-order-{{ $bus_order->id }}">
+    <h3>Xe {{ $index + 1 }}</h3>
     <input type="hidden" name="bus_order_id" value="{{ $bus_order->id }}">
     @foreach($seats_layout as $floor => $seat_layouts)
         @php $seat_index = $seat_layouts['total'] @endphp
@@ -17,9 +18,7 @@
                             @endif
                             @for($seat = 1; $seat <= $column[0]; $seat++)
                                 @php
-                                    $order_detail = $bus_order->order_details
-                                            ->where('seat_id', $floor . $seat_index)
-                                            ->first();
+                                    $order_detail = $booked_seats->where('seat_id', $floor . $seat_index)->first();
                                 @endphp
                                 @if(in_array($seat_index, $seat_layouts['disable']))
                                     {!! $wrapper !!}

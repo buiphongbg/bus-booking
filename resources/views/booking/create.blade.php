@@ -94,7 +94,7 @@
                 </div>
             </div>
         </form>
-        <div id="booking-seats-form" class="mt-4 row">
+        <div id="booking-seats-form" class="mt-10 mb-10 row">
 
         </div>
         <div class="text-center mt-5 hidden confirm-booking-items">
@@ -112,18 +112,18 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="control-label">Họ tên</label>
-                                        <input type="text" class="form-control" name="name" required/>
+                                        <label class="control-label">Số điện thoại</label>
+                                        <input type="text" class="form-control" name="phone" required/>
                                     </div>
                                     <div class="form-group">
-                                        <label class="control-label">Email</label>
-                                        <input type="text" class="form-control" name="email" required/>
+                                        <label class="control-label">Họ tên</label>
+                                        <input type="text" class="form-control" name="name" required/>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="control-label">Số điện thoại</label>
-                                        <input type="text" class="form-control" name="phone" required/>
+                                        <label class="control-label">Email</label>
+                                        <input type="text" class="form-control" name="email" required/>
                                     </div>
                                 </div>
                             </div>
@@ -143,5 +143,6 @@
 @stop
 
 @push('scripts')
+    <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
     <script src="{{ asset('js/booking.js') }}"></script>
 @endpush
