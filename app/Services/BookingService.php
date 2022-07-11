@@ -352,6 +352,64 @@ class BookingService
         return collect($list_bus);
     }
 
+    public function checkSeatAvailable(ListBusOrder $bus_order, $seat_id)
+    {
+        $start_time = date('H:i:s', $bus_order->start_time);
+        $route_hours = RouteHour::where('route_id', $bus_order->route_id)->get();
+        $time_index = array_search($start_time, $route_hours->pluck('hour')->toArray());
+        // get list break time route
+        $list_routes = Route::where('parent', $bus_order->route_id)->get();
+        if (!empty($list_routes)) {
+            $mid_point_hours = RouteHour::whereIn('route_id', $list_routes->pluck('id')->toArray())
+                ->with('route')
+                ->orderBy('route_id')->orderBy('hour')->get()->groupBy('route_id');
+            $locations = [];
+            foreach ($mid_point_hours as $route_id => $hours) {
+                $hour = $hours->pluck('hour')->toArray()[$time_index] ?? '';
+                /** @var RouteHour $route_hour */
+                $route_hour = $hours->where('hour', $hour)->first();
+                $locations[$route_hour->route->from] = [
+                    'location_id' => $route_hour->route->from,
+                    'hour' => $hour
+                ];
+            }
+            // Add last location
+            $locations[$bus_order->route->to] = [
+                'location_id' => $bus_order->route->to,
+                'hour' => null
+            ];
+        }
+
+        $booked_seats = BusOrderDetail::where('bus_order_id', $bus_order->id)->where('seat_id', $seat_id)->get();
+
+        $available_routes = [];
+        $sub_locations = $locations;
+        foreach ($locations as $index => $location) {
+            unset($sub_locations[$index]);
+
+            if (!empty($location['hour']) && $booked_seats->where('time_to_start', '<=', $location['hour'])->count() == 0) {
+                $from_location_id = $location['location_id'];
+                foreach ($sub_locations as $sub_location) {
+                    if (empty($sub_location['hour'])) {
+                        if ($booked_seats->where('time_to_end', null)->count() == 0) {
+                            $available_routes[] = [
+                                'from_location' => $from_location_id,
+                                'to_location' => $sub_location['location_id']
+                            ];
+                        }
+                    } elseif (!empty($sub_location['hour']) && $booked_seats->where('time_to_start', '<', $sub_location['hour'])->count() == 0) {
+                        $available_routes[] = [
+                            'from_location' => $from_location_id,
+                            'to_location' => $sub_location['location_id']
+                        ];
+                    }
+                }
+            }
+        }
+
+        dump($available_routes);
+    }
+
     public function getSeatsLayout(BusType $bus_type): array
     {
         switch ($bus_type->seat_quantity) {
