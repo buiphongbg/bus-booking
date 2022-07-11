@@ -15,10 +15,11 @@ class DatabaseSeeder extends Seeder
     {
         // \App\Models\User::factory(10)->create();
         $this->call([
+            BusTypeSeeder::class,
+            LocationSeeder::class,
             RolesAndPermissionsSeeder::class,
-            TuyenSeeder::class,
-            HolidaySeeder::class
+            RouteSeeder::class
         ]);
-        
+
     }
 }

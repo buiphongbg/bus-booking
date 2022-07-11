@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\BusType;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class BusTypeSeeder extends Seeder
@@ -13,6 +15,21 @@ class BusTypeSeeder extends Seeder
      */
     public function run()
     {
-        //
+        BusType::insert([
+            [
+                'name' => 'Xe thường',
+                'seat_quantity' => 41,
+                'status' => 1,
+                'created_at' => Carbon::now()->toDateTimeString(),
+                'updated_at' => Carbon::now()->toDateTimeString()
+            ],
+            [
+                'name' => 'Xe VIP',
+                'seat_quantity' => 37,
+                'status' => 1,
+                'created_at' => Carbon::now()->toDateTimeString(),
+                'updated_at' => Carbon::now()->toDateTimeString()
+            ]
+        ]);
     }
 }

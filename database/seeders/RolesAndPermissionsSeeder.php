@@ -49,53 +49,6 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         $admin->assignRole($role);
 
-        BusType::create([
-            'name' => 'Xe Khach',
-            'seat_quantity' => 44
-        ]);
-
-        BusType::create([
-            'name' => 'Xe VIP',
-            'seat_quantity' => 33
-        ]);
-
-        Location::create([
-            'code' => 'New Mexico',
-            'name' => 'NM',
-            'loc_id' => 1,
-            'address' => '123 abc',
-            'city' => 'New Mexico',
-            'phone' => '4803297930'
-        ]);
-
-        Location::create([
-            'code' => 'DL',
-            'name' => 'Dallas',
-            'loc_id' => 2,
-            'address' => '',
-            'city' => 'Dallas',
-            'phone' => '4803297930'
-        ]);
-
-        Location::create([
-            'code' => 'HT',
-            'name' => 'Houston',
-            'loc_id' => 2,
-            'main' => false,
-            'address' => '2345 sdsdfsdf',
-            'city' => 'Houston',
-            'phone' => '4803297930'
-        ]);
-
-        Location::create([
-            'code' => 'CA',
-            'name' => 'California',
-            'loc_id' => 3,
-            'address' => '123 abc',
-            'city' => 'California',
-            'phone' => '4803297930'
-        ]);
-
         $role = Role::create(['name' => 'agent']);
         $role->givePermissionTo('can booking');
 
@@ -109,7 +62,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ]);
             $agent->assignRole($role);
         }
-        
-        
+
+
     }
 }
