@@ -52,6 +52,14 @@ class BookingController extends Controller
 
     public function createStep1Post(GetBookingOrderRequest $request): array
     {
+        $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+        if ($pickup_date < Carbon::now()->toDateString()) {
+            return [
+                'success' => false,
+                'message' => __('Ngày đón không đúng, không thể chọn ngày quá khứ.')
+            ];
+        }
+
         $bus_type = BusType::where('id', $request->bus_type_id)->first();
         if (!empty($bus_type)) {
             if (!empty($request->input('agent_code'))) {
@@ -66,7 +74,7 @@ class BookingController extends Controller
             if (empty($seats_layout)) {
                 return [
                     'success' => false,
-                    'message' => __('Invalid bus type. Seats layout not found.')
+                    'message' => __('Lại xe không được hỗ trợ. Không tìm thấy danh sách ghế ngồi.')
                 ];
             }
 
@@ -82,7 +90,7 @@ class BookingController extends Controller
                 Log::error('[SubmitBookingData] ' . $exception->getMessage(), $exception->getTrace());
                 return [
                     'success' => false,
-                    'message' => __('Cannot load bus layout. ' . $exception->getMessage())
+                    'message' => __('Không tìm thấy danh sách ghế ngồi. ' . $exception->getMessage())
                 ];
             }
 
