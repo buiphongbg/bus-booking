@@ -13,7 +13,7 @@
     <nav id="primary-nav">
         <ul>
             <li>
-                <a href="index.html" class="active"><i class="fa fa-fire"></i>Dashboard</a>
+                <a href="{{ route('dashboard') }}" class="active"><i class="fa fa-fire"></i>Dashboard</a>
             </li>
 
             <li>

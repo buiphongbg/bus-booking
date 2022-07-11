@@ -1,5 +1,5 @@
 <div class="order-item col-md-4" id="booking-order-{{ $bus_order->id }}">
-    <h3>Xe {{ $index + 1 }}</h3>
+    <h3>Xe {{ $index + 1 }} ({{ $bus_order->route->from_location->name ?? '' }} - {{ $bus_order->route->to_location->name ?? '' }})</h3>
     <input type="hidden" name="bus_order_id" value="{{ $bus_order->id }}">
     @foreach($seats_layout as $floor => $seat_layouts)
         @php $seat_index = $seat_layouts['total'] @endphp

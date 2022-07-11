@@ -22,50 +22,43 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Support\Collection;
 
 class BookingService
 {
-    public function getOrder(GetBookingOrderRequest $request)
+    public function getOrder(GetBookingOrderRequest $request): ?Collection
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         /** @var RouteHour $route_hour */
         $route_hour = RouteHour::where('id', $request->route_hour_id)->first();
         if (!empty($route_hour)) {
-            /** @var Route $origin_route */
-            $origin_route = Route::where('id', $route_hour->origin_route_id)->first();
-
-            $number_of_bus = $this->getRouteNumber($route_hour->id, $pickup_date);
-            /** @var RouteHour $origin_route_hour */
-            $origin_route_hour = $this->getParentRouteStartTime($route_hour, $origin_route);
-
-            $booking_time = Carbon::parse($pickup_date . (!empty($origin_route_hour) ? ' ' . $origin_route_hour : ''))
-                ->timestamp;
-
-            $booking_code = $origin_route->from_location->code . $origin_route->to_location->code .
-                $booking_time . Str::padLeft($request->bus_type_id, 3, '0');
-
-            $bus_orders = ListBusOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
-
-            if ($bus_orders->count() < $number_of_bus) {
-                $start_index = $bus_orders->count() + 1;
-                $bus_orders = [];
-                for ($number = $start_index; $number <= $number_of_bus; $number++) {
-                    $bus_orders[] = [
-                        'code' => $booking_code . Str::padLeft($number, 2, '0'),
-                        'route_id' => $origin_route->id ?? 0,
+            $list_bus = $this->getListBusForRoute($route_hour, $pickup_date);
+            $bus_orders = [];
+            /** @var RouteHour $bus_route_hour */
+            foreach ($list_bus as $index => $bus_route_hour) {
+                try {
+                    $booking_code = $bus_route_hour->route->from_location->code . $bus_route_hour->route->to_location->code .
+                        Carbon::parse($pickup_date . ' ' . $bus_route_hour->hour)->timestamp .
+                        Str::padLeft($request->bus_type_id, 3, '0') .
+                        Str::padLeft($index + 1, 2, '0');
+                    $bus_orders[] = ListBusOrder::updateOrCreate([
+                        'code' => $booking_code,
                         'bus_type_id' => $request->bus_type_id,
                         'date_to_start' => $pickup_date,
-                        'time_to_start' => ($number > 1) ? $route_hour->hour : $origin_route_hour->hour,
+                    ], [
+                        'route_id' => $bus_route_hour->route_id,
+                        'date_to_start' => $pickup_date,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
                         'created_by' => session('booking_agent_id'),
-                        'created_at' => Carbon::now()->toDateTimeString()
-                    ];
+                    ]);
+                } catch (\Exception $exception) {
+                    dump($bus_route_hour);
                 }
-                ListBusOrder::insert($bus_orders);
-                $bus_orders = ListBusOrder::where('code', 'like', $booking_code . '%')->with('order_details')->get();
             }
-            return $bus_orders;
+
+            return ListBusOrder::whereIn('id', collect($bus_orders)->pluck('id')->toArray())
+                ->with('route', 'route.from_location', 'route.to_location', 'bus_type')->get();
         }
         return null;
     }
@@ -292,24 +285,71 @@ class BookingService
         return $query->get();
     }
 
-    public function getParentRouteStartTime(RouteHour $route_hour, Route $parent_route = null)
+    public function getParentRouteHour(RouteHour $route_hour, Route $parent_route = null)
     {
         $list_hours = RouteHour::where('route_id', $route_hour->route_id)->orderBy('hour')->pluck('hour')->toArray();
-        if (!empty($parent_route)) {
+
+        if (empty($parent_route) && !empty($route_hour->origin_route_id)) {
             $parent_route = Route::where('id', $route_hour->origin_route_id)->first();
+        }
+
+        if (!empty($parent_route)) {
             $parent_route_hours = RouteHour::where('route_id', $parent_route->id)->orderBy('hour')
-                ->pluck('hour')->toArray();
+                ->get();
             $hour_index = array_search($route_hour->hour, $list_hours, true);
-            if (!empty($hour_index)) {
+            if ($hour_index >= 0) {
                 return $parent_route_hours[$hour_index];
             }
         }
         return null;
     }
 
-    public function getListBusForRoute(RouteHour $routeHour, string $pick_up_date)
+    public function getListBusForRoute(RouteHour $route_hour, string $pickup_date): Collection
     {
+        $list_routes = Route::where('parent', $route_hour->origin_route_id)->get();
+        $mid_point_hours = RouteHour::where(function ($query) use ($route_hour, $list_routes) {
+                $query->whereIn('route_id', $list_routes->pluck('id')->toArray())
+                    ->orWhere('route_id', $route_hour->origin_route_id);
+            })
+            ->orderBy('route_id')->orderBy('hour')->get()->groupBy('route_id');
 
+        $parent_route_hour = $this->getParentRouteHour($route_hour);
+
+        $check_route_end_time = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
+
+        $current_hour_index = array_search($route_hour->hour, $mid_point_hours[$route_hour->route_id]->pluck('hour')->toArray(), true);
+
+        $routes = [];
+        $route_hour_ids = [];
+        foreach ($mid_point_hours as $route_id => $route_hours) {
+            $hour = $route_hours->pluck('hour')->toArray()[$current_hour_index] ?? '';
+            if (!empty($hour) && $hour < $route_hour->hour) {
+                $routes[$route_id] = [
+                    'id' => $route_id,
+                    'hour' => $hour
+                ];
+                $route_hour_ids[] = $route_hours->where('hour', $hour)->first()->id ?? 0;
+            }
+        }
+        $holiday = $this->checkHoliday($pickup_date);
+        $list_bus = [$parent_route_hour];
+        if (!empty($holiday)) {
+            $available_bus_numbers = RouteNumber::where('holiday_id', $holiday->id)
+                ->with('route_hour', 'route_hour.route')
+                ->where('quantity', '>', 1)
+                ->whereIn('route_hour_id', $route_hour_ids)->get();
+            if ($available_bus_numbers->count() > 0) {
+                /** @var RouteNumber $available_bus_number */
+                foreach ($available_bus_numbers as $available_bus_number) {
+                    $route = $available_bus_number->route_hour->route;
+                    $end_time = $this->getEndTimeForRoute($route, $routes[$route->id]['hour']);
+                    if (empty($end_time) || ($end_time >= $check_route_end_time && !empty($check_route_end_time))) {
+                        $list_bus[] = $available_bus_number->route_hour;
+                    }
+                }
+            }
+        }
+        return collect($list_bus);
     }
 
     public function getSeatsLayout(BusType $bus_type): array

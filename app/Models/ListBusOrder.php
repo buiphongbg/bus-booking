@@ -18,9 +18,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $route_id
  * @property int $bus_type_id
  * @property string $date_to_start
- * @property string $time_to_start
  * @property string $booking_code
  * @property array $booking_seats_info
+ * @property string $start_time
  * @property Route $route
  * @property BusType $bus_type
  * @property BusOrderDetail[] $order_details
@@ -30,7 +30,7 @@ class ListBusOrder extends Model
     use HasFactory;
 
     protected $fillable = [
-        'code', 'route_id', 'bus_type_id', 'date_to_start', 'time_to_start', 'pos_midpoint', 'quantity',
+        'code', 'route_id', 'bus_type_id', 'date_to_start', 'pos_midpoint', 'quantity',
         'created_by','status'
     ];
 
@@ -57,5 +57,10 @@ class ListBusOrder extends Model
     public function getBookingCodeAttribute(): string
     {
         return Str::substr($this->code, 0, -2);
+    }
+
+    public function getStartTimeAttribute()
+    {
+        return Str::substr($this->code, -15, 10);
     }
 }

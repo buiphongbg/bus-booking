@@ -10,7 +10,6 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\Location;
-use App\Models\Route;
 use App\Models\RoutePrice;
 use App\Services\BookingService;
 use Carbon\Carbon;
@@ -86,7 +85,6 @@ class BookingController extends Controller
                     'message' => __('Cannot load bus layout. ' . $exception->getMessage())
                 ];
             }
-
 
             return [
                 'html' => implode(PHP_EOL, $listBusLayout),

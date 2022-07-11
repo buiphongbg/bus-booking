@@ -57,8 +57,7 @@
                                 <div class="col-md-5 col-md-offset-1">
                                     <div><strong>Thông tin chuyến xe:</strong></div>
                                     <div><strong>Tuyến: </strong>{{ $bus_order->route->from_location->name . ' - ' . $bus_order->route->to_location->name }}</div>
-                                    <div><strong>Ngày khởi hành: </strong>{{ $bus_order->ngay_khoi_hanh }}</div>
-                                    <div><strong>Thời gian đón: </strong></div>
+                                    <div><strong>Ngày khởi hành: </strong>{{ date('H:i d/m/Y', $bus_order->start_time) }}</div>
                                 </div>
                             </div>
                             <!-- END Addresses -->

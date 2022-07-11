@@ -44,3 +44,10 @@
     background-color: #737357;
     color: #fff;
 }
+
+.autocomplete-suggestions {
+    background: #ddd;
+}
+.autocomplete-suggestion:hover {
+    cursor: pointer;
+}
