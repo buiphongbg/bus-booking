@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class AddColumnEndTimeTableBusOrderDetails extends Migration
+class AddColumnTimeToEndTableBusOrderDetails extends Migration
 {
     /**
      * Run the migrations.
@@ -14,7 +14,7 @@ class AddColumnEndTimeTableBusOrderDetails extends Migration
     public function up()
     {
         Schema::table('bus_order_details', function (Blueprint $table) {
-            $table->time('end_time')->after('time_to_start')->index()->nullable();
+            $table->time('time_to_end')->after('time_to_start')->index()->nullable();
         });
     }
 
@@ -26,7 +26,7 @@ class AddColumnEndTimeTableBusOrderDetails extends Migration
     public function down()
     {
         Schema::table('bus_order_details', function (Blueprint $table) {
-            $table->dropColumn('end_time');
+            $table->dropColumn('time_to_end');
         });
     }
 }

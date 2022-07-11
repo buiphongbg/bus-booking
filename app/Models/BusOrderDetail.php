@@ -19,14 +19,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $created_by
  * @property bool $is_owner
  * @property string $time_to_start
- * @property string $end_time
+ * @property string $time_to_end
  * @property Customer $customer
  * @property ListBusOrder $bus_order
  */
 class BusOrderDetail extends Model
 {
     protected $fillable = [
-        'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_id', 'time_to_start', 'end_time',
+        'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_id', 'time_to_start', 'time_to_end',
         'price', 'seat_status', 'created_by'
     ];
 

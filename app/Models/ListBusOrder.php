@@ -17,7 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $code
  * @property int $route_id
  * @property int $bus_type_id
- * @property string $ngay_khoi_hanh
+ * @property string $date_to_start
+ * @property string $time_to_start
  * @property string $booking_code
  * @property array $booking_seats_info
  * @property Route $route
@@ -29,7 +30,8 @@ class ListBusOrder extends Model
     use HasFactory;
 
     protected $fillable = [
-        'code', 'route_id', 'bus_type_id', 'ngay_khoi_hanh', 'pos_midpoint', 'quantity','created_by','status'
+        'code', 'route_id', 'bus_type_id', 'date_to_start', 'time_to_start', 'pos_midpoint', 'quantity',
+        'created_by','status'
     ];
 
     public function route(): BelongsTo

@@ -18,7 +18,7 @@ class CreateListBusOrdersTable extends Migration
             $table->string('code');
             $table->integer('route_id', false, true)->default(0)->index();
             $table->integer('bus_type_id', false, true)->default(0)->index();
-            $table->date('ngay_khoi_hanh');
+            $table->date('date_to_start');
             $table->integer('pos_midpoint');
             $table->integer('quantity')->default(1);
             $table->integer('created_by');

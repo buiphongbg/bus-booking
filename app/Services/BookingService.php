@@ -35,7 +35,7 @@ class BookingService
             $origin_route = Route::where('id', $route_hour->origin_route_id)->first();
 
             $number_of_bus = $this->getRouteNumber($route_hour->id, $pickup_date);
-
+            /** @var RouteHour $origin_route_hour */
             $origin_route_hour = $this->getParentRouteStartTime($route_hour, $origin_route);
 
             $booking_time = Carbon::parse($pickup_date . (!empty($origin_route_hour) ? ' ' . $origin_route_hour : ''))
@@ -54,7 +54,8 @@ class BookingService
                         'code' => $booking_code . Str::padLeft($number, 2, '0'),
                         'route_id' => $origin_route->id ?? 0,
                         'bus_type_id' => $request->bus_type_id,
-                        'ngay_khoi_hanh' => $pickup_date,
+                        'date_to_start' => $pickup_date,
+                        'time_to_start' => ($number > 1) ? $route_hour->hour : $origin_route_hour->hour,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
                         'created_by' => session('booking_agent_id'),
@@ -128,20 +129,20 @@ class BookingService
             /** @var RouteHour $route_hour */
             $route_hour = RouteHour::where('id', $request->route_hour_id)->first();
             /** @var RoutePrice $price */
-            $price = $this->getPriceForBooking($route_hour->route_id, $bus_order->ngay_khoi_hanh, $bus_order->bus_type_id);
+            $price = $this->getPriceForBooking($route_hour->route_id, $bus_order->date_to_start, $bus_order->bus_type_id);
 
-            $end_time = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
+            $time_to_end = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
 
             $condition = [
                 ['bus_order_id', $request->order_id],
                 ['seat_id', $request->seat_id],
                 [function ($query) use ($route_hour) {
-                    $query->where('end_time', '>', $route_hour->hour)
-                        ->orWhere('end_time', null);
+                    $query->where('time_to_end', '>', $route_hour->hour)
+                        ->orWhere('time_to_end', null);
                 }]
             ];
-            if (!empty($end_time)) {
-                $condition[] = ['time_to_start', '<', $end_time];
+            if (!empty($time_to_end)) {
+                $condition[] = ['time_to_start', '<', $time_to_end];
             }
             $booked_seats = BusOrderDetail::where($condition)->count();
 
@@ -158,7 +159,7 @@ class BookingService
                 'price' => !empty($price->special_price) ? $price->special_price : $price->reg_price,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
-                'end_time' => $end_time,
+                'time_to_end' => $time_to_end,
                 'seat_status' => 'incomplete',
                 'created_by' => session('booking_agent_id')
             ]);
@@ -277,16 +278,16 @@ class BookingService
     {
         /** @var RouteHour $route_hour */
         $route_hour = RouteHour::where('id', $route_hour_id)->first();
-        $end_time = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
+        $time_to_end = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
         $query = BusOrderDetail::where([
             ['bus_order_id', $busOrder->id],
             [function ($query) use ($route_hour) {
-                $query->where('end_time', '>', $route_hour->hour)
-                    ->orWhere('end_time', null);
+                $query->where('time_to_end', '>', $route_hour->hour)
+                    ->orWhere('time_to_end', null);
             }]
         ]);
-        if (!empty($end_time)) {
-            $query->where('time_to_start', '<', $end_time);
+        if (!empty($time_to_end)) {
+            $query->where('time_to_start', '<', $time_to_end);
         }
         return $query->get();
     }
@@ -304,6 +305,11 @@ class BookingService
             }
         }
         return null;
+    }
+
+    public function getListBusForRoute(RouteHour $routeHour, string $pick_up_date)
+    {
+
     }
 
     public function getSeatsLayout(BusType $bus_type): array
