@@ -3,84 +3,73 @@
 namespace App\Http\Controllers;
 
 use App\Models\Holiday;
-use App\Http\Requests\StoreHolidayRequest;
-use App\Http\Requests\UpdateHolidayRequest;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class HolidayController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        //
+        $holidays = Holiday::paginate(15);
+        return view('holiday.listing', compact('holidays'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        //
+        return view('holiday.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreHolidayRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreHolidayRequest $request)
+    public function store(Request $request)
     {
-        //
+        $rules = array(
+            'start_date' => 'required',
+            'end_date' => 'required',
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $holiday_data = $request->only(['start_date', 'end_date']);
+            $holiday_data['start_date'] = Carbon::createFromFormat('d-m-Y', $holiday_data['start_date'])->toDateString();
+            $holiday_data['end_date'] = Carbon::createFromFormat('d-m-Y', $holiday_data['end_date'])->toDateString();
+            $holiday_data['lock_status'] = 1;
+            $holiday = new Holiday($holiday_data);
+            $holiday->save();
+            return redirect()->route('holidays.index')->withSuccess(__('Create holiday successfully.'));
+        }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Holiday  $holiday
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Holiday $holiday)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Holiday  $holiday
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Holiday $holiday)
     {
-        //
+        return view('holiday.edit', compact('holiday'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateHolidayRequest  $request
-     * @param  \App\Models\Holiday  $holiday
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateHolidayRequest $request, Holiday $holiday)
+    public function update(Request $request, Holiday $holiday)
     {
-        //
+        $rules = array(
+            'start_date' => 'required',
+            'end_date' => 'required'
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $update_data = $request->only(['start_date', 'end_date']);
+            $update_data['start_date'] = Carbon::createFromFormat('d-m-Y', $update_data['start_date'])->toDateString();
+            $update_data['end_date'] = Carbon::createFromFormat('d-m-Y', $update_data['end_date'])->toDateString();
+            $holiday->update($update_data);
+            return redirect(route('holidays.index'));
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Holiday  $holiday
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Holiday $holiday)
     {
-        //
+        $holiday->delete();
+        return redirect()->route('holidays.index')->withSuccess(__('Bus type delete successfully.'));
     }
 }

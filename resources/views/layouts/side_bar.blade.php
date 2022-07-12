@@ -8,7 +8,7 @@
         ], [
             'title' => __('Booking'),
             'route' => '#',
-            'icon' => 'fa fa-th-list',
+            'icon' => 'fa fa-calendar',
             'child_items' => [
                 [
                     'title' => __('Create booking'),
@@ -23,12 +23,12 @@
         ], [
             'title' => __('Bus driver management'),
             'route' => '#',
-            'icon' => 'fa fa-glass',
+            'icon' => 'gi gi-old_man',
             'child_items' => [],
         ], [
             'title' => __('Location management'),
             'route' => '#',
-            'icon' => 'fa fa-th-list',
+            'icon' => 'fa-location-arrow',
             'child_items' => [
                 [
                     'title' => __('Listing'),
@@ -43,7 +43,7 @@
         ], [
             'title' => __('Bus type management'),
             'route' => '#',
-            'icon' => 'fa fa-th-list',
+            'icon' => 'fa fa-car',
             'child_items' => [
                 [
                     'title' => __('Listing'),
@@ -56,9 +56,39 @@
                 ]
             ],
         ], [
+            'title' => __('Holiday management'),
+            'route' => '#',
+            'icon' => 'fa fa-gamepad',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('holidays.index'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Create holiday'),
+                    'route' => route('holidays.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], [
+            'title' => __('Route management'),
+            'route' => '#',
+            'icon' => 'fa fa-road',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('routes.index'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Create route'),
+                    'route' => route('routes.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], [
             'title' => __('Customer management'),
             'route' => '#',
-            'icon' => 'fa fa-th-list',
+            'icon' => 'fa fa-user',
             'child_items' => [
                 [
                     'title' => __('Listing'),
@@ -73,7 +103,7 @@
         ], [
             'title' => __('User management'),
             'route' => '#',
-            'icon' => 'fa fa-th-list',
+            'icon' => 'gi gi-old_man',
             'child_items' => [
                 [
                     'title' => __('Listing'),
