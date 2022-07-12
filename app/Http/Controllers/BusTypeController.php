@@ -10,7 +10,7 @@ class BusTypeController extends Controller
 {
     public function index()
     {
-        $bus_types = BusType::paginate(2);
+        $bus_types = BusType::paginate(15);
         return view('bus_type.listing', compact('bus_types'));
     }
 
@@ -23,7 +23,7 @@ class BusTypeController extends Controller
     {
         $rules = array(
             'name' => 'required',
-            'seat_quantity' => 'required|email'
+            'seat_quantity' => 'required'
         );
         $validator = Validator::make($request->input(), $rules);
 
@@ -46,8 +46,8 @@ class BusTypeController extends Controller
     public function update(Request $request, BusType $bus_type)
     {
         $rules = array(
-            'name'       => 'required',
-            'seat_quantity'      => 'required|email',
+            'name' => 'required',
+            'seat_quantity' => 'required',
         );
         $validator = Validator::make($request->input(), $rules);
 

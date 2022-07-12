@@ -10,7 +10,11 @@
             <li class="active"><a href="">{{ __('Bus type listing') }}</a></li>
         </ul>
         <!-- END Navigation info -->
-
+        <div class="page-header page-header-top">
+            <div class="text-right">
+                <a href="{{ route('bus-types.create') }}" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> {{ __('Add bus type') }}</a>
+            </div>
+        </div>
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
@@ -26,7 +30,7 @@
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('bus-types.edit', $bus_type) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
-                                <form method="post" action="{{ route('bus-types.destroy', $bus_type) }}" class="d-inline">
+                                <form method="post" action="{{ route('bus-types.destroy', $bus_type) }}" class="d-inline" onsubmit="return confirm('{{ __('Confirm delete bus type?') }}')">
                                     @method('delete')
                                     @csrf
                                     <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button>

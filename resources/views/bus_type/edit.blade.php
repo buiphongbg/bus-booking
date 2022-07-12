@@ -35,7 +35,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Seat quantity') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-type-quantity" name="email" class="form-control input-sm" value="{{ $bus_type->seat_quantity }}">
+                        <input type="number" min="1" max="100" step="1" id="bus-type-quantity" name="seat_quantity" class="form-control input-sm" value="{{ $bus_type->seat_quantity }}">
                     </div>
                     <div class="col-md-7">
 
