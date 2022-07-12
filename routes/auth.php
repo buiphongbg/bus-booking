@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('locations', LocationController::class);
 
+    Route::resource('customers', CustomerController::class);
     Route::get('/customers/auto-complete', [CustomerController::class, 'getDataForAutoComplete'])->name('customers.auto_complete');
 
     Route::group(['prefix' => 'booking'], function () {
