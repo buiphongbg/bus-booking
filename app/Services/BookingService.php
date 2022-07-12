@@ -26,7 +26,7 @@ use Illuminate\Support\Collection;
 
 class BookingService
 {
-    public function getOrder(GetBookingOrderRequest $request): ?array
+    public function getOrder(GetBookingOrderRequest $request)
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         /** @var RouteHour $route_hour */
