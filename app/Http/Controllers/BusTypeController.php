@@ -3,84 +3,67 @@
 namespace App\Http\Controllers;
 
 use App\Models\BusType;
-use App\Http\Requests\StoreBusTypeRequest;
-use App\Http\Requests\UpdateBusTypeRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class BusTypeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        //
+        $bus_types = BusType::paginate(2);
+        return view('bus_type.listing', compact('bus_types'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        //
+        return view('bus_type.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreBusTypeRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreBusTypeRequest $request)
+    public function store(Request $request)
     {
-        //
+        $rules = array(
+            'name' => 'required',
+            'seat_quantity' => 'required|email'
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $bus_type_data = $request->only(['name', 'seat_quantity']);
+            $bus_type = new BusType($bus_type_data);
+            $bus_type->save();
+            return redirect()->route('bus-types.index')->withSuccess(__('Create bus type successfully.'));
+        }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\BusType  $busType
-     * @return \Illuminate\Http\Response
-     */
-    public function show(BusType $busType)
+    public function edit(BusType $bus_type)
     {
-        //
+        return view('bus_type.edit', compact('bus_type'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\BusType  $busType
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(BusType $busType)
+    public function update(Request $request, BusType $bus_type)
     {
-        //
+        $rules = array(
+            'name'       => 'required',
+            'seat_quantity'      => 'required|email',
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $update_data = $request->only(['name', 'seat_quantity']);
+            $bus_type->update($update_data);
+            return redirect(route('bus-types.index'));
+        }
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateBusTypeRequest  $request
-     * @param  \App\Models\BusType  $busType
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateBusTypeRequest $request, BusType $busType)
+    public function destroy(BusType $bus_type)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\BusType  $busType
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(BusType $busType)
-    {
-        //
+        $bus_type->delete();
+        return redirect()->route('bus-types.index')->withSuccess(__('Bus type delete successfully.'));
     }
 }

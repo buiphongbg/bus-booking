@@ -18,25 +18,29 @@
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th><i class="fa fa-user"></i> Username</th>
                     <th class="hidden-xs hidden-sm hidden-md"><i class="fa fa-envelope-o"></i> Email</th>
-                    <th><i class="fa fa-bolt"></i> Status</th>
+                    <th><i class="fa fa-bolt"></i> Role</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($users as $item)
+                @foreach($users as $user)
                     <tr>
                         <td class="text-center">
                             <div class="btn-group">
-                                <a href="javascript:void(0)" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
-                                <a href="javascript:void(0)" data-toggle="tooltip" title="Delete" class="btn btn-xs btn-danger"><i class="fa fa-times"></i></a>
+                                <a href="{{ route('users.edit', $user) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
+                                <form method="post" action="{{ route('users.destroy', $user) }}" class="d-inline">
+                                    @method('delete')
+                                    @csrf
+                                    <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button>
+                                </form>
                             </div>
                         </td>
-                        <td class="text-center hidden-xs hidden-sm">{{ $item->id }}</td>
-                        <td><a href="javascript:void(0)">{{ $item->name }}</a></td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->email }}</td>
-                        <td><span class="label label-warning">Pending..</span></td>
+                        <td class="text-center hidden-xs hidden-sm">{{ $user->id }}</td>
+                        <td><a href="javascript:void(0)">{{ $user->name }}</a></td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ $user->email }}</td>
+                        <td></td>
                     </tr>
                 @endforeach
-                
+
             </tbody>
         </table>
         <div class="d-flex justify-content-center">
