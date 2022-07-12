@@ -69,6 +69,12 @@ class BookingController extends Controller
             }
 
             $bus_orders = $this->bookingService->getOrder($request);
+            if (is_array($bus_orders) && !empty($bus_orders['error'])) {
+                return [
+                    'success' => false,
+                    'message' => $bus_orders['error']
+                ];
+            }
             $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
 
             if (empty($seats_layout)) {
