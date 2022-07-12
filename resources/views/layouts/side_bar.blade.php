@@ -18,7 +18,7 @@
 
             <li>
                 <a href="{{ route('booking.create') }}"><i class="fa fa-glass"></i>Dat ve</a>
-                <a href="{{ route('booking.index') }}"><i class="fa fa-glass"></i>Listing All</a>
+                <a href="{{ route('booking') }}"><i class="fa fa-glass"></i>Listing All</a>
             </li>
 
             @can('can bus_drivers')

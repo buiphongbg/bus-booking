@@ -12,7 +12,7 @@ class CustomerController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('role_or_permission:admin|customers.*');
+        $this->middleware('role_or_permission:admin|customers.index');
     }
 
     public function index()

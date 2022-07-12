@@ -73,7 +73,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/customers/auto-complete', [CustomerController::class, 'getDataForAutoComplete'])->name('customers.auto_complete');
 
     Route::group(['prefix' => 'booking'], function () {
-        Route::get('/', [BookingController::class, 'index'])->name('booking.index');
+        Route::get('/', [BookingController::class, 'index'])->name('booking');
         Route::get('/create', [BookingController::class, 'create'])->name('booking.create');
         Route::post('/create', [BookingController::class, 'createStep1Post'])->name('booking.submit_step1');
         Route::post('/book-seat', [BookingController::class, 'bookSeat'])->name('booking.book_seat');
