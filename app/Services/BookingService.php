@@ -26,7 +26,7 @@ use Illuminate\Support\Collection;
 
 class BookingService
 {
-    public function getOrder(GetBookingOrderRequest $request): ?Collection
+    public function getOrder(GetBookingOrderRequest $request): ?array
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         /** @var RouteHour $route_hour */
@@ -53,7 +53,10 @@ class BookingService
                         'created_by' => session('booking_agent_id'),
                     ]);
                 } catch (\Exception $exception) {
-                    dump($bus_route_hour);
+                    Log::error('[BookingGetOrder] Failed: ' . $exception->getMessage(), $exception->getTrace());
+                    return [
+                        'error' => $exception->getMessage()
+                    ];
                 }
             }
 
