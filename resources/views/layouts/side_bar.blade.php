@@ -56,6 +56,21 @@
                 ]
             ],
         ], [
+            'title' => __('Customer management'),
+            'route' => '#',
+            'icon' => 'fa fa-th-list',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('customers.index'),
+                    'icon' => 'fa fa-file-text'
+                ], [
+                    'title' => __('Create customer'),
+                    'route' => route('customers.create'),
+                    'icon' => 'fa fa-exclamation-triangle'
+                ]
+            ],
+        ], [
             'title' => __('User management'),
             'route' => '#',
             'icon' => 'fa fa-th-list',
