@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
+use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
@@ -82,5 +83,28 @@ class CustomerController extends Controller
     public function destroy(Customer $customer)
     {
         //
+    }
+
+    public function getDataForAutoComplete(Request $request)
+    {
+        if ($request->input('phone_number')) {
+            $customers = Customer::where('phone', 'like', '%' . $request->input('phone') . '%')
+                ->select('id', 'name', 'phone', 'email')->get();
+            return [
+                'success' => true,
+                'suggestions' => $customers->map(function ($customer) {
+                    return [
+                        'data' => $customer->phone,
+                        'value' => $customer->phone,
+                        'name' => $customer->name,
+                        'email' => $customer->email
+                    ];
+                })
+            ];
+        }
+        return [
+            'success' => false,
+            'message' => ''
+        ];
     }
 }

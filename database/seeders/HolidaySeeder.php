@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Holiday;
-use App\Models\TuyenPrice;
-use App\Models\Tuyen;
+use App\Models\RoutePrice;
+use App\Models\Route;
 use App\Models\BusType;
 
 class HolidaySeeder extends Seeder
@@ -19,18 +19,18 @@ class HolidaySeeder extends Seeder
     {
         $holiday = Holiday::create(
             [
-                'start_date' => "2022-06-12", 
+                'start_date' => "2022-06-12",
                 'end_date' => "2022-06-15",
                 'lock_status' => true
             ],
             [
-                'start_date' => "2022-07-10", 
+                'start_date' => "2022-07-10",
                 'end_date' => "2022-07-15",
                 'lock_status' => true
             ]
         );
 
-        $tuyen = Tuyen::where('parent', 0)->get();
+        $tuyen = Route::where('parent', 0)->get();
         $buses = BusType::where('status', true)->get();
         $prices = [
             "1" => "120",
@@ -43,7 +43,7 @@ class HolidaySeeder extends Seeder
         foreach($tuyen as $item){
             foreach($buses as $itemBus){
                 $reg = ($itemBus->id == 1) ? $prices[ $item->id ] : intval($prices[ $item->id ]) + 30;
-                $tuyenPrice = TuyenPrice::create([
+                $tuyenPrice = RoutePrice::create([
                     'tuyen_id' => $item->id,
                     'bus_type_id' => $itemBus->id,
                     'reg_price' => $reg,

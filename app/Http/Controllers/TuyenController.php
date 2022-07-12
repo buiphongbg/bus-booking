@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tuyen;
+use App\Models\Route;
 use App\Http\Requests\StoreTuyenRequest;
 use App\Http\Requests\UpdateTuyenRequest;
 
@@ -42,10 +42,10 @@ class TuyenController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Tuyen  $tuyen
+     * @param  \App\Models\Route  $tuyen
      * @return \Illuminate\Http\Response
      */
-    public function show(Tuyen $tuyen)
+    public function show(Route $tuyen)
     {
         //
     }
@@ -53,10 +53,10 @@ class TuyenController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Tuyen  $tuyen
+     * @param  \App\Models\Route  $tuyen
      * @return \Illuminate\Http\Response
      */
-    public function edit(Tuyen $tuyen)
+    public function edit(Route $tuyen)
     {
         //
     }
@@ -65,10 +65,10 @@ class TuyenController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \App\Http\Requests\UpdateTuyenRequest  $request
-     * @param  \App\Models\Tuyen  $tuyen
+     * @param  \App\Models\Route  $tuyen
      * @return \Illuminate\Http\Response
      */
-    public function update(UpdateTuyenRequest $request, Tuyen $tuyen)
+    public function update(UpdateTuyenRequest $request, Route $tuyen)
     {
         //
     }
@@ -76,10 +76,10 @@ class TuyenController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Tuyen  $tuyen
+     * @param  \App\Models\Route  $tuyen
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Tuyen $tuyen)
+    public function destroy(Route $tuyen)
     {
         //
     }

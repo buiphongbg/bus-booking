@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!--[if IE 8]>         
+<!--[if IE 8]>
 <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]><!--> 
-<html class="no-js"> 
+<!--[if gt IE 8]><!-->
+<html class="no-js">
     <!--<![endif]-->
     @include('layouts.head')
     <body>
@@ -195,7 +195,18 @@
         <!-- Jquery plugins and custom javascript code -->
         <script src="{{ asset('uadmin/js/plugins.js') }}"></script>
         <script src="{{ asset('uadmin/js/main.js') }}"></script>
-
+        <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
+        <script src="//{{ config('services.laravel_echo.host') }}/socket.io/socket.io.js"></script>
+        <script type="text/javascript">
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            const CHANNEL_PREFIX = '{{ config('database.redis.options.prefix') }}';
+            const ECHO_HOST = '{{ config('services.laravel_echo.host') }}';
+        </script>
+        <script src="{{ asset('js/app.js') }}"></script>
         <!-- Javascript code only for this page -->
         @stack('scripts')
         <script>
@@ -332,6 +343,6 @@
             });
         </script>
 
-        
+
     </body>
 </html>

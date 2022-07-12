@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\TuyenPrice;
+use App\Models\RoutePrice;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -25,10 +25,10 @@ class TuyenPricePolicy
      * Determine whether the user can view the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function view(User $user, TuyenPrice $tuyenPrice)
+    public function view(User $user, RoutePrice $tuyenPrice)
     {
         //
     }
@@ -48,10 +48,10 @@ class TuyenPricePolicy
      * Determine whether the user can update the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function update(User $user, TuyenPrice $tuyenPrice)
+    public function update(User $user, RoutePrice $tuyenPrice)
     {
         //
     }
@@ -60,10 +60,10 @@ class TuyenPricePolicy
      * Determine whether the user can delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function delete(User $user, TuyenPrice $tuyenPrice)
+    public function delete(User $user, RoutePrice $tuyenPrice)
     {
         //
     }
@@ -72,10 +72,10 @@ class TuyenPricePolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, TuyenPrice $tuyenPrice)
+    public function restore(User $user, RoutePrice $tuyenPrice)
     {
         //
     }
@@ -84,10 +84,10 @@ class TuyenPricePolicy
      * Determine whether the user can permanently delete the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\TuyenPrice  $tuyenPrice
+     * @param  \App\Models\RoutePrice  $tuyenPrice
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, TuyenPrice $tuyenPrice)
+    public function forceDelete(User $user, RoutePrice $tuyenPrice)
     {
         //
     }
