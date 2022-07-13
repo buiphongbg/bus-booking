@@ -33,15 +33,15 @@ $(document).ready(function() {
             type : 'POST',
             dataType : 'json',
             success : function(result) {
-                if(null != result){
+                if (null != result) {
                     $('#hour-select-choosen').empty();
-                    result.forEach(element => {
-                        $('#hour-select-choosen').append($('<option>',
-                            {
-                                value: element.id,
-                                text : element.hour
+                    for (const [hour, value] of Object.entries(result)) {
+                        $('#hour-select-choosen').append($('<option>', {
+                                value: value,
+                                text : hour
                             }));
-                    });
+                    }
+                    $('#hour-select-choosen').trigger('change');
                 }
             }
         });

@@ -88,13 +88,18 @@ class RouteHourController extends Controller
 
     public function ajaxGetAll( Request $request )
     {
-        $route = Route::where('from', $request->from_id)
-                        ->where('to', $request->to_id)
-                        ->first();
-        if (!empty($route)) {
-            return RouteHour::where('route_id', $route->id)
+        $routes = Route::where([
+            'from' => $request->from_id,
+            'to' => $request->to_id
+        ])->get();
+
+        if (!empty($routes)) {
+            $route_hours = RouteHour::whereIn('route_id', $routes->pluck('id')->toArray())
                             ->orderBy('hour')
-                            ->get();
+                            ->get()->groupBy('hour');
+            return $route_hours->map(function ($hours) {
+                return implode('|', $hours->pluck('id')->toArray());
+            });
         } else {
             return null;
         }

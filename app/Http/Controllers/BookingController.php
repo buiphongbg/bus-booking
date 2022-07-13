@@ -9,6 +9,7 @@ use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusType;
+use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\RoutePrice;
 use App\Services\BookingService;
@@ -55,7 +56,7 @@ class BookingController extends Controller
             ];
         }
 
-        $bus_type = BusType::where('id', $request->bus_type_id)->first();
+        $bus_type = BusType::find($request->bus_type_id);
         if (!empty($bus_type)) {
             if (!empty($request->input('agent_code'))) {
                 /** @var Agent $agent */
@@ -63,8 +64,8 @@ class BookingController extends Controller
                 session(['booking_agent_id' => $agent->id]);
             }
 
-            $bus_orders = $this->bookingService->getOrder($request);
-            if (is_array($bus_orders) && !empty($bus_orders['error'])) {
+            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request);
+            if (!empty($error)) {
                 return [
                     'success' => false,
                     'message' => $bus_orders['error']
@@ -81,8 +82,12 @@ class BookingController extends Controller
 
             $listBusLayout = [];
             try {
+                /**
+                 * @var  $index
+                 * @var ListBusOrder $bus_order
+                 */
                 foreach ($bus_orders as $index => $bus_order) {
-                    $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
+                    $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $order_route_hours[$bus_order->code]);
                     $view = View::make('booking.bus_seats_form', compact(
                         'seats_layout', 'bus_order', 'booked_seats', 'index'));
                     $listBusLayout[] = $view->render();
@@ -164,12 +169,21 @@ class BookingController extends Controller
     public function checkPrice(CheckPriceRequest $request): array
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
-        /** @var RoutePrice $price */
-        $price = $this->bookingService->getPriceForBookingByRouteHour($request->route_hour_id, $pickup_date, $request->bus_type_id);
+        $route_hour_ids = explode('|', $request->route_hour_id);
+        $apply_prices = [];
+        foreach ($route_hour_ids as $route_hour_id) {
+            /** @var RoutePrice $price */
+            $price = $this->bookingService->getPriceForBookingByRouteHour($route_hour_id, $pickup_date, $request->bus_type_id);
+            if (!empty($price->apply_price)) {
+                $apply_prices[] = $price->apply_price;
+            }
+        }
         return [
             'success' => true,
-            'price' => $price->apply_price ?? 0,
-            'formatted_price' => number_format($price->apply_price)
+            'price' => implode(' - ', $apply_prices),
+            'formatted_price' => implode(' - ', array_map(function ($item) {
+                return number_format($item);
+            }, $apply_prices))
         ];
     }
 
