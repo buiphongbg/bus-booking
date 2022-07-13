@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 
-class BranchTableSeeder extends Seeder
+class BusSeeder extends Seeder
 {
     /**
      * Run the database seeds.

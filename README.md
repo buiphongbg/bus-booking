@@ -6,13 +6,21 @@
 
 Follow by step below:
 
-- #composer install
-- #cp .env.example .env
+- composer install
+- cp .env.example .env
 - edit db config on .env
-- #php artisan key:generate
-- #npm install && npm run dev
-- #php artisan migrate:refresh --seed
-- #php artisan db:seed --class=RolesAndPermissionsSeeder
+- php artisan key:generate
+- npm install && npm run dev
+- php artisan migrate:refresh --seed
+- php artisan db:seed --class=RolesAndPermissionsSeeder
+
+### Install Laravel Echo Server:
+https://github.com/tlaverdure/laravel-echo-server
+- npm install -g laravel-echo-server
+- laravel-echo-server init 
+- laravel-echo-server start
+- Update config .env: LARAVEL_ECHO_HOST
+
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 

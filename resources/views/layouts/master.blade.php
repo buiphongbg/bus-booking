@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!--[if IE 8]>         
+<!--[if IE 8]>
 <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]><!--> 
-<html class="no-js"> 
+<!--[if gt IE 8]><!-->
+<html class="no-js">
     <!--<![endif]-->
     @include('layouts.head')
     <body>
@@ -83,7 +83,7 @@
                                 <div class="form-horizontal">
                                     <div class="form-group">
                                         <div class="col-md-3">
-                                            <img src="img/placeholders/image_dark_120x120.png" alt="image" class="img-responsive push">
+                                            <img src="/uadmin/img/placeholders/image_dark_120x120.png" alt="image" class="img-responsive push">
                                         </div>
                                         <div class="col-md-9">
                                             <form action="index.html" class="dropzone">
@@ -186,16 +186,29 @@
 
         <!-- Include Jquery library from Google's CDN but if something goes wrong get Jquery from local file (Remove 'http:' if you have SSL) -->
         <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+        <!--
         <script>!window.jQuery && document.write(decodeURI('%3Cscript src="{{ asset('uadmin/js/vendor/jquery-1.11.1.min.js') }}"%3E%3C/script%3E'));</script>
-
+        -->
         <!-- Bootstrap.js -->
         <script src="{{ asset('uadmin/js/vendor/bootstrap.min.js') }}"></script>
 
         <!-- Jquery plugins and custom javascript code -->
         <script src="{{ asset('uadmin/js/plugins.js') }}"></script>
         <script src="{{ asset('uadmin/js/main.js') }}"></script>
-
+        <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
+        <script src="//{{ config('services.laravel_echo.host') }}/socket.io/socket.io.js"></script>
+        <script type="text/javascript">
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+            const CHANNEL_PREFIX = '{{ config('database.redis.options.prefix') }}';
+            const ECHO_HOST = '{{ config('services.laravel_echo.host') }}';
+        </script>
+        <script src="{{ asset('js/app.js') }}"></script>
         <!-- Javascript code only for this page -->
+        @stack('scripts')
         <script>
             $(function () {
                 // Initialize dash Datatables
@@ -277,6 +290,7 @@
                 ];
 
                 // Initialize Chart
+                /*
                 $.plot(dashChart, [
                     {data: dashChartData1, lines: {show: true, fill: true, fillColor: {colors: [{opacity: 0.05}, {opacity: 0.05}]}}, points: {show: true}, label: 'All Visits'},
                     {data: dashChartData2, lines: {show: true, fill: true, fillColor: {colors: [{opacity: 0.05}, {opacity: 0.05}]}}, points: {show: true}, label: 'Unique Visits'}],
@@ -302,7 +316,7 @@
                         }
                     }
                 );
-
+                */
                 // Create and bind tooltip
                 var previousPoint = null;
                 dashChart.bind("plothover", function (event, pos, item) {
@@ -328,5 +342,7 @@
                 });
             });
         </script>
+
+
     </body>
 </html>

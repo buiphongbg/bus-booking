@@ -11,7 +11,12 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\BranchController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\LocationController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\BusTypeController;
+use App\Http\Controllers\HolidayController;
+use App\Http\Controllers\RouteController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -23,9 +28,9 @@ Route::middleware('guest')->group(function () {
 
     Route::post('register', [RegisteredUserController::class, 'store']);
 
-    
 
-    
+
+
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
                 ->name('password.request');
@@ -64,6 +69,26 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('users', UserController::class);
 
-    Route::resource('branches', BranchController::class);
-    
+    Route::resource('locations', LocationController::class);
+
+    Route::resource('customers', CustomerController::class);
+    Route::get('/customers/auto-complete', [CustomerController::class, 'getDataForAutoComplete'])->name('customers.auto_complete');
+
+    Route::resource('bus-types', BusTypeController::class);
+
+    Route::resource('holidays', HolidayController::class);
+
+    Route::resource('routes', RouteController::class);
+
+    Route::group(['prefix' => 'booking'], function () {
+        Route::get('/', [BookingController::class, 'index'])->name('booking');
+        Route::get('/create', [BookingController::class, 'create'])->name('booking.create');
+        Route::post('/create', [BookingController::class, 'createStep1Post'])->name('booking.submit_step1');
+        Route::post('/book-seat', [BookingController::class, 'bookSeat'])->name('booking.book_seat');
+        Route::post('/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
+        Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');
+        Route::post('/change-agent', [BookingController::class, 'changeAgent'])->name('booking.change_agent');
+        Route::get('/summary', [BookingController::class, 'summary'])->name('booking.summary');
+        Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
+    });
 });

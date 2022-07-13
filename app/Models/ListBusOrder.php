@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+
+/**
+ * Class ListBusOrder
+ * @package App\Models
+ *
+ * @property int $id
+ * @property string $code
+ * @property int $route_id
+ * @property int $bus_type_id
+ * @property string $date_to_start
+ * @property string $booking_code
+ * @property array $booking_seats_info
+ * @property string $start_time
+ * @property Route $route
+ * @property BusType $bus_type
+ * @property BusOrderDetail[] $order_details
+ */
+class ListBusOrder extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'code', 'route_id', 'bus_type_id', 'date_to_start', 'pos_midpoint', 'quantity',
+        'created_by','status'
+    ];
+
+    public function route(): BelongsTo
+    {
+        return $this->belongsTo(Route::class);
+    }
+
+    public function bus_type(): BelongsTo
+    {
+        return $this->belongsTo(BusType::class);
+    }
+
+    public function order_details(): HasMany
+    {
+        return $this->hasMany(BusOrderDetail::class, 'bus_order_id');
+    }
+
+    public function getBookingSeatsInfoAttribute()
+    {
+        return $this->order_details->keyBy('seat_id')->toArray();
+    }
+
+    public function getBookingCodeAttribute(): string
+    {
+        return Str::substr($this->code, 0, -2);
+    }
+
+    public function getStartTimeAttribute()
+    {
+        return Str::substr($this->code, -15, 10);
+    }
+}

@@ -1,0 +1,56 @@
+.mb-10 {
+    margin-bottom: 10px;
+}
+.mt-10 {
+    margin-top: 10px;
+}
+.d-inline {
+    display: inline-block;
+}
+
+.flex-row-seats {
+    display: flex;
+    flex-flow: row wrap;
+}
+.flex-row-seats .seat-item {
+    flex: 1;
+}
+.seat-item {
+    border: 1px solid #ddd;
+    min-height: 50px;
+    padding: 5px;
+    position: relative;
+}
+.seat-item:hover {
+    cursor: pointer;
+}
+.seat-item.disabled:hover {
+    cursor: not-allowed;
+}
+.seat-item.disabled svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.seat-item.disabled svg line {
+    stroke: rgb(255, 0, 0);
+    stroke-width: 1;
+}
+
+.seat-item[data-status='complete'] {
+    background-color: #2b542c;
+    color: #fff;
+}
+.seat-item[data-status='incomplete'] {
+    background-color: #737357;
+    color: #fff;
+}
+
+.autocomplete-suggestions {
+    background: #ddd;
+}
+.autocomplete-suggestion:hover {
+    cursor: pointer;
+}

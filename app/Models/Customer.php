@@ -5,14 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Branch extends Model
+class Customer extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'location',
-        'address',
-        'city',
-        'phone'
+        'name', 'phone', 'personal_id', 'vip_id', 'email'
     ];
 }

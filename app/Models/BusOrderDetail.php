@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Models;
+
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Class BusOrderDetail
+ * @package App\Models
+ * @property int $id
+ * @property int $bus_order_id
+ * @property int $route_id
+ * @property string $seat_id
+ * @property string $seat_status
+ * @property float $price
+ * @property int $created_by
+ * @property bool $is_owner
+ * @property string $time_to_start
+ * @property string $time_to_end
+ * @property Customer $customer
+ * @property ListBusOrder $bus_order
+ */
+class BusOrderDetail extends Model
+{
+    protected $fillable = [
+        'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_id', 'time_to_start', 'time_to_end',
+        'price', 'seat_status', 'created_by'
+    ];
+
+    public function bus_order(): BelongsTo
+    {
+        return $this->belongsTo(ListBusOrder::class, 'bus_order_id');
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function route(): BelongsTo
+    {
+        return $this->belongsTo(Route::class);
+    }
+
+    public function canCancel(): bool
+    {
+        return $this->seat_status != 'complete' && $this->created_by == session('booking_agent_id');
+    }
+
+    public function getIsOwnerAttribute(): bool
+    {
+        return $this->created_by == session('booking_agent_id');
+    }
+}
