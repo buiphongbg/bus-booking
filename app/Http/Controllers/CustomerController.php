@@ -3,90 +3,78 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Http\Requests\StoreCustomerRequest;
-use App\Http\Requests\UpdateCustomerRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class CustomerController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('role_or_permission:admin|customers.*');
+        $this->middleware('role_or_permission:admin|customers.index');
     }
 
     public function index()
     {
-        return view('customer.index');
+        $customers = Customer::paginate(15);
+        return view('customer.listing', compact('customers'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        //
+        return view('customer.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreCustomerRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreCustomerRequest $request)
+    public function store(Request $request)
     {
-        //
+        $rules = array(
+            'name' => 'required',
+            'email' => 'required|email',
+            'phone' => 'required',
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $customer_data = $request->only(['name', 'email', 'phone']);
+            $customer = new Customer($customer_data);
+            $customer->save();
+            return redirect()->route('customers.index')->withSuccess(__('Create customer successfully.'));
+        }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Customer $customer)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Customer $customer)
     {
-        //
+        return view('customer.edit', compact('customer'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateCustomerRequest  $request
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateCustomerRequest $request, Customer $customer)
+    public function update(Request $request, Customer $customer)
     {
-        //
+        $rules = array(
+            'name' => 'required',
+            'email' => 'required|email',
+            'phone' => 'required',
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $update_data = $request->only(['name', 'email', 'phone']);
+            $customer->update($update_data);
+            return redirect(route('customers.index'));
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Customer  $customer
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Customer $customer)
     {
-        //
+        $customer->delete();
+        return redirect()->route('customers.index')->withSuccess(__('Bus type delete successfully.'));
     }
 
-    public function getDataForAutoComplete(Request $request)
+    public function getDataForAutoComplete(Request $request): array
     {
         if ($request->input('phone_number')) {
             $customers = Customer::where('phone', 'like', '%' . $request->input('phone') . '%')

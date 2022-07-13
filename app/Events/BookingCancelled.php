@@ -46,6 +46,6 @@ class BookingCancelled implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new PrivateChannel('booking.' . $this->booking_code);
+        return new Channel('booking.' . $this->booking_code);
     }
 }

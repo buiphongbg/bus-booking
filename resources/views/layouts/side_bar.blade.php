@@ -1,3 +1,123 @@
+@php
+    $menu_items = [
+        [
+            'title' => __('Dashboard'),
+            'route' => route('dashboard'),
+            'icon' => 'fa fa-fire',
+            'child_items' => [],
+        ], [
+            'title' => __('Booking'),
+            'route' => '#',
+            'icon' => 'fa fa-calendar',
+            'child_items' => [
+                [
+                    'title' => __('Create booking'),
+                    'route' => route('booking.create'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Booking listing'),
+                    'route' => route('booking'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], [
+            'title' => __('Bus driver management'),
+            'route' => '#',
+            'icon' => 'gi gi-old_man',
+            'child_items' => [],
+        ], [
+            'title' => __('Location management'),
+            'route' => '#',
+            'icon' => 'fa-location-arrow',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('locations.index'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Create location'),
+                    'route' => route('locations.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], [
+            'title' => __('Bus type management'),
+            'route' => '#',
+            'icon' => 'fa fa-car',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('bus-types.index'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Create bus type'),
+                    'route' => route('bus-types.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], [
+            'title' => __('Holiday management'),
+            'route' => '#',
+            'icon' => 'fa fa-gamepad',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('holidays.index'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Create holiday'),
+                    'route' => route('holidays.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], [
+            'title' => __('Route management'),
+            'route' => '#',
+            'icon' => 'fa fa-road',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('routes.index'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Create route'),
+                    'route' => route('routes.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], [
+            'title' => __('Customer management'),
+            'route' => '#',
+            'icon' => 'fa fa-user',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('customers.index'),
+                    'icon' => 'fa fa-file-text'
+                ], [
+                    'title' => __('Create customer'),
+                    'route' => route('customers.create'),
+                    'icon' => 'fa fa-exclamation-triangle'
+                ]
+            ],
+        ], [
+            'title' => __('User management'),
+            'route' => '#',
+            'icon' => 'gi gi-old_man',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('users.index'),
+                    'icon' => 'fa fa-file-text'
+                ], [
+                    'title' => __('Create user'),
+                    'route' => route('users.create'),
+                    'icon' => 'fa fa-exclamation-triangle'
+                ]
+            ],
+        ]
+    ];
+@endphp
 <!-- Sidebar -->
 <aside id="page-sidebar" class="collapse navbar-collapse navbar-main-collapse">
     <!-- Sidebar search -->
@@ -12,48 +132,20 @@
     <!-- Primary Navigation -->
     <nav id="primary-nav">
         <ul>
-            <li>
-                <a href="{{ route('dashboard') }}" class="active"><i class="fa fa-fire"></i>Dashboard</a>
-            </li>
-
-            <li>
-                <a href="{{ route('booking.create') }}"><i class="fa fa-glass"></i>Dat ve</a>
-                <a href="{{ route('booking.index') }}"><i class="fa fa-glass"></i>Listing All</a>
-            </li>
-
-            @can('can bus_drivers')
-            <li>
-                <a href="page_ui_elements.html"><i class="fa fa-glass"></i>Bus Driver Management</a>
-            </li>
-            @endcan
-
-            @can('can locations')
-            <li>
-                <a href="#"><i class="fa fa-th-list"></i>Location Management</a>
-                <ul>
-                    <li>
-                        <a href="{{ route('locations.index') }}"><i class="fa fa-file-text"></i>Listing</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('locations.create') }}"><i class="fa fa-exclamation-triangle"></i>Create Location</a>
-                    </li>
-                </ul>
-            </li>
-            @endcan
-
-            @can('can users')
-            <li>
-                <a href="#"><i class="fa fa-th-list"></i>User Management</a>
-                <ul>
-                    <li>
-                        <a href="{{ route('users.index') }}"><i class="fa fa-file-text"></i>Listing</a>
-                    </li>
-                    <li>
-                        <a href="{{ route('users.create') }}"><i class="fa fa-exclamation-triangle"></i>Create User</a>
-                    </li>
-                </ul>
-            </li>
-            @endcan
+            @foreach($menu_items as $menu_item)
+                <li>
+                    <a href="{{ $menu_item['route'] }}"><i class="{{ $menu_item['icon'] }}"></i>{{ $menu_item['title'] }}</a>
+                    @if(!empty($menu_item['child_items']))
+                        <ul>
+                            @foreach($menu_item['child_items'] as $child_item)
+                                <li>
+                                    <a href="{{ $child_item['route'] }}"><i class="{{ $child_item['icon'] }}"></i>{{ $child_item['title'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </li>
+            @endforeach
         </ul>
     </nav>
     <!-- END Primary Navigation -->

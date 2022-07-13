@@ -20,3 +20,4 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 Broadcast::channel('booking.{id}', function ($user, $id) {
     return true;
 });
+

@@ -2,85 +2,78 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Location;
 use App\Models\Route;
-use App\Http\Requests\StoreRouteRequest;
-use App\Http\Requests\UpdateRouteRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class RouteController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $routes = Route::where('parent', $request->input('parent', 0))
+            ->with('from_location', 'to_location')->paginate(15);
+        $parent_route = null;
+        if (!empty($request->input('parent'))) {
+            $parent_route = Route::find($request->input('parent'));
+        }
+        return view('route.listing', compact('routes', 'parent_route'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        //
+        $parent_routes = Route::where('parent', 0)->with('from_location', 'to_location')->get();
+        $locations = Location::all();
+        return view('route.create', compact('parent_routes', 'locations'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreRouteRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreRouteRequest $request)
+    public function store(Request $request)
     {
-        //
+        $rules = array(
+            'from' => 'required',
+            'to' => 'required',
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $route_data = $request->only(['from', 'to', 'parent']);
+            $route = new Route($route_data);
+            $route->save();
+            return redirect()->route('routes.index', ['parent' => $route->parent])->withSuccess(__('Create route successfully.'));
+        }
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Route  $route
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Route $route)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Route  $route
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Route $route)
     {
-        //
+        $parent_routes = Route::where('parent', 0)->with('from_location', 'to_location')->get();
+        $locations = Location::all();
+        return view('route.edit', compact('route', 'parent_routes', 'locations'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateRouteRequest  $request
-     * @param  \App\Models\Route  $route
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateRouteRequest $request, Route $route)
+    public function update(Request $request, Route $route)
     {
-        //
+        $rules = array(
+            'from' => 'required',
+            'to' => 'required',
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $update_data = $request->only(['from', 'to', 'parent']);
+            $route->update($update_data);
+            return redirect(route('routes.index', ['parent' => $route->parent]));
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Route  $route
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Route $route)
     {
-        //
+        $route->delete();
+        return redirect()->route('routes.index')->withSuccess(__('Bus type delete successfully.'));
     }
 }

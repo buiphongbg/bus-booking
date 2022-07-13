@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $parent
  * @property int $from
  * @property int $to
+ * @property string $name
  * @property Route $parent_route
  * @property Location $from_location
  * @property Location $to_location
@@ -54,8 +55,14 @@ class Route extends Model
         return $route_ids;
     }
 
-    public function getLocation($location){
+    public function getLocation($location)
+    {
         $loc = Location::where('id', $location)->first();
         return $loc->getLocation();
+    }
+
+    public function getNameAttribute(): string
+    {
+        return $this->from_location->name . ' - ' . $this->to_location->name;
     }
 }

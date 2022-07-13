@@ -184,7 +184,7 @@ function removeBookedSeat(seatId, bookId) {
 }
 
 function initSubscriber(bookingCode) {
-    Echo.private('booking.' + bookingCode)
+    Echo.channel('booking.' + bookingCode)
         .listen('.booking.updated', (data) => {
             console.log('Booking updated.', data);
             updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_id);
