@@ -172,7 +172,7 @@ class BookingService
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
                 'time_to_end' => $time_to_end,
-                'seat_status' => 'incomplete',
+                'seat_status' => 'hold',
                 'created_by' => session('booking_agent_id')
             ]);
             $order_detail->save();
@@ -224,7 +224,7 @@ class BookingService
                 'message' => __('Invalid booking info')
             ];
         }
-        if ($order_details->where('seat_status', 'complete')->count() > 0) {
+        if ($order_details->where('seat_status', 'confirm')->count() > 0) {
             return [
                 'success' => false,
                 'message' => __('Booking already completed')
