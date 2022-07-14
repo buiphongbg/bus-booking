@@ -94,7 +94,7 @@
                 </div>
             </div>
         </form>
-        <div id="booking-seats-form" class="mt-10 mb-10 row">
+        <div id="booking-seats-form" class="mt-10 mb-10">
 
         </div>
         <div class="text-center mt-5 hidden confirm-booking-items">

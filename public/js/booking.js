@@ -51,9 +51,10 @@ $(document).ready(function() {
         $('#filter-booking-form').waitMe();
         $.post('/booking/create', $(this).serialize(), function (res) {
             $('#filter-booking-form').waitMe('hide');
-            if (res.html) {
+            if (res.list_bus) {
                 initSubscriber(res.booking_code);
-                $('#booking-seats-form').html(res.html);
+                $('#booking-seats-form').html(res.list_bus);
+                $('#booking-seats-form .bus-order-item:first-child').trigger('click');
                 checkCanMakeConfirm();
             } else {
                 if (!res.success && res.message) {
@@ -67,11 +68,12 @@ $(document).ready(function() {
     $('#booking-seats-form').on('click', '.seat-item.available', function () {
         let orderId = $(this).closest('.order-item').find('[name=bus_order_id]').val();
         let bookId = $(this).attr('data-book-id');
-        if (bookId) {
+        checkSeatInfo(orderId, $(this).data('id'));
+        /*if (bookId) {
             cancelBooking(bookId);
         } else {
             makeBooking($(this).data('id'), orderId);
-        }
+        }*/
     });
 
     $('.can-check-price-input').on('change', function () {
@@ -98,7 +100,31 @@ $(document).ready(function() {
 
         }
     });
+
+    $('#booking-seats-form').on('click', '.bus-order-item', function () {
+        $('#booking-seats-form .bus-order-item').removeClass('active');
+        $(this).addClass('active');
+        loadSeatLayout($(this).data('code'), $(this).data('route-hour-id'));
+    });
 });
+
+function loadSeatLayout(bookingCode, routeHourId) {
+    $.get('/booking/seat-layout', {
+        booking_code: bookingCode,
+        route_hour_id: routeHourId
+    }, function (res) {
+        $('#filter-booking-form').waitMe('hide');
+        if (res.html) {
+            initSubscriber(res.booking_code);
+            $('#bus-layout').html(res.html);
+            checkCanMakeConfirm();
+        } else {
+            if (!res.success && res.message) {
+                alert(res.message);
+            }
+        }
+    });
+}
 
 function makeBooking(seatId, orderId) {
     let seatItem = $('#booking-order-' + orderId + ' .seat-item[data-id="' + seatId + '"]');
@@ -224,6 +250,15 @@ function checkPrice()
         } else {
             alert(res.message);
         }
+    });
+}
+
+function checkSeatInfo(bookingCode, seatId) {
+    $.get('/booking/seat-info', {
+        order_id: bookingCode,
+        seat_id: seatId
+    }, function (res) {
+
     });
 }
 

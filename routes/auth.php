@@ -89,6 +89,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');
         Route::post('/change-agent', [BookingController::class, 'changeAgent'])->name('booking.change_agent');
         Route::get('/summary', [BookingController::class, 'summary'])->name('booking.summary');
+        Route::get('/seat-layout', [BookingController::class, 'loadSeatLayout'])->name('booking.seat_layout');
+        Route::get('/seat-info', [BookingController::class, 'getSeatInfo'])->name('booking.seat_info');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
     });
 });

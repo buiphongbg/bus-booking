@@ -7,6 +7,7 @@ use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
+use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\ListBusOrder;
@@ -80,34 +81,29 @@ class BookingController extends Controller
                 ];
             }
 
-            $listBusLayout = [];
-            try {
-                /**
-                 * @var  $index
-                 * @var ListBusOrder $bus_order
-                 */
-                foreach ($bus_orders as $index => $bus_order) {
-                    $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $order_route_hours[$bus_order->code]);
-                    $view = View::make('booking.bus_seats_form', compact(
-                        'seats_layout', 'bus_order', 'booked_seats', 'index'));
-                    $listBusLayout[] = $view->render();
-                }
-            } catch (\Exception $exception) {
-                Log::error('[SubmitBookingData] ' . $exception->getMessage(), $exception->getTrace());
-                return [
-                    'success' => false,
-                    'message' => __('Không tìm thấy danh sách ghế ngồi. ' . $exception->getMessage())
-                ];
-            }
-
             return [
-                'html' => implode(PHP_EOL, $listBusLayout),
+                'list_bus' => View::make('booking.list_bus', compact('bus_orders', 'order_route_hours'))->render(),
                 'booking_code' => $bus_orders->first()->booking_code
             ];
         }
         return [
             'success' => false,
             'message' => __('invalid_data')
+        ];
+    }
+
+    public function loadSeatLayout(LoadSeatLayoutRequest $request): array
+    {
+        /** @var ListBusOrder $bus_order */
+        $bus_order = ListBusOrder::where('code', $request->booking_code)->first();
+        $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
+        $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
+        $view = View::make('booking.bus_seats_form', compact(
+            'seats_layout', 'bus_order', 'booked_seats'));
+
+        return [
+            'html' => $view->render(),
+            'booking_code' => $request->booking_code
         ];
     }
 
@@ -200,5 +196,15 @@ class BookingController extends Controller
         [$bus_order, $order_details] = $this->bookingService->getBookingInfo($request->input('order_id'), $request->input('customer_id'));
         $customer = $order_details->first()->customer;
         return view('booking.summary', compact('bus_order', 'order_details', 'customer'));
+    }
+
+    public function getSeatInfo(Request $request): array
+    {
+        $bus_order = ListBusOrder::find($request->order_id);
+        $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->seat_id);
+        return [
+            'success' => true,
+            'seat_info' => $seat_info
+        ];
     }
 }
