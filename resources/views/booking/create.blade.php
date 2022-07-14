@@ -104,7 +104,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">Xác nhận đặt chỗ</h5>
+                        <h5 class="modal-title mt-0" id="myModalLabel">Thông Tin Khách Hàng Mua Vé</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
                     </div>
                     <div class="modal-body">
@@ -112,25 +112,55 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label class="control-label">Số điện thoại</label>
+                                        <label class="control-label">Số di động (<b style="color:red">*</b>)</label>
                                         <input type="text" class="form-control" name="phone" required/>
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="control-label">Họ tên</label>
-                                        <input type="text" class="form-control" name="name" required/>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
+                                        <label class="control-label">Mã VIP</label>
+                                        <input type="text" class="form-control" name="code"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label class="control-label">Họ và tên Khách Hàng (<b style="color:red">*</b>)</label>
+                                        <input type="text" class="form-control" name="name" required/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label class="control-label">Số điện thoại khác</label>
+                                        <input type="text" class="form-control" name="alt_phone"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group">
                                         <label class="control-label">Email</label>
-                                        <input type="text" class="form-control" name="email" required/>
+                                        <input type="text" class="form-control" name="email"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label class="control-label">Ghi chú</label>
+                                        <textarea class="form-control" id="note-textarea" rows="3"></textarea>
+                        
                                     </div>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Đóng</button>
+                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
                         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmBooking()">Xác nhận</button>
                     </div>
                 </div>
