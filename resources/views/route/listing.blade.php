@@ -25,15 +25,18 @@
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="cell-small"></th>
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
-                    <th><i class="fa fa-calendar"></i> {{ __('From location') }}</th>
-                    <th><i class="fa fa-calendar"></i> {{ __('To location') }}</th>
+                    <th>{{ __('From location') }}</th>
+                    <th>{{ __('To location') }}</th>
+                    <th class="cell-small"></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($routes as $route)
                     <tr>
+                        <td class="text-center hidden-xs hidden-sm">{{ $route->id }}</td>
+                        <td>{{ $route->from_location->name }}</td>
+                        <td>{{ $route->to_location->name }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('routes.edit', $route) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
@@ -47,9 +50,6 @@
                                 </form>
                             </div>
                         </td>
-                        <td class="text-center hidden-xs hidden-sm">{{ $route->id }}</td>
-                        <td>{{ $route->from_location->name }}</td>
-                        <td>{{ $route->to_location->name }}</td>
                     </tr>
                 @endforeach
 

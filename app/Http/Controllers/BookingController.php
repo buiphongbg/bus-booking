@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
+use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
@@ -150,8 +151,24 @@ class BookingController extends Controller
 
         if ($result['success']) {
             return [
+                'success' => true
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => $result['message']
+            ];
+        }
+    }
+
+    public function confirmPayment(ConfirmPaymentRequest $request): array
+    {
+        $result = $this->bookingService->confirmPayment($request);
+
+        if ($result['success']) {
+            return [
                 'success' => true,
-                'summary_url' => route('booking.summary', ['order_id' => $result['order_id'], 'customer_id' => $result['customer_id']])
+                'summary_url' => route('booking.summary', ['order_code' => $result['order_code'], 'customer_id' => $result['customer_id']])
             ];
         } else {
             return [

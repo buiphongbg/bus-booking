@@ -93,7 +93,10 @@
 
         </div>
         <div class="text-center mt-5 hidden confirm-booking-items">
-            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận</button>
+            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận đặt chỗ</button>
+        </div>
+        <div class="text-center mt-5 hidden confirm-payment">
+            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-payment">Xác nhận thanh toán</button>
         </div>
         <div id="modal-confirm-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-booking" aria-hidden="true">
             <div class="modal-dialog">
@@ -114,7 +117,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Mã VIP</label>
-                                        <input type="text" class="form-control" name="code"/>
+                                        <input type="text" class="form-control" name="vip_number"/>
                                     </div>
                                 </div>
                             </div>
@@ -157,6 +160,23 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
                         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmBooking()">Xác nhận</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="modal-confirm-payment" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-payment" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title mt-0" id="myModalLabel">Xác nhận thanh toán</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    </div>
+                    <div class="modal-body">
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
+                        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmPayment()">Xác nhận</button>
                     </div>
                 </div>
             </div>

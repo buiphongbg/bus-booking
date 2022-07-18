@@ -91,7 +91,9 @@ class CustomerController extends Controller
                         'data' => $customer->phone,
                         'value' => $customer->phone,
                         'name' => $customer->name,
-                        'email' => $customer->email
+                        'email' => $customer->email,
+                        'vip_number' => $customer->vip_number,
+                        'alt_phone' => $customer->alt_phone
                     ];
                 })
             ];

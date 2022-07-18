@@ -2,6 +2,7 @@
 
 namespace App\Events;
 
+use App\Models\Route;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
@@ -14,14 +15,16 @@ class RouteUpdated
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
+    public $route;
+
     /**
      * Create a new event instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(Route $route)
     {
-        //
+        $this->route = $route;
     }
 
     /**

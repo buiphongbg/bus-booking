@@ -59,3 +59,22 @@
 .autocomplete-suggestion:hover {
     cursor: pointer;
 }
+
+.bus-order-item {
+    margin-bottom: 10px;
+    position: relative;
+}
+.bus-order-item.active img {
+    border: 1px solid red;
+}
+.bus-order-item .index {
+    position: absolute;
+    top: 10px;
+    left: 60px;
+    height: 20px;
+    width: 20px;
+    background: #fff;
+    color: #000;
+    font-weight: bold;
+    font-size: 18px;
+}

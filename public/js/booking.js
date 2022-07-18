@@ -75,6 +75,12 @@ $(document).ready(function() {
             if (response.email) {
                 $('#modal-confirm-booking [name=email]').val(response.email);
             }
+            if (response.vip_number) {
+                $('#modal-confirm-booking [name=vip_number]').val(response.vip_number);
+            }
+            if (response.alt_phone) {
+                $('#modal-confirm-booking [name=alt_phone]').val(response.alt_phone);
+            }
         },
         onSearchComplete: function (query, suggestions) {
 
@@ -99,6 +105,7 @@ function loadSeatLayout(bookingCode, routeHourId) {
             initSubscriber(res.booking_code);
             $('#bus-layout').html(res.html);
             checkCanMakeConfirm();
+            checkCanMakeConfirmPayment();
             checkSeatInfo(res.booking_code);
         } else {
             if (!res.success && res.message) {
@@ -159,8 +166,22 @@ function confirmBooking() {
         customer_info: customerInfo
     }, function (res) {
         if (res.success) {
-            alert('Đặt vé thành công!');
+            alert('Xác nhận đặt chỗ thành công!');
             $('#modal-confirm-booking').modal('hide');
+        } else {
+            alert(res.message);
+        }
+    });
+}
+
+function confirmPayment() {
+    let bookDetailIds = $("[name='book_ids[]']").map(function() { return $(this).val();}).get();
+    $.post('/booking/confirm-payment', {
+        book_detail_ids: bookDetailIds
+    }, function (res) {
+        if (res.success) {
+            alert('Đặt chỗ thành công!');
+            $('#modal-confirm-payment').modal('hide');
             if (res.summary_url) {
                 window.location.href = res.summary_url;
             }
@@ -186,7 +207,7 @@ function updateSeatStatus(seatId, status, bookId, orderCode) {
             }
             break;
         case 'hold':
-            seatItem.attr('data-status', 'incomplete').attr('data-book-id', bookId);
+            seatItem.attr('data-status', 'hold').attr('data-book-id', bookId);
             seatItem.addClass('booked-item hold');
             seatItem.removeClass('available');
             if (seatItem.find('input').length === 0) {
@@ -194,6 +215,8 @@ function updateSeatStatus(seatId, status, bookId, orderCode) {
             }
             break;
     }
+    checkSeatInfo($('.order-item [name=bus_order_code]').val());
+    setTimeout(function () {checkCanMakeConfirmPayment()}, 300);
 }
 
 function removeBookedSeat(seatId, bookId) {
@@ -230,6 +253,22 @@ function checkCanMakeConfirm() {
     }
 }
 
+function checkCanMakeConfirmPayment() {
+    let bookingItems = $(".order-item [name='book_ids[]']");
+    let canMake = true;
+    bookingItems.each(function (index, item) {
+        if ($(item).parent().data('status') !== 'confirm') {
+            canMake = false;
+        }
+    });
+    console.log(canMake);
+    if (canMake) {
+        $('.confirm-payment').removeClass('hidden');
+    } else {
+        $('.confirm-payment').addClass('hidden');
+    }
+}
+
 function checkPrice()
 {
     $('#gia-ve-xe').waitMe();
@@ -252,40 +291,42 @@ function checkSeatInfo(bookingCode) {
     $('.booked-item').each(function (index, item) {
         bookedSeatIds.push($(item).data('id'));
     });
-    $.get('/booking/seat-info', {
-        order_code: bookingCode,
-        seat_ids: bookedSeatIds
-    }, function (res) {
-        if (res.seat_info.booked_route) {
-            let totalMidpointCount = $('.order-item').data('midpoint-count');
-            let tableContent = $('.list-booked-seats-info tbody');
-            tableContent.html('');
-            for (const [seatId, bookedInfo] of Object.entries(res.seat_info.booked_route)) {
-                let listHoldRoute = '';
-                let listReservedRoute = '';
-                for (const [status, listLocation] of Object.entries(bookedInfo)) {
-                    switch (status) {
-                        case 'hold':
-                            listHoldRoute = listLocation.map((element) => {
-                                return element.from_name + ' - ' + element.to_name;
-                            }).join('; ');
-                            break;
-                        case 'confirm':
-                            listReservedRoute = listLocation.map((element) => {
-                                return element.from_name + ' - ' + element.to_name;
-                            }).join('; ');
-                            break;
+    if (bookedSeatIds.length > 0) {
+        $.get('/booking/seat-info', {
+            order_code: bookingCode,
+            seat_ids: bookedSeatIds
+        }, function (res) {
+            if (res.seat_info.booked_route) {
+                let totalMidpointCount = $('.order-item').data('midpoint-count');
+                let tableContent = $('.list-booked-seats-info tbody');
+                tableContent.html('');
+                for (const [seatId, bookedInfo] of Object.entries(res.seat_info.booked_route)) {
+                    let listHoldRoute = '';
+                    let listReservedRoute = '';
+                    for (const [status, listLocation] of Object.entries(bookedInfo)) {
+                        switch (status) {
+                            case 'hold':
+                                listHoldRoute = listLocation.map((element) => {
+                                    return element.from_name + ' - ' + element.to_name;
+                                }).join('; ');
+                                break;
+                            case 'confirm':
+                                listReservedRoute = listLocation.map((element) => {
+                                    return element.from_name + ' - ' + element.to_name;
+                                }).join('; ');
+                                break;
+                        }
                     }
-                }
-                tableContent.append('<tr>' +
+                    tableContent.append('<tr>' +
                         '<td>' + seatId + '</td>' +
                         '<td>' + bookedInfo.midpoint_count + '/' + totalMidpointCount + '</td>' +
                         '<td>' + listHoldRoute + '</td>' +
                         '<td>' + listReservedRoute + '</td>' +
-                    '</tr>');
+                        '</tr>');
+                }
             }
-        }
-    });
+        });
+    }
 }
 
 function loadToLocations() {

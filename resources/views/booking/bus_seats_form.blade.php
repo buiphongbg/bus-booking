@@ -37,7 +37,7 @@
                                                             $cssClass = 'available';
                                                             if (!empty($order_detail)) {
                                                                 $cssClass = $order_detail->seat_status;
-                                                                if ($order_detail->is_owner) {
+                                                                if ($order_detail->is_owner && $order_detail->seat_status !== 'complete') {
                                                                     $cssClass .= ' booked-item';
                                                                 }
                                                             }

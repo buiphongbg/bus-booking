@@ -8,6 +8,7 @@ use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\ConfirmBookingRequest;
+use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\BusType;
 use App\Models\Customer;
@@ -20,6 +21,7 @@ use App\Models\RouteHour;
 use App\Models\RoutePrice;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -243,7 +245,7 @@ class BookingService
 
         BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
             'customer_id' => $customer->id,
-            'seat_status' => 'complete'
+            'seat_status' => 'confirm'
         ]);
 
         $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
@@ -255,6 +257,47 @@ class BookingService
             'success' => true,
             'order_id' => $order_details->first()->bus_order_id,
             'customer_id' => $customer->id
+        ];
+    }
+
+    public function confirmPayment(ConfirmPaymentRequest $request): array
+    {
+        $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+        if ($order_details->where('created_by', '<>', session('booking_agent_id'))->count() > 0) {
+            return [
+                'success' => false,
+                'message' => __('Invalid booking info')
+            ];
+        }
+        if ($order_details->where('seat_status', 'complete')->count() > 0) {
+            return [
+                'success' => false,
+                'message' => __('Booking already completed')
+            ];
+        }
+
+        BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
+            'seat_status' => 'complete'
+        ]);
+
+        $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+        foreach ($order_details as $order_detail) {
+            event(new BookingUpdated($order_detail));
+        }
+
+        try {
+            $customer = $order_details->first()->customer;
+            if (!empty($customer)) {
+                $customer->increment('booked_count', 1);
+            }
+        } catch (\Exception $exception) {
+            Log::error('[Booking] Confirm payment: ' . $exception->getMessage());
+        }
+
+        return [
+            'success' => true,
+            'order_code' => $order_details->first()->bus_order->code ?? '',
+            'customer_id' => $customer->id ?? 0
         ];
     }
 

@@ -17,7 +17,7 @@ class CreateCustomersTable extends Migration
             $table->id();
             $table->string('name');
             $table->string('phone');
-            $table->string('persional_id')->nullable();
+            $table->string('personal_id')->nullable();
             $table->string('vip_id')->nullable();
             $table->string('email')->nullable();
             $table->timestamps();
