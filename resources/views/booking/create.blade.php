@@ -111,7 +111,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Số di động (<b style="color:red">*</b>)</label>
-                                        <input type="text" class="form-control" name="phone" required/>
+                                        <input type="text" class="form-control" name="phone" required autocomplete="off"/>
                                     </div>
                                 </div>
                                 <div class="col-md-6">

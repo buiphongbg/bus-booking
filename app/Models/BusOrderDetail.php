@@ -54,7 +54,7 @@ class BusOrderDetail extends Model
 
     public function canCancel(): bool
     {
-        return $this->seat_status != 'complete' && $this->created_by == session('booking_agent_id');
+        return $this->seat_status != 'complete' && $this->is_owner;
     }
 
     public function getIsOwnerAttribute(): bool

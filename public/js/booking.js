@@ -216,7 +216,8 @@ function updateSeatStatus(seatId, status, bookId, orderCode) {
             break;
     }
     checkSeatInfo($('.order-item [name=bus_order_code]').val());
-    setTimeout(function () {checkCanMakeConfirmPayment()}, 300);
+    checkCanMakeConfirmPayment();
+    checkCanMakeConfirm();
 }
 
 function removeBookedSeat(seatId, bookId) {
@@ -242,7 +243,7 @@ function checkCanMakeConfirm() {
     let bookingItems = $(".order-item [name='book_ids[]']");
     let canMake = false;
     bookingItems.each(function (index, item) {
-        if ($(item).parent().data('status') === 'hold') {
+        if ($(item).parent().attr('data-status') === 'hold') {
             canMake = true;
         }
     });
@@ -255,13 +256,15 @@ function checkCanMakeConfirm() {
 
 function checkCanMakeConfirmPayment() {
     let bookingItems = $(".order-item [name='book_ids[]']");
-    let canMake = true;
-    bookingItems.each(function (index, item) {
-        if ($(item).parent().data('status') !== 'confirm') {
-            canMake = false;
-        }
-    });
-    console.log(canMake);
+    let canMake = false;
+    if (bookingItems.length > 0) {
+        canMake = true;
+        bookingItems.each(function (index, item) {
+            if ($(item).parent().attr('data-status') !== 'confirm') {
+                canMake = false;
+            }
+        });
+    }
     if (canMake) {
         $('.confirm-payment').removeClass('hidden');
     } else {
