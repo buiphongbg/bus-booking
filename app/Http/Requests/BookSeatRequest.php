@@ -8,8 +8,9 @@ use Illuminate\Foundation\Http\FormRequest;
  * Class BookSeatRequest
  * @package App\Http\Requests
  *
+ * @property int $start_location_id
  * @property string $seat_id
- * @property int $order_id
+ * @property string $order_code
  * @property int $route_hour_id
  * @property string $agent_code
  */
@@ -33,8 +34,9 @@ class BookSeatRequest extends FormRequest
     public function rules()
     {
         return [
+            'start_location_id' => 'required',
             'seat_id' => 'required',
-            'order_id' => 'required'
+            'order_code' => 'required'
         ];
     }
 }

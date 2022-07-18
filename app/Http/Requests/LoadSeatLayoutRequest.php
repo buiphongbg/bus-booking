@@ -9,6 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @package App\Http\Requests
  * @property string $booking_code
  * @property int $route_hour_id
+ * @property string $start_time
  */
 class LoadSeatLayoutRequest extends FormRequest
 {
@@ -31,7 +32,8 @@ class LoadSeatLayoutRequest extends FormRequest
     {
         return [
             'booking_code' => 'required',
-            'route_hour_id' => 'required'
+            'route_hour_id' => 'required',
+            'start_time' => 'required'
         ];
     }
 }

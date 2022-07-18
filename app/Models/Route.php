@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $from
  * @property int $to
  * @property string $name
+ * @property int $midpoint_count
  * @property Route $parent_route
  * @property Location $from_location
  * @property Location $to_location
@@ -23,7 +24,7 @@ class Route extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['from', 'to', 'parent'];
+    protected $fillable = ['from', 'to', 'parent', 'midpoint_count', 'name'];
 
     public function parent_route()
     {

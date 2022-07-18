@@ -43,9 +43,14 @@
     background-color: #2b542c;
     color: #fff;
 }
-.seat-item[data-status='incomplete'] {
+.seat-item[data-status='hold'] {
     background-color: #737357;
     color: #fff;
+}
+
+.seat-item[data-status='confirm'] {
+    background-color: #d9edf7;
+    color: #000000;
 }
 
 .autocomplete-suggestions {

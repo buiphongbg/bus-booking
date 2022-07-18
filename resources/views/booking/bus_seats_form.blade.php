@@ -1,8 +1,8 @@
 <div class="row">
     <div class="col-md-8">
-        <div class="order-item" id="booking-order-{{ $bus_order->id }}">
+        <div class="order-item" id="booking-order-{{ $bus_order->code }}" data-midpoint-count="{{ $bus_order->route->midpoint_count }}">
             <h3>Xe ({{ $bus_order->route->from_location->name ?? '' }} - {{ $bus_order->route->to_location->name ?? '' }})</h3>
-            <input type="hidden" name="bus_order_id" value="{{ $bus_order->id }}">
+            <input type="hidden" name="bus_order_code" value="{{ $bus_order->code }}">
             @foreach($seats_layout as $floor => $seat_layouts)
                 @php $seat_index = $seat_layouts['total'] @endphp
                 <h4>Tầng {{ $seat_layouts['floor_index'] == 'up' ? ' trên ' : ' dưới ' }} {{ $floor }}</h4>
@@ -33,7 +33,16 @@
                                                         {!! $end_wrapper !!}
                                                     @else
                                                         {!! $wrapper !!}
-                                                        <div class="seat-item available" data-id="{{ $floor . $seat_index }}"
+                                                        @php
+                                                            $cssClass = 'available';
+                                                            if (!empty($order_detail)) {
+                                                                $cssClass = $order_detail->seat_status;
+                                                                if ($order_detail->is_owner) {
+                                                                    $cssClass .= ' booked-item';
+                                                                }
+                                                            }
+                                                        @endphp
+                                                        <div class="seat-item {{ $cssClass }}" data-id="{{ $floor . $seat_index }}"
                                                              data-status="{{ $order_detail->seat_status ?? '' }}"
                                                              @if(!empty($order_detail) && $order_detail->is_owner)
                                                              data-book-id="{{ $order_detail->id ?? '' }}"
@@ -61,7 +70,19 @@
         </div>
     </div>
     <div class="col-md-4">
+        <table class="list-booked-seats-info table table-bordered">
+            <thead>
+                <tr>
+                    <th>{{ __('Seat #') }}</th>
+                    <th>{{ __('Route taken') }}</th>
+                    <th>{{ __('Booked') }}</th>
+                    <th>{{ __('Reserved') }}</th>
+                </tr>
+            </thead>
+            <tbody>
 
+            </tbody>
+        </table>
     </div>
 </div>
 

@@ -20,6 +20,7 @@ class BookingUpdated implements ShouldBroadcast
     public $seat_id;
     public $status;
     public $order_id;
+    public $order_code;
     protected $booking_code;
 
     /**
@@ -33,6 +34,7 @@ class BookingUpdated implements ShouldBroadcast
         $this->seat_id = $bus_order_detail->seat_id;
         $this->status = $bus_order_detail->seat_status;
         $this->order_id = $bus_order_detail->bus_order_id;
+        $this->order_code = $bus_order_detail->bus_order->code;
         $this->booking_code = $bus_order_detail->bus_order->booking_code;
     }
 

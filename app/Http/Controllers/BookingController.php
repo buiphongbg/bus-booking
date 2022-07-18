@@ -73,7 +73,6 @@ class BookingController extends Controller
                 ];
             }
             $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
-
             if (empty($seats_layout)) {
                 return [
                     'success' => false,
@@ -97,7 +96,7 @@ class BookingController extends Controller
         /** @var ListBusOrder $bus_order */
         $bus_order = ListBusOrder::where('code', $request->booking_code)->first();
         $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
-        $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
+        $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
         $view = View::make('booking.bus_seats_form', compact(
             'seats_layout', 'bus_order', 'booked_seats'));
 
@@ -193,15 +192,15 @@ class BookingController extends Controller
 
     public function summary(Request $request)
     {
-        [$bus_order, $order_details] = $this->bookingService->getBookingInfo($request->input('order_id'), $request->input('customer_id'));
+        [$bus_order, $order_details] = $this->bookingService->getBookingInfo($request->input('order_code'), $request->input('customer_id'));
         $customer = $order_details->first()->customer;
         return view('booking.summary', compact('bus_order', 'order_details', 'customer'));
     }
 
     public function getSeatInfo(Request $request): array
     {
-        $bus_order = ListBusOrder::find($request->order_id);
-        $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->seat_id);
+        $bus_order = ListBusOrder::where('code', $request->order_code)->first();
+        $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->seat_ids);
         return [
             'success' => true,
             'seat_info' => $seat_info
