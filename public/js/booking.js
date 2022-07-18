@@ -1,26 +1,6 @@
 $(document).ready(function() {
     $('#from-select-chosen').change(function() {
-        let from_id = $('#from-select-chosen').val();
-        $.ajax({
-            url : "/location/ajax/getAllTo",
-            data : {'from_id' : from_id},
-            type : 'POST',
-            dataType : 'json',
-            success : function(result){
-                $('#to-select-chosen').empty();
-                $('#to-select-chosen').append($('<option>',{
-                    value: "0",
-                    text : "Chon noi den"
-                }));
-                result.forEach(element => {
-                    $('#to-select-chosen').append($('<option>',
-                        {
-                            value: element.id,
-                            text : element.name
-                        }));
-                });
-            }
-        });
+        loadToLocations();
     });
 
     $('#to-select-chosen').change(function() {
@@ -259,6 +239,24 @@ function checkSeatInfo(bookingCode, seatId) {
         seat_id: seatId
     }, function (res) {
 
+    });
+}
+
+function loadToLocations() {
+    $.get('/booking/to-locations', {
+        from_location_id: $('[name=from_id]').val()
+    }, function (result) {
+        $('#to-select-chosen').empty();
+        $('#to-select-chosen').append($('<option>',{
+            value: "0",
+            text : "Chon noi den"
+        }));
+        for (const [key, element] of Object.entries(result)) {
+            $('#to-select-chosen').append($('<option>', {
+                value: element.id,
+                text : element.name
+            }));
+        }
     });
 }
 

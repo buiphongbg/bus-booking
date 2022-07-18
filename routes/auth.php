@@ -91,6 +91,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/summary', [BookingController::class, 'summary'])->name('booking.summary');
         Route::get('/seat-layout', [BookingController::class, 'loadSeatLayout'])->name('booking.seat_layout');
         Route::get('/seat-info', [BookingController::class, 'getSeatInfo'])->name('booking.seat_info');
+        Route::get('/to-locations', [BookingController::class, 'getToLocations'])->name('booking.to_locations');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
     });
 });

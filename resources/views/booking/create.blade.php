@@ -31,10 +31,10 @@
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đi</label>
                     <div class="col-md-2">
                         <select id="from-select-chosen" name="from_id" class="form-control can-check-price-input">
-                            <option value="0">Chon noi di</option>
-                            @foreach($locations as $localItem)
-                                <option value="{{ $localItem->id }}"
-                                        @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
+                            <option value="0">{{ __('Chọn nơi đi') }}</option>
+                            @foreach($from_locations as $from_location)
+                                <option value="{{ $from_location->id }}"
+                                        @if($from_location->id == $user->location->id) "selected" @endif>{{ $from_location->name }}</option>
                             @endforeach
                         </select>
 
@@ -42,13 +42,8 @@
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đến</label>
                     <div class="col-md-2">
                         <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input">
-                            <option value="0">Chon noi den</option>
-                            @foreach($locations as $localItem)
-                                <option value="{{ $localItem->id }}"
-                                        @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
-                            @endforeach
+                            <option value="0">{{ __('Chọn nơi đến') }}</option>
                         </select>
-
                     </div>
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn loại xe</label>
                     <div class="col-md-2">
@@ -153,7 +148,7 @@
                                     <div class="form-group">
                                         <label class="control-label">Ghi chú</label>
                                         <textarea class="form-control" id="note-textarea" rows="3"></textarea>
-                        
+
                                     </div>
                                 </div>
                             </div>

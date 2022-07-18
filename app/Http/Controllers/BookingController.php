@@ -41,10 +41,10 @@ class BookingController extends Controller
     {
         $user = Auth::user();
         $busTypes = BusType::all();
-        $locations = Location::all();
+        $from_locations = $this->bookingService->getFromLocations();
         $agents = Agent::all();
 
-        return view('booking.create', compact('user', 'busTypes', 'locations', 'agents'));
+        return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array
@@ -206,5 +206,10 @@ class BookingController extends Controller
             'success' => true,
             'seat_info' => $seat_info
         ];
+    }
+
+    public function getToLocations(Request $request)
+    {
+        return $this->bookingService->getToLocations($request->input('from_location_id', 0));
     }
 }

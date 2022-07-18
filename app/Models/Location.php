@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property int $loc_id
  * @property string $code
- * @property int $name
+ * @property string $name
+ * @property int $main
+ * @property Location[] $sub_locations
  */
 class Location extends Model
 {
@@ -23,5 +25,10 @@ class Location extends Model
 
     public function getLocation(){
         return $this->name;
+    }
+
+    public function sub_locations()
+    {
+        return $this->hasMany(Location::class, 'loc_id', 'loc_id');
     }
 }

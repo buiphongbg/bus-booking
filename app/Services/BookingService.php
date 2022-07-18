@@ -13,6 +13,7 @@ use App\Models\BusType;
 use App\Models\Customer;
 use App\Models\Holiday;
 use App\Models\ListBusOrder;
+use App\Models\Location;
 use App\Models\RouteNumber;
 use App\Models\Route;
 use App\Models\RouteHour;
@@ -453,6 +454,63 @@ class BookingService
         ];
     }
 
+    public function getFromLocations()
+    {
+        return Cache::rememberForever('from_locations', function () {
+            $from_location_ids = array_unique(Route::pluck('from')->toArray());
+            if (!empty($from_location_ids)) {
+                $locations = Location::select('id', 'name', 'code', 'loc_id', 'main')
+                    ->whereIn('id', $from_location_ids)->with('sub_locations', function ($query) {
+                        $query->where('main', 0);
+                    })->get();
+                $from_locations = [];
+                /** @var Location $location */
+                foreach ($locations as $location) {
+                    $from_locations[] = $location;
+                    if (!empty($location->sub_locations)) {
+                        foreach ($location->sub_locations as $sub_location) {
+                            $from_locations[] = $sub_location;
+                        }
+                    }
+                }
+                return collect($from_locations);
+            }
+            return collect([]);
+        });
+    }
+
+    public function getToLocations(int $from_location_id = 0)
+    {
+        $all_to_locations = Cache::rememberForever('to_locations', function () {
+            $to_location_ids = array_unique(Route::pluck('to')->toArray());
+            if (!empty($to_location_ids)) {
+                $locations = Location::select('id', 'name', 'code', 'loc_id', 'main')
+                    ->whereIn('id', $to_location_ids)->get();
+                $to_locations = [];
+                /** @var Location $location */
+                foreach ($locations as $location) {
+                    $to_locations[] = $location;
+                }
+                return collect($to_locations);
+            }
+            return collect([]);
+        });
+
+        $to_location_ids = Route::where('from', $from_location_id)->pluck('to')->toArray();
+        if (empty($to_location_ids)) {
+            // Check for not main location
+            $location = Location::find($from_location_id);
+            if (!empty($location) && empty($location->main)) {
+                $location = Location::where([
+                    'main' => 1,
+                    'loc_id' => $location->loc_id
+                ])->first();
+                $to_location_ids = Route::where('from', $location->id)->pluck('to')->toArray();
+            }
+        }
+        return $all_to_locations->whereIn('id', $to_location_ids)->all();
+    }
+
     public function getSeatsLayout(BusType $bus_type): array
     {
         switch ($bus_type->seat_quantity) {
@@ -497,5 +555,12 @@ class BookingService
                 ];
         }
         return [];
+    }
+
+    public function clearLocationCaches()
+    {
+        Cache::forget('from_locations');
+        Cache::forget('to_locations');
+        return true;
     }
 }
