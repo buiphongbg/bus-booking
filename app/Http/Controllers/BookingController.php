@@ -12,13 +12,11 @@ use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\ListBusOrder;
-use App\Models\Location;
-use App\Models\RoutePrice;
+use App\Models\RouteHour;
 use App\Services\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 
 class BookingController extends Controller
@@ -182,14 +180,12 @@ class BookingController extends Controller
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         $route_hour_ids = explode('|', $request->route_hour_id);
-        $apply_prices = [];
-        foreach ($route_hour_ids as $route_hour_id) {
-            /** @var RoutePrice $price */
-            $price = $this->bookingService->getPriceForBookingByRouteHour($route_hour_id, $pickup_date, $request->bus_type_id);
-            if (!empty($price->apply_price)) {
-                $apply_prices[] = $price->apply_price;
-            }
-        }
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        $apply_prices = $route_hours->map(function ($route_hour) {
+            /** @var RouteHour $route_hour */
+            return $route_hour->price;
+        })->toArray();
+
         return [
             'success' => true,
             'price' => implode(' - ', $apply_prices),

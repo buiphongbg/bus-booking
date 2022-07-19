@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Location;
 use App\Models\Route;
 use App\Models\RouteHour;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreTuyenHourRequest;
 use App\Http\Requests\UpdateTuyenHourRequest;
@@ -90,14 +91,15 @@ class RouteHourController extends Controller
 
     public function ajaxGetAll(Request $request)
     {
-        $route_hours = $this->_getRouteHours($request->input('from_id'), $request->input('to_id'));
+        $pickup_date = Carbon::createFromFormat('d-m-Y', $request->input('pickup_date'))->toDateString();
+        $route_hours = $this->_getRouteHours($request->input('from_id'), $request->input('to_id'), $request->input('bus_type_id'), $pickup_date);
         if (empty($route_hours) || $route_hours->count() == 0) {
             // Check for not main location
             $from_location = Location::find($request->input('from_id'));
             if (!empty($from_location) && $from_location->main == 0) {
                 $from_location = Location::where('loc_id', $from_location->loc_id)->where('main', 1)->first();
                 if (!empty($from_location)) {
-                    return $this->_getRouteHours($from_location->id, $request->input('to_id'));
+                    return $this->_getRouteHours($from_location->id, $request->input('to_id'), $request->input('bus_type_id'), $pickup_date);
                 }
             }
             return null;
@@ -105,7 +107,7 @@ class RouteHourController extends Controller
         return $route_hours;
     }
 
-    private function _getRouteHours(int $from_id, int $to_id)
+    private function _getRouteHours(int $from_id, int $to_id, int $bus_type_id, string $pickup_date)
     {
         $routes = Route::where([
             'from' => $from_id,
@@ -114,6 +116,7 @@ class RouteHourController extends Controller
 
         if (!empty($routes)) {
             $route_hours = RouteHour::whereIn('route_id', $routes->pluck('id')->toArray())
+                ->where('bus_type_id', $bus_type_id)
                 ->orderBy('hour')
                 ->get()->groupBy('hour');
             return $route_hours->map(function ($hours) {

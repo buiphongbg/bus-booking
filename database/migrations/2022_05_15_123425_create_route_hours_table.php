@@ -15,8 +15,12 @@ class CreateRouteHoursTable extends Migration
     {
         Schema::create('route_hours', function (Blueprint $table) {
             $table->id();
-            $table->integer('route_id');
+            $table->bigInteger('route_id', false, true)->default(0)->index();
             $table->time('hour');
+            $table->integer('bus_type_id', false, true)->default(0)->index();
+            $table->tinyInteger('quantity', false, true)->default(0);
+            $table->decimal('price', 12, 2)->default(0);
+            $table->tinyInteger('is_holiday', false, true)->default(0)->index();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

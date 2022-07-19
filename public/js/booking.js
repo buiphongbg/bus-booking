@@ -4,27 +4,7 @@ $(document).ready(function() {
     });
 
     $('#to-select-chosen').change(function() {
-        let from_id = $('#from-select-chosen').val();
-        let to_id = $('#to-select-chosen').val();
-
-        $.ajax({
-            url : "/route-hour/ajax/getAll",
-            data : {'from_id' : from_id, 'to_id': to_id},
-            type : 'POST',
-            dataType : 'json',
-            success : function(result) {
-                if (null != result) {
-                    $('#hour-select-choosen').empty();
-                    for (const [hour, value] of Object.entries(result)) {
-                        $('#hour-select-choosen').append($('<option>', {
-                                value: value,
-                                text : hour
-                            }));
-                    }
-                    $('#hour-select-choosen').trigger('change');
-                }
-            }
-        });
+        loadRouteHours();
     });
 
     $('#filter-booking-form').submit(function () {
@@ -348,5 +328,42 @@ function loadToLocations() {
             }));
         }
     });
+}
+
+function loadRouteHours() {
+    let canCheck = true;
+    if (!$('[name=bus_type_id]').val()) {
+        $('[name=bus_type_id]').focus();
+        canCheck = false;
+    }
+    if (!$('[name=pickup_date]').val()) {
+        $('[name=pickup_date]').focus();
+        canCheck = false;
+    }
+    if (canCheck) {
+        $.ajax({
+            url : "/route-hour/ajax/getAll",
+            data : {
+                from_id: $('#from-select-chosen').val(),
+                to_id: $('#to-select-chosen').val(),
+                bus_type_id: $('[name=bus_type_id]').val(),
+                pickup_date: $('[name=pickup_date]').val()
+            },
+            type : 'POST',
+            dataType : 'json',
+            success : function(result) {
+                if (null != result) {
+                    $('#hour-select-choosen').empty();
+                    for (const [hour, value] of Object.entries(result)) {
+                        $('#hour-select-choosen').append($('<option>', {
+                            value: value,
+                            text : hour
+                        }));
+                    }
+                    $('#hour-select-choosen').trigger('change');
+                }
+            }
+        });
+    }
 }
 

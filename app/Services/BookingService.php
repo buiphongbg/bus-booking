@@ -15,13 +15,10 @@ use App\Models\Customer;
 use App\Models\Holiday;
 use App\Models\ListBusOrder;
 use App\Models\Location;
-use App\Models\RouteNumber;
 use App\Models\Route;
 use App\Models\RouteHour;
-use App\Models\RoutePrice;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -29,7 +26,7 @@ use Illuminate\Support\Collection;
 
 class BookingService
 {
-    public function getOrder(GetBookingOrderRequest $request)
+    public function getOrder(GetBookingOrderRequest $request): array
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         $route_hour_ids = explode('|', $request->route_hour_id);
