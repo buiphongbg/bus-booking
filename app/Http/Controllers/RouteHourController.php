@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BusType;
 use App\Models\Location;
 use App\Models\Route;
 use App\Models\RouteHour;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use App\Http\Requests\StoreTuyenHourRequest;
-use App\Http\Requests\UpdateTuyenHourRequest;
-use Spatie\Permission\Models\Permission;
 
 class RouteHourController extends Controller
 {
@@ -20,73 +18,46 @@ class RouteHourController extends Controller
      */
     public function index()
     {
-        //
+        $routes = Route::with(['from_location', 'to_location'])->paginate(15);
+        $bus_types = BusType::all();
+        return view('route_hour.index', compact('routes', 'bus_types'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function listRouteHours(Request $request): array
     {
-        //
+        return [
+            'success' => true,
+            'route_hours' => RouteHour::where('route_id', $request->input('route_id'))->get()
+        ];
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreTuyenHourRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreTuyenHourRequest $request)
+    public function store(Request $request)
     {
-        //
+        $route_hour = RouteHour::create($request->only([
+            'hour', 'quantity', 'bus_type_id'
+        ]));
+
+        return [
+            'success' => true,
+            'route_hour' => $route_hour
+        ];
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function show(RouteHour $tuyenHour)
+    public function update(Request $request, RouteHour $route_hour)
     {
-        //
+        $route_hour->update($request->only([
+            'hour', 'quantity', 'bus_type_id'
+        ]));
+
+        return [
+            'success' => true,
+            'route_hour' => $route_hour
+        ];
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(RouteHour $tuyenHour)
+    public function destroy(Request $request)
     {
-        //
-    }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateTuyenHourRequest  $request
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateTuyenHourRequest $request, RouteHour $tuyenHour)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(RouteHour $tuyenHour)
-    {
-        //
     }
 
     public function ajaxGetAll(Request $request)

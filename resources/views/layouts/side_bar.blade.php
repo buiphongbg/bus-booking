@@ -83,6 +83,10 @@
                     'title' => __('Create route'),
                     'route' => route('routes.create'),
                     'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Route hours'),
+                    'route' => route('route_hours.index'),
+                    'icon' => 'fa fa-glass'
                 ]
             ],
         ], [
