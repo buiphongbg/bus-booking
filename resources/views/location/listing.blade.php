@@ -6,44 +6,69 @@
     <div id="page-content">
         <!-- Navigation info -->
         <ul id="nav-info" class="clearfix">
-            <li><a href="index.html"><i class="fa fa-home"></i></a></li>
-            <li class="active"><a href="">Branch Listing</a></li>
+            <li><a href="/"><i class="fa fa-home"></i></a></li>
+            <li class="active"><a href="">{{ __('Quản lý chặng dừng') }}</a></li>
         </ul>
         <!-- END Navigation info -->
-
-        <table id="example-datatables" class="table table-striped table-bordered table-hover">
+        <table id="location-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
+                    <th class="cell-small">{{ __('Loc id') }}</th>
+                    <th>{{ __('Tên chặng') }}</th>
+                    <th>{{ __('Mã chặng') }}</th>
+                    <th>{{ __('Main/Sub') }}</th>
+                    <th>{{ __('Địa chỉ') }}</th>
                     <th class="cell-small"></th>
-                    <th class="cell-small text-center hidden-xs hidden-sm">#</th>
-                    <th><i class="fa fa-user"></i> Location</th>
-                    <th class="hidden-xs hidden-sm hidden-md"><i class="fa fa-envelope-o"></i> Address</th>
-                    <th><i class="fa fa-bolt"></i> Phone Number</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($branches as $item)
-                    <tr>
+                <tr class="create-item" data-url="{{ route('locations.store') }}">
+                    <td class="text-center">
+                        <input type="text" name="loc_id" class="form-control" required/>
+                    </td>
+                    <td class="text-center">
+                        <input type="text" name="name" class="form-control" required/>
+                    </td>
+                    <td>
+                        <input type="text" name="code" class="form-control" required/>
+                    </td>
+                    <td>
+                        <select class="form-control" name="main">
+                            <option value="1">Main</option>
+                            <option value="0">Sub</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="address" class="form-control"/>
+                    </td>
+                    <td>
+                        <a href="javascript:void(0)" data-toggle="tooltip" title="Add" class="btn btn-xs btn-success" onclick="createLocation()"><i class="fa fa-plus"></i></a>
+                    </td>
+                </tr>
+                @foreach($locations as $location)
+                    <tr data-id="{{ $location->id }}">
+                        <td class="text-center editable" data-name="loc_id" data-value="{{ $location->loc_id }}">{{ $location->loc_id }}</td>
+                        <td class="editable" data-name="name" data-value="{{ $location->name }}">{{ $location->name }}</td>
+                        <td class="editable" data-name="code" data-value="{{ $location->code }}">{{ $location->code }}</td>
+                        <td class="editable" data-name="main" data-value="{{ $location->main }}">{{ $location->main ? 'Main' : 'Sub' }}</td>
+                        <td class="editable" data-name="address" data-value="{{ $location->address }}">{{ $location->address }}</td>
                         <td class="text-center">
                             <div class="btn-group">
-                                <a href="javascript:void(0)" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
-                                <a href="javascript:void(0)" data-toggle="tooltip" title="Delete" class="btn btn-xs btn-danger"><i class="fa fa-times"></i></a>
+                                <a href="javascript:void(0)" data-url="{{ route('locations.update', $location) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success btn-edit"><i class="fa fa-pencil"></i></a>
+                                <a href="javascript:void(0)" data-url="{{ route('locations.destroy', $location) }}" data-toggle="tooltip" title="Delete" class="btn btn-xs btn-danger btn-delete"><i class="fa fa-times"></i></a>
                             </div>
                         </td>
-                        <td class="text-center hidden-xs hidden-sm">{{ $item->id }}</td>
-                        <td><a href="javascript:void(0)">{{ $item->location }}</a></td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->address }}</td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->phone }}</td>
                     </tr>
                 @endforeach
-                
+
             </tbody>
         </table>
         <div class="d-flex justify-content-center">
-            {!! $branches->links() !!}
+            {!! $locations->links() !!}
         </div>
     </div>
-    <!-- END Page Content -->
-
-<!-- END Inner Container -->
 @stop
+
+@push('scripts')
+    <script src="{{ asset('js/locations.js') }}"></script>
+@endpush
