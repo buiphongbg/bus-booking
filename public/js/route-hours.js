@@ -4,10 +4,22 @@ createApp({
     data() {
         return {
             routeHours: {},
-            editingItems: []
+            editingItems: [],
+            expandedRoutes: []
         }
     },
     methods: {
+        toggleRouteHours(routeId) {
+            const index = this.expandedRoutes.indexOf(routeId);
+            if (index >= 0) {
+                this.expandedRoutes.splice(index, 1);
+            } else {
+                this.expandedRoutes.push(routeId);
+                if (this.routeHours[routeId] === undefined) {
+                    this.loadRouteHours(routeId)
+                }
+            }
+        },
         loadRouteHours(id) {
             const currApp = this;
             $.get('/route-hours/get-list', {route_id: id}, function (res) {
@@ -17,15 +29,22 @@ createApp({
             })
         },
         addRouteHour(event) {
-            const formData = this.getInputsData($(event.target).closest('tr'));
+            const currApp = this;
+            const wrapperElm = $(event.target).closest('tr');
+            const formData = this.getInputsData(wrapperElm);
             $.post('/route-hours', formData, function (res) {
-
+                if (res.success) {
+                    wrapperElm.find('input').val('');
+                    currApp.routeHours[res.route_hour.route_id][res.route_hour.id] = res.route_hour;
+                }
             });
         },
         editRouteHour(routeHourId, event) {
             this.editingItems.push(routeHourId);
             const wrapperElm = $(event.target).closest('tr');
-            wrapperElm.find('select, input').prop('readonly', false);
+            wrapperElm.find('input').prop('readonly', false);
+            wrapperElm.find('input[type=checkbox]').prop('disabled', false);
+            wrapperElm.find('select').prop('disabled', false);
 
         },
         cancelEditRouteHour(routeHourId, event) {
@@ -34,7 +53,9 @@ createApp({
                 this.editingItems.splice(index, 1);
             }
             const wrapperElm = $(event.target).closest('tr');
-            wrapperElm.find('select, input').prop('readonly', true);
+            wrapperElm.find('input').prop('readonly', true);
+            wrapperElm.find('select').prop('disabled', true);
+            wrapperElm.find('input[type=checkbox]').prop('disabled', true);
         },
         updateRouteHour(routeHourId, event) {
             const currApp = this;
@@ -47,11 +68,28 @@ createApp({
                 success: function (res) {
                     if (res.success) {
                         currApp.cancelEditRouteHour(routeHourId, event);
+                        currApp.routeHours[res.route_hour.route_id][res.route_hour.id] = res.route_hour;
                     }
                 }, error: function () {
 
                 }
             });
+        },
+        deleteRouteHour(routeHourId, event) {
+            if (confirm('Confirm delete?')) {
+                const currApp = this;
+                $.ajax({
+                    url: '/route-hours/' + routeHourId,
+                    type: 'DELETE',
+                    success: function (res) {
+                        if (res.success) {
+                            delete currApp.routeHours[res.route_id][routeHourId];
+                        }
+                    }, error: function () {
+
+                    }
+                });
+            }
         },
         getInputsData(wrapperElm) {
             let data = {};

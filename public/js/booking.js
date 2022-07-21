@@ -7,6 +7,10 @@ $(document).ready(function() {
         loadRouteHours();
     });
 
+    $('[name=pickup_date]').change(function () {
+        loadRouteHours();
+    });
+
     $('#filter-booking-form').submit(function () {
         $('#filter-booking-form').waitMe();
         $.post('/booking/create', $(this).serialize(), function (res) {
@@ -83,9 +87,9 @@ function loadSeatLayout(bookingCode, routeHourId) {
         $('#filter-booking-form').waitMe('hide');
         if (res.html) {
             initSubscriber(res.booking_code);
+            $('#current-booking-id').val(res.booking_id);
             $('#bus-layout').html(res.html);
             checkCanMakeConfirm();
-            checkCanMakeConfirmPayment();
             checkSeatInfo(res.booking_code);
         } else {
             if (!res.success && res.message) {
@@ -138,33 +142,24 @@ function cancelBooking(orderDetailId) {
 function confirmBooking() {
     let bookDetailIds = $("[name='book_ids[]']").map(function() { return $(this).val();}).get();
     let customerInfo = {};
+    let paymentMethod = '';
     $.each($('#modal-confirm-booking').find('form').serializeArray(), function() {
-        customerInfo[this.name] = this.value;
+        if (this.name == 'payment_method') {
+            paymentMethod = this.value;
+        } else {
+            customerInfo[this.name] = this.value;
+        }
     });
     $.post('/booking/confirm', {
         book_detail_ids: bookDetailIds,
-        customer_info: customerInfo
+        customer_info: customerInfo,
+        payment_method: paymentMethod,
+        booking_id: $('#current-booking-id').val()
     }, function (res) {
         if (res.success) {
+            $('#current-booking-id').val('');
             alert('Xác nhận đặt chỗ thành công!');
             $('#modal-confirm-booking').modal('hide');
-        } else {
-            alert(res.message);
-        }
-    });
-}
-
-function confirmPayment() {
-    let bookDetailIds = $("[name='book_ids[]']").map(function() { return $(this).val();}).get();
-    $.post('/booking/confirm-payment', {
-        book_detail_ids: bookDetailIds
-    }, function (res) {
-        if (res.success) {
-            alert('Đặt chỗ thành công!');
-            $('#modal-confirm-payment').modal('hide');
-            if (res.summary_url) {
-                window.location.href = res.summary_url;
-            }
         } else {
             alert(res.message);
         }
@@ -196,7 +191,6 @@ function updateSeatStatus(seatId, status, bookId, orderCode) {
             break;
     }
     checkSeatInfo($('.order-item [name=bus_order_code]').val());
-    checkCanMakeConfirmPayment();
     checkCanMakeConfirm();
 }
 
@@ -223,7 +217,7 @@ function checkCanMakeConfirm() {
     let bookingItems = $(".order-item [name='book_ids[]']");
     let canMake = false;
     bookingItems.each(function (index, item) {
-        if ($(item).parent().attr('data-status') === 'hold') {
+        if ($(item).parent().attr('data-status') !== 'complete') {
             canMake = true;
         }
     });
@@ -231,24 +225,6 @@ function checkCanMakeConfirm() {
         $('.confirm-booking-items').removeClass('hidden');
     } else {
         $('.confirm-booking-items').addClass('hidden');
-    }
-}
-
-function checkCanMakeConfirmPayment() {
-    let bookingItems = $(".order-item [name='book_ids[]']");
-    let canMake = false;
-    if (bookingItems.length > 0) {
-        canMake = true;
-        bookingItems.each(function (index, item) {
-            if ($(item).parent().attr('data-status') !== 'confirm') {
-                canMake = false;
-            }
-        });
-    }
-    if (canMake) {
-        $('.confirm-payment').removeClass('hidden');
-    } else {
-        $('.confirm-payment').addClass('hidden');
     }
 }
 

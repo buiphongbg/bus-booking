@@ -15,6 +15,8 @@ class CreateTableCustomerBookDetails extends Migration
     {
         Schema::create('customer_book_details', function (Blueprint $table) {
             $table->id();
+            $table->string('code', 100)->index();
+            $table->bigInteger('list_bus_order_id', false, true)->default(0)->index();
             $table->bigInteger('customer_id', false, true)->default(0)->index();
             $table->string('payment_method', 50)->nullable()->index();
             $table->integer('created_by', false, true)->default(0)->index();

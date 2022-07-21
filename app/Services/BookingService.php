@@ -10,8 +10,10 @@ use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
+use App\Jobs\VerifySeatBookingStatus;
 use App\Models\BusType;
 use App\Models\Customer;
+use App\Models\CustomerBookDetail;
 use App\Models\Holiday;
 use App\Models\ListBusOrder;
 use App\Models\Location;
@@ -20,6 +22,7 @@ use App\Models\RouteHour;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Collection;
@@ -89,42 +92,6 @@ class BookingService
             ->first();
     }
 
-    public function getRouteNumber(int $route_hour_id, string $pickup_date): int
-    {
-        $holiday = $this->checkHoliday($pickup_date);
-        if (!empty($holiday)) {
-            /** @var RouteNumber $route_number */
-            $route_number = RouteNumber::where('route_hour_id', $route_hour_id)
-                ->where('holiday_id', $holiday->id)->first();
-            if (!empty($route_number)) {
-                return $route_number->quantity;
-            }
-        }
-        return 1;
-    }
-
-    public function getPriceForBookingByRouteHour(int $route_hour_id, string $pickup_date, int $bus_type_id)
-    {
-        $route_hour = RouteHour::find($route_hour_id);
-        return $this->getPriceForBooking($route_hour->route_id, $pickup_date, $bus_type_id);
-    }
-
-    public function getPriceForBooking(int $route_id, string $pickup_date, int $bus_type_id)
-    {
-        $holiday = $this->checkHoliday($pickup_date);
-
-        $query = RoutePrice::where('route_id', $route_id)
-            ->where('bus_type_id', $bus_type_id);
-
-        if (!empty($holiday)) {
-            $query->where(function ($query) use ($holiday) {
-                $query->where('holiday_id', $holiday->id)
-                    ->orWhere('holiday_id', null);
-            });
-        }
-        return $query->orderBy('holiday_id', 'desc')->first();
-    }
-
     public function checkHoliday(string $check_date)
     {
         return Cache::remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {
@@ -140,8 +107,8 @@ class BookingService
             $bus_order = ListBusOrder::where('code', $request->order_code)->first();
             /** @var RouteHour $route_hour */
             $route_hour = RouteHour::find($request->route_hour_id);
-            /** @var RoutePrice $price */
-            $price = $this->getPriceForBooking($route_hour->route_id, $bus_order->date_to_start, $bus_order->bus_type_id);
+
+            $price = $route_hour->price;
 
             $time_to_end = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
 
@@ -170,7 +137,7 @@ class BookingService
                 'route_id' => $route_hour->route_id,
                 'start_location_id' => $request->start_location_id,
                 'midpoint_count' => $route_hour->route->midpoint_count,
-                'price' => !empty($price->special_price) ? $price->special_price : $price->reg_price,
+                'price' => $price,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
                 'time_to_end' => $time_to_end,
@@ -179,6 +146,7 @@ class BookingService
             ]);
             $order_detail->save();
             event(new BookingUpdated($order_detail));
+            VerifySeatBookingStatus::dispatch($order_detail)->delay(now()->addSeconds(config('system.hold_seat_timeout')));
             return [
                 'success' => true,
                 'id' => $order_detail->id
@@ -226,7 +194,7 @@ class BookingService
                 'message' => __('Invalid booking info')
             ];
         }
-        if ($order_details->where('seat_status', 'confirm')->count() > 0) {
+        if ($order_details->where('seat_status', 'complete')->count() > 0) {
             return [
                 'success' => false,
                 'message' => __('Booking already completed')
@@ -240,72 +208,62 @@ class BookingService
             $customer->save();
         }
 
-        BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
-            'customer_id' => $customer->id,
-            'seat_status' => 'confirm'
-        ]);
+        DB::beginTransaction();
+        try {
+            /** @var CustomerBookDetail $customer_book */
+            $customer_book = CustomerBookDetail::firstOrCreate([
+                'code' => $request->booking_id,
+                'customer_id' => $customer->id,
+                'list_bus_order_id' => $order_details->first()->bus_order_id,
+            ]);
 
-        $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
-        foreach ($order_details as $order_detail) {
-            event(new BookingUpdated($order_detail));
+            $seat_status = 'confirm';
+            if (!empty($request->payment_method)) {
+                $seat_status = 'complete';
+                $customer_book->payment_method = $request->payment_method;
+                $customer_book->save();
+            }
+
+            BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
+                'customer_book_id' => $customer_book->id,
+                'seat_status' => $seat_status
+            ]);
+
+            $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+            foreach ($order_details as $order_detail) {
+                event(new BookingUpdated($order_detail));
+            }
+
+            if ($seat_status == 'complete') {
+                $customer->increment('booked_count', 1);
+            }
+            DB::commit();
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            Log::error('[ConfirmBooking] ' . $exception->getMessage(), $exception->getTrace());
+            return [
+                'success' => false,
+                'message' => __('Đã có lỗi xảy ra, vui lòng thử lại.')
+            ];
         }
 
         return [
             'success' => true,
             'order_id' => $order_details->first()->bus_order_id,
-            'customer_id' => $customer->id
+            'customer_id' => $customer->id,
+            'status' => $seat_status,
+            'booking_code' => $customer_book->code
         ];
     }
 
-    public function confirmPayment(ConfirmPaymentRequest $request): array
+    public function getBookingInfo(string $booking_code): array
     {
-        $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
-        if ($order_details->where('created_by', '<>', session('booking_agent_id'))->count() > 0) {
-            return [
-                'success' => false,
-                'message' => __('Invalid booking info')
-            ];
-        }
-        if ($order_details->where('seat_status', 'complete')->count() > 0) {
-            return [
-                'success' => false,
-                'message' => __('Booking already completed')
-            ];
-        }
-
-        BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
-            'seat_status' => 'complete'
-        ]);
-
-        $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
-        foreach ($order_details as $order_detail) {
-            event(new BookingUpdated($order_detail));
-        }
-
-        try {
-            $customer = $order_details->first()->customer;
-            if (!empty($customer)) {
-                $customer->increment('booked_count', 1);
-            }
-        } catch (\Exception $exception) {
-            Log::error('[Booking] Confirm payment: ' . $exception->getMessage());
-        }
-
+        /** @var CustomerBookDetail $customer_book_detail */
+        $customer_book_detail = CustomerBookDetail::where('code', $booking_code)->first();
         return [
-            'success' => true,
-            'order_code' => $order_details->first()->bus_order->code ?? '',
-            'customer_id' => $customer->id ?? 0
-        ];
-    }
-
-    public function getBookingInfo(string $order_code, int $customer_id): array
-    {
-        $bus_order = ListBusOrder::where('code', $order_code)->first();
-        return [
-            $bus_order,
-            BusOrderDetail::where('bus_order_id', $bus_order->id)->where('customer_id', $customer_id)
-                ->with('customer')
-                ->get()
+            $customer_book_detail->bus_order,
+            $customer_book_detail->order_details,
+            $customer_book_detail->customer
         ];
     }
 
@@ -370,49 +328,33 @@ class BookingService
 
     public function getListBusForRoute(RouteHour $route_hour, string $pickup_date): Collection
     {
-        $list_routes = Route::where('parent', $route_hour->origin_route_id)->get();
-        $mid_point_hours = RouteHour::where(function ($query) use ($route_hour, $list_routes) {
-                $query->whereIn('route_id', $list_routes->pluck('id')->toArray())
-                    ->orWhere('route_id', $route_hour->origin_route_id);
-            })
-            ->orderBy('route_id')->orderBy('hour')->get()->groupBy('route_id');
-
+        /** @var RouteHour $parent_route_hour */
         $parent_route_hour = $this->getParentRouteHour($route_hour);
 
-        $check_route_end_time = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
-
-        $current_hour_index = array_search($route_hour->hour, $mid_point_hours[$route_hour->route_id]->pluck('hour')->toArray(), true);
-
-        $routes = [];
-        $route_hour_ids = [];
-        foreach ($mid_point_hours as $route_id => $route_hours) {
-            $hour = $route_hours->pluck('hour')->toArray()[$current_hour_index] ?? '';
-            if (!empty($hour) && $hour <= $route_hour->hour) {
-                $routes[$route_id] = [
-                    'id' => $route_id,
-                    'hour' => $hour
-                ];
-                $route_hour_ids[] = $route_hours->where('hour', $hour)->first()->id ?? 0;
-            }
-        }
-        $holiday = $this->checkHoliday($pickup_date);
         $list_bus = [$parent_route_hour];
-        if (!empty($holiday)) {
-            $available_bus_numbers = RouteNumber::where('holiday_id', $holiday->id)
-                ->with('route_hour', 'route_hour.route', 'route_hour.route.from_location', 'route_hour.route.to_location')
-                ->where('quantity', '>', 1)
-                ->whereIn('route_hour_id', $route_hour_ids)->get();
-            if ($available_bus_numbers->count() > 0) {
-                /** @var RouteNumber $available_bus_number */
-                foreach ($available_bus_numbers as $available_bus_number) {
-                    $route = $available_bus_number->route_hour->route;
-                    $end_time = $this->getEndTimeForRoute($route, $routes[$route->id]['hour']);
-                    if (empty($end_time) || ($end_time >= $check_route_end_time && !empty($check_route_end_time))) {
-                        $list_bus[] = $available_bus_number->route_hour;
+        if ($route_hour->quantity > 1) {
+            if ($parent_route_hour->quantity > 1) {
+                $remaining = $parent_route_hour->quantity;
+                while ($remaining > 1) {
+                    $list_bus[] = $parent_route_hour;
+                    $remaining--;
+                }
+                if ($route_hour->quantity > $parent_route_hour->quantity) {
+                    $remaining = $route_hour->quantity - $parent_route_hour->quantity;
+                    while ($remaining > 1) {
+                        $list_bus[] = $route_hour;
+                        $remaining--;
                     }
+                }
+            } else {
+                $remaining = $route_hour->quantity;
+                while ($remaining > 1) {
+                    $list_bus[] = $route_hour;
+                    $remaining--;
                 }
             }
         }
+
         return collect($list_bus);
     }
 
@@ -608,7 +550,7 @@ class BookingService
         return [];
     }
 
-    public function clearLocationCaches()
+    public function clearLocationCaches(): bool
     {
         Cache::forget('from_locations');
         Cache::forget('to_locations');

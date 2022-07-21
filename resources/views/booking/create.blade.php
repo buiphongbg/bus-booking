@@ -92,6 +92,7 @@
         <div id="booking-seats-form" class="mt-10 mb-10">
 
         </div>
+        <input type="hidden" id="current-booking-id"/>
         <div class="text-center mt-5 hidden confirm-booking-items">
             <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận đặt chỗ</button>
         </div>
@@ -155,28 +156,36 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
+                                        <div>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="" id="checkbox-payment-method-none"/>
+                                                {{ __('Chưa thanh toán') }}
+                                            </label>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="cash" id="checkbox-payment-method-cash"/>
+                                                {{ __('Tiền mặt') }}
+                                            </label>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="transfer" id="checkbox-payment-method-transfer"/>
+                                                {{ __('Chuyển khoản') }}
+                                            </label>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="agency" id="checkbox-payment-method-agency"/>
+                                                {{ __('Thu đại lý') }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </form>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
                         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmBooking()">Xác nhận</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="modal-confirm-payment" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-payment" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">Xác nhận thanh toán</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    </div>
-                    <div class="modal-body">
-
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
-                        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmPayment()">Xác nhận</button>
                     </div>
                 </div>
             </div>

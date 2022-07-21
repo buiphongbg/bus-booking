@@ -18,6 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
@@ -101,7 +102,8 @@ class BookingController extends Controller
 
         return [
             'html' => $view->render(),
-            'booking_code' => $request->booking_code
+            'booking_code' => $request->booking_code,
+            'booking_id' => Str::uuid()
         ];
     }
 
@@ -148,25 +150,12 @@ class BookingController extends Controller
         $result = $this->bookingService->confirmBooking($request);
 
         if ($result['success']) {
-            return [
-                'success' => true
-            ];
-        } else {
-            return [
-                'success' => false,
-                'message' => $result['message']
-            ];
-        }
-    }
-
-    public function confirmPayment(ConfirmPaymentRequest $request): array
-    {
-        $result = $this->bookingService->confirmPayment($request);
-
-        if ($result['success']) {
+            if ($result['status'] == 'complete') {
+                $summary_url = route('booking.summary', ['booking_code' => $result['booking_code']]);
+            }
             return [
                 'success' => true,
-                'summary_url' => route('booking.summary', ['order_code' => $result['order_code'], 'customer_id' => $result['customer_id']])
+                'summary_url' => $summary_url ?? ''
             ];
         } else {
             return [
@@ -178,7 +167,6 @@ class BookingController extends Controller
 
     public function checkPrice(CheckPriceRequest $request): array
     {
-        $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         $route_hour_ids = explode('|', $request->route_hour_id);
         $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
         $apply_prices = $route_hours->map(function ($route_hour) {
@@ -205,8 +193,7 @@ class BookingController extends Controller
 
     public function summary(Request $request)
     {
-        [$bus_order, $order_details] = $this->bookingService->getBookingInfo($request->input('order_code'), $request->input('customer_id'));
-        $customer = $order_details->first()->customer;
+        [$bus_order, $order_details, $customer] = $this->bookingService->getBookingInfo($request->input('booking_code'));
         return view('booking.summary', compact('bus_order', 'order_details', 'customer'));
     }
 

@@ -95,7 +95,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/create', [BookingController::class, 'createStep1Post'])->name('booking.submit_step1');
         Route::post('/book-seat', [BookingController::class, 'bookSeat'])->name('booking.book_seat');
         Route::post('/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
-        Route::post('/confirm-payment', [BookingController::class, 'confirmPayment'])->name('booking.confirm_payment');
         Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');
         Route::post('/change-agent', [BookingController::class, 'changeAgent'])->name('booking.change_agent');
         Route::get('/summary', [BookingController::class, 'summary'])->name('booking.summary');

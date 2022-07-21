@@ -24,7 +24,7 @@ class Route extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['from', 'to', 'parent', 'midpoint_count', 'name'];
+    protected $fillable = ['from', 'to', 'parent', 'name'];
 
     public function parent_route()
     {
@@ -65,5 +65,10 @@ class Route extends Model
     public function getNameAttribute(): string
     {
         return $this->from_location->name . ' - ' . $this->to_location->name;
+    }
+
+    public function getMidpointCountAttribute()
+    {
+        return abs($this->from_location->loc_id - $this->to_location->loc_id);
     }
 }

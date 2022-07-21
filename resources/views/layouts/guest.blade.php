@@ -12,7 +12,11 @@
 
         <!-- Styles -->
         <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-
+        <script src="//{{ config('services.laravel_echo.host') }}/socket.io/socket.io.js"></script>
+        <script type="text/javascript">
+            const CHANNEL_PREFIX = '{{ config('database.redis.options.prefix') }}';
+            const ECHO_HOST = '{{ config('services.laravel_echo.host') }}';
+        </script>
         <!-- Scripts -->
         <script src="{{ asset('js/app.js') }}" defer></script>
     </head>
