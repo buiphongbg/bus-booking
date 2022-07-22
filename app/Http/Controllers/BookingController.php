@@ -155,6 +155,7 @@ class BookingController extends Controller
             }
             return [
                 'success' => true,
+                'booking_code' => $result['booking_code'] ?? '',
                 'summary_url' => $summary_url ?? ''
             ];
         } else {

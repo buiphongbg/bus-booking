@@ -57,8 +57,8 @@
                                     @endif
                                 </select>
                             </td>
-                            <td>
-                                <input class="form-control" name="is_holiday" type="checkbox" value="1">
+                            <td class="text-center">
+                                <input name="is_holiday" type="checkbox" value="1">
                             </td>
                             <td>
                                 <input class="form-control" name="price" type="text">
@@ -83,8 +83,8 @@
                                         @endif
                                     </select>
                                 </td>
-                                <td>
-                                    <input type="checkbox" name="is_holiday" value="1" :checked="routeHour.is_holiday" class="form-control" disabled/>
+                                <td class="text-center">
+                                    <input type="checkbox" name="is_holiday" value="1" :checked="routeHour.is_holiday" disabled/>
                                 </td>
                                 <td>
                                     <input type="text" name="price" :value="routeHour.price" class="form-control" readonly/>

@@ -157,9 +157,13 @@ function confirmBooking() {
         booking_id: $('#current-booking-id').val()
     }, function (res) {
         if (res.success) {
-            $('#current-booking-id').val('');
             alert('Xác nhận đặt chỗ thành công!');
             $('#modal-confirm-booking').modal('hide');
+            if (res.summary_url) {
+                window.location.href = res.summary_url;
+            } else {
+
+            }
         } else {
             alert(res.message);
         }

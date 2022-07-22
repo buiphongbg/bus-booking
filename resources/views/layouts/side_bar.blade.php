@@ -27,19 +27,9 @@
             'child_items' => [],
         ], [
             'title' => __('Location management'),
-            'route' => '#',
-            'icon' => 'fa-location-arrow',
-            'child_items' => [
-                [
-                    'title' => __('Listing'),
-                    'route' => route('locations.index'),
-                    'icon' => 'fa fa-glass'
-                ], [
-                    'title' => __('Create location'),
-                    'route' => route('locations.create'),
-                    'icon' => 'fa fa-glass'
-                ]
-            ],
+            'route' => route('locations.index'),
+            'icon' => 'fa fa-location-arrow',
+            'child_items' => [],
         ], [
             'title' => __('Bus type management'),
             'route' => '#',

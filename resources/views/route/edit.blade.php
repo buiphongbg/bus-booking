@@ -51,15 +51,6 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="to-select-chosen">{{ __('Midpoint count') }} (*)</label>
-                    <div class="col-md-3">
-                        <input type="number" class="form-control" min="1" step="1" name="midpoint_count" value="{{ $route->midpoint_count }}">
-                    </div>
-                    <div class="col-md-7">
-
-                    </div>
-                </div>
-                <div class="form-group">
                     <label class="control-label col-md-2" for="parent-select-chosen">{{ __('Parent route') }} (*)</label>
                     <div class="col-md-3">
                         <select id="parent-select-chosen" name="parent" class="form-control">
