@@ -133,21 +133,20 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-md-8">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Số điện thoại khác</label>
                                         <input type="text" class="form-control" name="alt_phone"/>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-8">
+                                <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Email</label>
                                         <input type="text" class="form-control" name="email"/>
                                     </div>
                                 </div>
                             </div>
+
                             <div class="row">
                                 <div class="col-md-8">
                                     <div class="form-group">
@@ -162,6 +161,14 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
                         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmBooking()">Xác nhận</button>
+                        <div class="jumbotron">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
