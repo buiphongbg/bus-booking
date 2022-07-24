@@ -1,10 +1,10 @@
 {
-	"authHost": "http://booking-bus.test/",
+	"authHost": "http://localhost",
 	"authEndpoint": "/broadcasting/auth",
 	"clients": [
 		{
-			"appId": "c69114650f5c19c1",
-			"key": "6099c860fc754097852072aa707327b7"
+			"appId": "d5e7ab921d7e7427",
+			"key": "80b5f7e85513a02416d2642a56dd1412"
 		}
 	],
 	"database": "redis",

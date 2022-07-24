@@ -453,14 +453,17 @@ class BookingService
             $from_location_ids = array_unique(Route::pluck('from')->toArray());
             if (!empty($from_location_ids)) {
                 $locations = Location::select('id', 'name', 'code', 'loc_id', 'main')
-                    ->whereIn('id', $from_location_ids)->with('sub_locations', function ($query) {
-                        $query->where('main', 0);
-                    })->get();
+                                        ->whereIn('id', $from_location_ids)
+                                        //->where('main', true)
+                                        ->with('sub_locations', function ($query) {
+                                            $query->where('main', 0);
+                                        })->get();
+
                 $from_locations = [];
-                /** @var Location $location */
+                // @var Location $location
                 foreach ($locations as $location) {
                     $from_locations[] = $location;
-                    if (!empty($location->sub_locations)) {
+                    if (!empty($location->sub_locations) && count($location->sub_locations) > 0) {
                         foreach ($location->sub_locations as $sub_location) {
                             $from_locations[] = $sub_location;
                         }

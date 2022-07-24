@@ -19,7 +19,8 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             RolesAndPermissionsSeeder::class,
             RouteSeeder::class,
-            RouteHourSeeder::class
+            RouteHourSeeder::class,
+            AgentSeeder::class
         ]);
 
     }
