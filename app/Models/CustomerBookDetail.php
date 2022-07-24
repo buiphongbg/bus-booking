@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $list_bus_order_id
  * @property string $payment_method
  * @property int $created_by
+ * @property string $note
+ * @property bool $is_owner
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
@@ -24,11 +26,11 @@ class CustomerBookDetail extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'list_bus_order_id', 'customer_id', 'payment_method', 'created_by'];
+    protected $fillable = ['code', 'list_bus_order_id', 'customer_id', 'payment_method', 'created_by', 'note'];
 
     public function bus_order(): BelongsTo
     {
-        return $this->belongsTo(ListBusOrder::class);
+        return $this->belongsTo(ListBusOrder::class, 'list_bus_order_id');
     }
 
     public function customer(): BelongsTo
@@ -39,5 +41,10 @@ class CustomerBookDetail extends Model
     public function order_details(): HasMany
     {
         return $this->hasMany(BusOrderDetail::class, 'customer_book_id');
+    }
+
+    public function getIsOwnerAttribute(): bool
+    {
+        return $this->created_by == session('booking_agent_id');
     }
 }

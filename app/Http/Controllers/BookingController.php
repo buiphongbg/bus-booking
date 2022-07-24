@@ -10,11 +10,14 @@ use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
+use App\Models\BusOrderDetail;
 use App\Models\BusType;
+use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\RouteHour;
 use App\Services\BookingService;
 use Carbon\Carbon;
+use Cassandra\Custom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -94,16 +97,33 @@ class BookingController extends Controller
     public function loadSeatLayout(LoadSeatLayoutRequest $request): array
     {
         /** @var ListBusOrder $bus_order */
-        $bus_order = ListBusOrder::where('code', $request->booking_code)->first();
+        $bus_order = ListBusOrder::where('code', $request->booking_code)
+            ->with('route', 'route.from_location', 'route.to_location')->first();
         $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
         $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
         $view = View::make('booking.bus_seats_form', compact(
             'seats_layout', 'bus_order', 'booked_seats'));
 
+        /** @var BusOrderDetail $pending_booking */
+        $pending_booking = $booked_seats->where('created_by', session('booking_agent_id'))
+            ->where('seat_status', 'confirm')->first();
+        if (!empty($pending_booking)) {
+            $current_booking_code = $pending_booking->customer_book->code;
+        } else {
+            $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
+        }
+
+        $customer_book = CustomerBookDetail::where('code', $current_booking_code)->first();
+        $customer = null;
+        if (!empty($customer_book)) {
+            $customer = $customer_book->customer;
+        }
+
         return [
             'html' => $view->render(),
             'booking_code' => $request->booking_code,
-            'booking_id' => Str::uuid()
+            'booking_id' => $current_booking_code,
+            'customer' => $customer ?? null
         ];
     }
 
@@ -211,5 +231,15 @@ class BookingController extends Controller
     public function getToLocations(Request $request)
     {
         return $this->bookingService->getToLocations($request->input('from_location_id', 0));
+    }
+
+    private function _getCurrentBookingId($bus_order_id)
+    {
+        $list_booking_codes = session('booking_codes');
+        if (!isset($list_booking_codes[$bus_order_id])) {
+            $list_booking_codes[$bus_order_id] = Str::uuid();
+            session(['booking_codes' => $list_booking_codes]);
+        }
+        return $list_booking_codes[$bus_order_id];
     }
 }
