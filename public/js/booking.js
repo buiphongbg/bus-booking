@@ -87,9 +87,15 @@ function loadSeatLayout(bookingCode, routeHourId) {
         $('#filter-booking-form').waitMe('hide');
         if (res.html) {
             initSubscriber(res.booking_code);
+            /*if (res.booking_id) {
+                disableCustomerInfoForm();
+            }*/
             $('#current-booking-id').val(res.booking_id);
             $('#bus-layout').html(res.html);
             checkCanMakeConfirm();
+            if (res.customer) {
+                loadCustomerInfo(res.customer);
+            }
             checkSeatInfo(res.booking_code);
         } else {
             if (!res.success && res.message) {
@@ -143,18 +149,26 @@ function confirmBooking() {
     let bookDetailIds = $("[name='book_ids[]']").map(function() { return $(this).val();}).get();
     let customerInfo = {};
     let paymentMethod = '';
+    let note = '';
     $.each($('#modal-confirm-booking').find('form').serializeArray(), function() {
-        if (this.name == 'payment_method') {
-            paymentMethod = this.value;
-        } else {
-            customerInfo[this.name] = this.value;
+        switch (this.name) {
+            case 'payment_method':
+                paymentMethod = this.value;
+                break;
+            case 'note':
+                note = this.value;
+                break;
+            default:
+                customerInfo[this.name] = this.value;
+                break;
         }
     });
     $.post('/booking/confirm', {
         book_detail_ids: bookDetailIds,
         customer_info: customerInfo,
         payment_method: paymentMethod,
-        booking_id: $('#current-booking-id').val()
+        booking_id: $('#current-booking-id').val(),
+        note: note
     }, function (res) {
         if (res.success) {
             alert('Xác nhận đặt chỗ thành công!');
@@ -345,5 +359,21 @@ function loadRouteHours() {
             }
         });
     }
+}
+
+function disableCustomerInfoForm() {
+    $('.customer-booking-form input').prop('disabled', true);
+}
+
+function enableCustomerInfoForm() {
+    $('.customer-booking-form input').prop('disabled', false);
+}
+
+function loadCustomerInfo(customerInfo) {
+    $('.customer-booking-form [name=phone]').val(customerInfo.phone);
+    $('.customer-booking-form [name=email]').val(customerInfo.email);
+    $('.customer-booking-form [name=name]').val(customerInfo.name);
+    $('.customer-booking-form [name=alt_phone]').val(customerInfo.alt_phone);
+    $('.customer-booking-form [name=vip_number]').val(customerInfo.vip_number);
 }
 

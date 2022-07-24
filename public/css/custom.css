@@ -44,11 +44,20 @@
     color: #fff;
 }
 .seat-item[data-status='hold'] {
-    background-color: #737357;
+    background-color: #8a6d3b;
     color: #fff;
 }
 
 .seat-item[data-status='confirm'] {
+    background-color: #f0ad4e;
+    color: #000000;
+}
+
+.seat-item.booked-item[data-status='hold'] {
+    background-color: #737357;
+    color: #fff;
+}
+.seat-item.booked-item[data-status='confirm'] {
     background-color: #d9edf7;
     color: #000000;
 }

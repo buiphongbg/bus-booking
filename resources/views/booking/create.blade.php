@@ -108,55 +108,58 @@
                     </div>
                     <div class="modal-body">
                         <form class="customer-booking-form">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Số di động (<b style="color:red">*</b>)</label>
-                                        <input type="text" class="form-control" name="phone" required autocomplete="off"/>
+                            <div class="customer-inputs">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="control-label">Số di động (<b style="color:red">*</b>)</label>
+                                            <input type="text" class="form-control" name="phone" required autocomplete="off"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="control-label">Mã VIP</label>
+                                            <input type="text" class="form-control" name="vip_number"/>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Mã VIP</label>
-                                        <input type="text" class="form-control" name="vip_number"/>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label class="control-label">Họ và tên Khách Hàng (<b style="color:red">*</b>)</label>
+                                            <input type="text" class="form-control" name="name" required/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <label class="control-label">Số điện thoại khác</label>
+                                            <input type="text" class="form-control" name="alt_phone"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <label class="control-label">Email</label>
+                                            <input type="text" class="form-control" name="email"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <label class="control-label">Ghi chú</label>
+                                            <textarea class="form-control" id="note-textarea" rows="3"></textarea>
+
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-
                             <div class="row">
                                 <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label class="control-label">Họ và tên Khách Hàng (<b style="color:red">*</b>)</label>
-                                        <input type="text" class="form-control" name="name" required/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Số điện thoại khác</label>
-                                        <input type="text" class="form-control" name="alt_phone"/>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Email</label>
-                                        <input type="text" class="form-control" name="email"/>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-8">
-                                    <div class="form-group">
-                                        <label class="control-label">Ghi chú</label>
-                                        <textarea class="form-control" id="note-textarea" rows="3"></textarea>
-
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-8">
                                     <div class="form-group">
                                         <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
                                         <div>

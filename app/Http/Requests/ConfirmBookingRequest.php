@@ -12,6 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @property array $customer_info
  * @property string $payment_method
  * @property string $booking_id
+ * @property string $note
  */
 class ConfirmBookingRequest extends FormRequest
 {

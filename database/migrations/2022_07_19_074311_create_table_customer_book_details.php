@@ -19,6 +19,7 @@ class CreateTableCustomerBookDetails extends Migration
             $table->bigInteger('list_bus_order_id', false, true)->default(0)->index();
             $table->bigInteger('customer_id', false, true)->default(0)->index();
             $table->string('payment_method', 50)->nullable()->index();
+            $table->text('note')->nullable();
             $table->integer('created_by', false, true)->default(0)->index();
             $table->timestamps();
         });

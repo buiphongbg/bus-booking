@@ -21,6 +21,7 @@ use App\Models\Route;
 use App\Models\RouteHour;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -201,13 +202,30 @@ class BookingService
             ];
         }
 
-        $customer = Customer::where('phone', $request->customer_info['phone'])
-            ->orWhere('email', $request->customer_info['email'])->first();
-        if (empty($customer)) {
-            $customer = new Customer($request->customer_info);
-            $customer->save();
+        if (!empty($request->customer_info)) {
+            $customer = Customer::where('phone', $request->customer_info['phone'])
+                ->orWhere('email', $request->customer_info['email'])->first();
+            if (empty($customer)) {
+                $customer = new Customer($request->customer_info);
+                $customer->save();
+            }
+        } elseif (!empty($request->booking_id)) {
+            /** @var CustomerBookDetail $customer_book */
+            $customer_book = CustomerBookDetail::where('code', $request->booking_id);
+            if (!empty($customer_book) && $customer_book->is_owner) {
+                $customer = $customer_book->customer;
+            }
         }
-
+        if (empty($customer)) {
+            Log::error('[ConfirmBooking] Failed. booking info invalid', [
+                'request' => $request->input(),
+                'customer_book' => $customer_book ?? '',
+            ]);
+            return [
+                'success' => false,
+                'message' => __('Thông tin đặt chỗ không chính xác. Vui lòng kiểm tra lại thông tin người đặt chỗ.')
+            ];
+        }
         DB::beginTransaction();
         try {
             /** @var CustomerBookDetail $customer_book */
@@ -221,8 +239,9 @@ class BookingService
             if (!empty($request->payment_method)) {
                 $seat_status = 'complete';
                 $customer_book->payment_method = $request->payment_method;
-                $customer_book->save();
             }
+            $customer_book->note = $request->note;
+            $customer_book->save();
 
             BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
                 'customer_book_id' => $customer_book->id,
@@ -259,7 +278,9 @@ class BookingService
     public function getBookingInfo(string $booking_code): array
     {
         /** @var CustomerBookDetail $customer_book_detail */
-        $customer_book_detail = CustomerBookDetail::where('code', $booking_code)->first();
+        $customer_book_detail = CustomerBookDetail::where('code', $booking_code)
+            ->with('bus_order', 'order_details.route', 'order_details.route.from_location', 'order_details.route.to_location')
+            ->first();
         return [
             $customer_book_detail->bus_order,
             $customer_book_detail->order_details,
