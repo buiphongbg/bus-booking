@@ -42,7 +42,7 @@ class RouteHourController extends Controller
     public function store(Request $request)
     {
         $route_hour = RouteHour::create($request->only([
-            'hour', 'quantity', 'bus_type_id', 'route_id', 'price'
+            'hour', 'quantity', 'bus_type_id', 'route_id', 'price', 'is_holiday'
         ]));
 
         return [
@@ -54,7 +54,7 @@ class RouteHourController extends Controller
     public function update(Request $request, RouteHour $route_hour)
     {
         $route_hour->update($request->only([
-            'hour', 'quantity', 'bus_type_id', 'price'
+            'hour', 'quantity', 'bus_type_id', 'price', 'is_holiday'
         ]));
 
         return [

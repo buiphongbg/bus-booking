@@ -78,13 +78,13 @@
                                     <select name="bus_type_id" class="form-control" disabled>
                                         @if(!empty($bus_types))
                                             @foreach($bus_types as $bus_type)
-                                                <option value="{{ $bus_type->id }}">{{ $bus_type->name }}</option>
+                                                <option value="{{ $bus_type->id }}" :selected="routeHour.bus_type_id == {{ $bus_type->id }}">{{ $bus_type->name }}</option>
                                             @endforeach
                                         @endif
                                     </select>
                                 </td>
                                 <td class="text-center">
-                                    <input type="checkbox" name="is_holiday" value="1" :checked="routeHour.is_holiday" disabled/>
+                                    <input type="checkbox" name="is_holiday" value="1" :checked="routeHour.is_holiday == 1" disabled/>
                                 </td>
                                 <td>
                                     <input type="text" name="price" :value="routeHour.price" class="form-control" readonly/>
