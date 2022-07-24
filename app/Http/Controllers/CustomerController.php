@@ -10,7 +10,7 @@ class CustomerController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('role_or_permission:admin|customers.index');
+        //$this->middleware('role_or_permission:admin|customers.index');
     }
 
     public function index()
@@ -74,6 +74,11 @@ class CustomerController extends Controller
         return redirect()->route('customers.index')->withSuccess(__('Bus type delete successfully.'));
     }
 
+    public function show()
+    {
+
+    }
+
     public function getDataForAutoComplete(Request $request): array
     {
         if ($request->input('phone_number')) {
@@ -86,7 +91,9 @@ class CustomerController extends Controller
                         'data' => $customer->phone,
                         'value' => $customer->phone,
                         'name' => $customer->name,
-                        'email' => $customer->email
+                        'email' => $customer->email,
+                        'vip_number' => $customer->vip_number,
+                        'alt_phone' => $customer->alt_phone
                     ];
                 })
             ];

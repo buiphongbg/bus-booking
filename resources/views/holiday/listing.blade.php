@@ -18,15 +18,18 @@
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="cell-small"></th>
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th><i class="fa fa-calendar"></i> {{ __('Start date') }}</th>
                     <th><i class="fa fa-calendar"></i> {{ __('End date') }}</th>
+                    <th class="cell-small"></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($holidays as $holiday)
                     <tr>
+                        <td class="text-center hidden-xs hidden-sm">{{ $holiday->id }}</td>
+                        <td>{{ $holiday->start_date }}</td>
+                        <td>{{ $holiday->end_date }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('holidays.edit', $holiday) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
@@ -37,9 +40,6 @@
                                 </form>
                             </div>
                         </td>
-                        <td class="text-center hidden-xs hidden-sm">{{ $holiday->id }}</td>
-                        <td>{{ $holiday->start_date }}</td>
-                        <td>{{ $holiday->end_date }}</td>
                     </tr>
                 @endforeach
 

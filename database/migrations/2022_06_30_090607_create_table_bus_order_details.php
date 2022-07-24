@@ -19,10 +19,10 @@ class CreateTableBusOrderDetails extends Migration
             $table->bigInteger('route_id', false, true)->default(0)->index();
             $table->string('seat_id', 50)->nullable()->index();
             $table->tinyInteger('midpoint_count', false, true)->default(0);
-            $table->bigInteger('customer_id', false, true)->default(0)->index();
+            $table->bigInteger('customer_book_id', false, true)->default(0)->index();
             $table->time('time_to_start')->nullable();
             $table->decimal('price', 12, 2)->default(0);
-            $table->enum('seat_status', ['incomplete', 'complete'])->index();
+            $table->enum('seat_status', ['hold', 'confirm', 'complete'])->index();
             $table->integer('created_by', false, true)->default(0)->index();
             $table->timestamps();
             $table->unique(['bus_order_id', 'seat_id', 'route_id']);

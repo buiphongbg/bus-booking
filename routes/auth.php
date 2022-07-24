@@ -17,6 +17,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BusTypeController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\RouteController;
+use App\Http\Controllers\RouteHourController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -71,14 +72,22 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('locations', LocationController::class);
 
-    Route::resource('customers', CustomerController::class);
     Route::get('/customers/auto-complete', [CustomerController::class, 'getDataForAutoComplete'])->name('customers.auto_complete');
+    Route::resource('customers', CustomerController::class);
 
     Route::resource('bus-types', BusTypeController::class);
 
     Route::resource('holidays', HolidayController::class);
 
     Route::resource('routes', RouteController::class);
+
+    Route::group(['prefix' => 'route-hours'], function () {
+        Route::get('/', [RouteHourController::class, 'index'])->name('route_hours.index');
+        Route::post('/', [RouteHourController::class, 'store'])->name('route_hours.store');
+        Route::get('/get-list', [RouteHourController::class, 'listRouteHours'])->name('route_hours.list_route_hours');
+        Route::put('/{route_hour}', [RouteHourController::class, 'update'])->name('route_hours.update');
+        Route::delete('/{route_hour}', [RouteHourController::class, 'destroy'])->name('route_hours.destroy');
+    });
 
     Route::group(['prefix' => 'booking'], function () {
         Route::get('/', [BookingController::class, 'index'])->name('booking');
@@ -89,6 +98,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');
         Route::post('/change-agent', [BookingController::class, 'changeAgent'])->name('booking.change_agent');
         Route::get('/summary', [BookingController::class, 'summary'])->name('booking.summary');
+        Route::get('/seat-layout', [BookingController::class, 'loadSeatLayout'])->name('booking.seat_layout');
+        Route::get('/seat-info', [BookingController::class, 'getSeatInfo'])->name('booking.seat_info');
+        Route::get('/to-locations', [BookingController::class, 'getToLocations'])->name('booking.to_locations');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
     });
 });

@@ -31,10 +31,10 @@
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đi</label>
                     <div class="col-md-2">
                         <select id="from-select-chosen" name="from_id" class="form-control can-check-price-input">
-                            <option value="0">Chon noi di</option>
-                            @foreach($locations as $localItem)
-                                <option value="{{ $localItem->id }}"
-                                        @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
+                            <option value="0">{{ __('Chọn nơi đi') }}</option>
+                            @foreach($from_locations as $from_location)
+                                <option value="{{ $from_location->id }}"
+                                        @if($from_location->id == $user->location->id) "selected" @endif>{{ $from_location->name }}</option>
                             @endforeach
                         </select>
 
@@ -42,13 +42,8 @@
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đến</label>
                     <div class="col-md-2">
                         <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input">
-                            <option value="0">Chon noi den</option>
-                            @foreach($locations as $localItem)
-                                <option value="{{ $localItem->id }}"
-                                        @if($localItem->id == $user->location->id) "selected" @endif>{{ $localItem->name }}</option>
-                            @endforeach
+                            <option value="0">{{ __('Chọn nơi đến') }}</option>
                         </select>
-
                     </div>
                     <label class="control-label col-md-1" for="example-select-chosen">Chọn loại xe</label>
                     <div class="col-md-2">
@@ -94,11 +89,15 @@
                 </div>
             </div>
         </form>
-        <div id="booking-seats-form" class="mt-10 mb-10 row">
+        <div id="booking-seats-form" class="mt-10 mb-10">
 
         </div>
+        <input type="hidden" id="current-booking-id"/>
         <div class="text-center mt-5 hidden confirm-booking-items">
-            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận</button>
+            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận đặt chỗ</button>
+        </div>
+        <div class="text-center mt-5 hidden confirm-payment">
+            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-payment">Xác nhận thanh toán</button>
         </div>
         <div id="modal-confirm-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-booking" aria-hidden="true">
             <div class="modal-dialog">
@@ -113,13 +112,13 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Số di động (<b style="color:red">*</b>)</label>
-                                        <input type="text" class="form-control" name="phone" required/>
+                                        <input type="text" class="form-control" name="phone" required autocomplete="off"/>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label class="control-label">Mã VIP</label>
-                                        <input type="text" class="form-control" name="code"/>
+                                        <input type="text" class="form-control" name="vip_number"/>
                                     </div>
                                 </div>
                             </div>
@@ -152,7 +151,32 @@
                                     <div class="form-group">
                                         <label class="control-label">Ghi chú</label>
                                         <textarea class="form-control" id="note-textarea" rows="3"></textarea>
-                        
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="form-group">
+                                        <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
+                                        <div>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="" id="checkbox-payment-method-none"/>
+                                                {{ __('Chưa thanh toán') }}
+                                            </label>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="cash" id="checkbox-payment-method-cash"/>
+                                                {{ __('Tiền mặt') }}
+                                            </label>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="transfer" id="checkbox-payment-method-transfer"/>
+                                                {{ __('Chuyển khoản') }}
+                                            </label>
+                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
+                                                <input type="checkbox" name="payment_method" value="agency" id="checkbox-payment-method-agency"/>
+                                                {{ __('Thu đại lý') }}
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

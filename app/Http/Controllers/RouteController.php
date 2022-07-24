@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\RouteUpdated;
 use App\Models\Location;
 use App\Models\Route;
 use Illuminate\Http\Request;
@@ -39,9 +40,10 @@ class RouteController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $route_data = $request->only(['from', 'to', 'parent']);
+            $route_data = $request->only(['from', 'to', 'parent', 'midpoint_count']);
             $route = new Route($route_data);
             $route->save();
+            event(new RouteUpdated($route));
             return redirect()->route('routes.index', ['parent' => $route->parent])->withSuccess(__('Create route successfully.'));
         }
     }
@@ -65,8 +67,9 @@ class RouteController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $update_data = $request->only(['from', 'to', 'parent']);
+            $update_data = $request->only(['from', 'to', 'parent', 'midpoint_count']);
             $route->update($update_data);
+            event(new RouteUpdated($route));
             return redirect(route('routes.index', ['parent' => $route->parent]));
         }
     }
@@ -74,6 +77,7 @@ class RouteController extends Controller
     public function destroy(Route $route)
     {
         $route->delete();
+        event(new RouteUpdated($route));
         return redirect()->route('routes.index')->withSuccess(__('Bus type delete successfully.'));
     }
 }

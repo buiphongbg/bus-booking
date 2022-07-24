@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
+use App\Events\RouteUpdated;
 use App\Listeners\BookingCancelledListener;
 use App\Listeners\BookingUpdatedListener;
+use App\Listeners\RouteUpdatedListener;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -26,7 +28,10 @@ class EventServiceProvider extends ServiceProvider
         ],
         BookingUpdated::class => [
             BookingUpdatedListener::class
-        ]
+        ],
+        RouteUpdated::class => [
+            RouteUpdatedListener::class
+        ],
     ];
 
     /**

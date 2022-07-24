@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Class CustomerBookDetail
+ * @package App\Models
+ * @property int $id
+ * @property string $code
+ * @property int $customer_id
+ * @property int $list_bus_order_id
+ * @property string $payment_method
+ * @property int $created_by
+ * @property ListBusOrder $bus_order
+ * @property Customer $customer
+ * @property BusOrderDetail[] $order_details
+ */
+class CustomerBookDetail extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['code', 'list_bus_order_id', 'customer_id', 'payment_method', 'created_by'];
+
+    public function bus_order(): BelongsTo
+    {
+        return $this->belongsTo(ListBusOrder::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function order_details(): HasMany
+    {
+        return $this->hasMany(BusOrderDetail::class, 'customer_book_id');
+    }
+}

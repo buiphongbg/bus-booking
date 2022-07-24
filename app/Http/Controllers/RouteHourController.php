@@ -2,14 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BusType;
+use App\Models\Location;
 use App\Models\Route;
 use App\Models\RouteHour;
+use App\Services\BookingService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use App\Http\Requests\StoreTuyenHourRequest;
-use App\Http\Requests\UpdateTuyenHourRequest;
 
 class RouteHourController extends Controller
 {
+    protected $bookingService;
+
+    public function __construct(BookingService $bookingService)
+    {
+        $this->bookingService = $bookingService;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -17,86 +26,116 @@ class RouteHourController extends Controller
      */
     public function index()
     {
-        //
+        $routes = Route::with(['from_location', 'to_location'])->paginate(15);
+        $bus_types = BusType::all();
+        return view('route_hour.index', compact('routes', 'bus_types'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    public function listRouteHours(Request $request): array
     {
-        //
+        return [
+            'success' => true,
+            'route_hours' => RouteHour::where('route_id', $request->input('route_id'))->get()->keyBy('id')
+        ];
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreTuyenHourRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreTuyenHourRequest $request)
+    public function store(Request $request)
     {
-        //
+        $route_hour = RouteHour::create($request->only([
+            'hour', 'quantity', 'bus_type_id', 'route_id', 'price'
+        ]));
+
+        return [
+            'success' => true,
+            'route_hour' => $route_hour
+        ];
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function show(RouteHour $tuyenHour)
+    public function update(Request $request, RouteHour $route_hour)
     {
-        //
+        $route_hour->update($request->only([
+            'hour', 'quantity', 'bus_type_id', 'price'
+        ]));
+
+        return [
+            'success' => true,
+            'route_hour' => $route_hour
+        ];
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(RouteHour $tuyenHour)
+    public function destroy(Request $request, RouteHour $routeHour): array
     {
-        //
+        $routeHour->delete();
+        return [
+            'success' => true,
+            'route_id' => $routeHour->route_id
+        ];
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateTuyenHourRequest  $request
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateTuyenHourRequest $request, RouteHour $tuyenHour)
+    public function ajaxGetAll(Request $request)
     {
-        //
-    }
+        $pickup_date = Carbon::createFromFormat('d-m-Y', $request->input('pickup_date'))->toDateString();
+        $holiday = $this->bookingService->checkHoliday($pickup_date);
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\RouteHour  $tuyenHour
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(RouteHour $tuyenHour)
-    {
-        //
-    }
+        $route_hours = $this->_getRouteHours(
+            $request->input('from_id'),
+            $request->input('to_id'),
+            $request->input('bus_type_id'),
+            !empty($holiday)
+        );
 
-    public function ajaxGetAll( Request $request )
-    {
-        $route = Route::where('from', $request->from_id)
-                        ->where('to', $request->to_id)
-                        ->first();
-        if (!empty($route)) {
-            return RouteHour::where('route_id', $route->id)
-                            ->orderBy('hour')
-                            ->get();
-        } else {
+        if (empty($route_hours) || $route_hours->count() == 0) {
+            // Check for not main location
+            $from_location = Location::find($request->input('from_id'));
+            if (!empty($from_location) && $from_location->main == 0) {
+                $from_location = Location::where('loc_id', $from_location->loc_id)->where('main', 1)->first();
+                if (!empty($from_location)) {
+                    return $this->_getRouteHours($from_location->id, $request->input('to_id'), $request->input('bus_type_id'), $pickup_date);
+                }
+            }
             return null;
         }
+
+        if (!empty($holiday)) {
+            $list_route_hours = [];
+            /** @var RouteHour $route_hour */
+            foreach ($route_hours as $route_hour) {
+                $key = $route_hour->hour . '-' . $route_hour->route_id;
+                if (isset($list_route_hours[$key])) {
+                    if ($route_hour->is_holiday) {
+                        if ($list_route_hours[$key]->id != $route_hour->id) {
+                            $list_route_hours[$key] = $route_hour;
+                        }
+                    }
+                } else {
+                    $list_route_hours[$key] = $route_hour;
+                }
+            }
+            return array_values($list_route_hours);
+        }
+
+        return $route_hours;
+    }
+
+    private function _getRouteHours(int $from_id, int $to_id, int $bus_type_id, bool $is_holiday = false)
+    {
+        $routes = Route::where([
+            'from' => $from_id,
+            'to' => $to_id
+        ])->get();
+
+        if (!empty($routes)) {
+            $query = RouteHour::whereIn('route_id', $routes->pluck('id')->toArray())
+                ->where('bus_type_id', $bus_type_id);
+            if (!$is_holiday) {
+                $query->where('is_holiday', 0);
+            }
+            $route_hours = $query->orderBy('hour')
+                ->get()->groupBy('hour');
+            return $route_hours->map(function ($hours) {
+                return implode('|', $hours->pluck('id')->toArray());
+            });
+        }
+        return null;
     }
 }

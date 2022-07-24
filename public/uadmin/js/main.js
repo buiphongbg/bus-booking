@@ -82,7 +82,9 @@ var webApp = function() {
         $('.input-timepicker').timepicker();
 
         // Initialize DatePicker
-        $('.input-datepicker').datepicker();
+        $('.input-datepicker').datepicker().on('changeDate', function(e) {
+            $(e.target).find('input').trigger('change');
+        });
 
         // Initialize DateRangePicker
         $('.input-daterangepicker').daterangepicker();
