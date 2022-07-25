@@ -379,7 +379,7 @@ class BookingService
         return collect($list_bus);
     }
 
-    public function checkSeatInfo(ListBusOrder $bus_order, array $seat_ids)
+    public function checkSeatInfo(ListBusOrder $bus_order, array $seat_ids = []): array
     {
         $start_time = date('H:i:s', $bus_order->start_time);
         $route_hours = RouteHour::where('route_id', $bus_order->route_id)->get();
@@ -410,7 +410,7 @@ class BookingService
         }
 
         $booked_seats = BusOrderDetail::where('bus_order_id', $bus_order->id)
-            ->whereIn('seat_id', $seat_ids)
+            //->whereIn('seat_id', $seat_ids)
             ->with('route', 'route.from_location', 'route.to_location')->get()->groupBy('seat_id');
 
         $available_routes = [];

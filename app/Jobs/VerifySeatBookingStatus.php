@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Events\BookingCancelled;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
@@ -41,6 +42,7 @@ class VerifySeatBookingStatus implements ShouldQueue
                 if (Carbon::now()->diffInSeconds(Carbon::parse($this->bus_order_detail->created_at)) >= $cancel_hold_time) {
                     Log::info('[BusOrderDetail] Auto cancel for hold seat after ' . $cancel_hold_time . '. Order detail id: ' . $this->bus_order_detail->id);
                     $this->bus_order_detail->delete();
+                    event(new BookingCancelled($this->bus_order_detail));
                 }
                 break;
         }
