@@ -161,24 +161,47 @@ class BookingService
         }
     }
 
-    public function cancelBooking(int $id): array
+    public function cancelBooking(int $id, $only_hold = true): array
     {
+        DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
-            $order_detail = BusOrderDetail::find($id);
-            if (!empty($order_detail) && $order_detail->canCancel()) {
-                $order_detail->delete();
-                event(new BookingCancelled($order_detail));
+            $order_detail = BusOrderDetail::lockForUpdate()->find($id);
+            if (!empty($order_detail)) {
+                if ($only_hold) {
+                    if ($order_detail->canCancel()) {
+                        $order_detail->delete();
+                        event(new BookingCancelled($order_detail));
+                    } else {
+                        DB::rollBack();
+                        return [
+                            'success' => false,
+                            'message' => __('Cannot cancel booking')
+                        ];
+                    }
+                } else {
+                    if ($order_detail->seat_status == 'complete') {
+                        $customer = $order_detail->customer_book->customer;
+                        if ($customer) {
+                            $customer->decrement('booked_count');
+                        }
+                    }
+                    $order_detail->seat_status = 'cancelled';
+                    $order_detail->save();
+                }
+                DB::commit();
                 return [
                     'success' => true
                 ];
             } else {
+                DB::rollBack();
                 return [
                     'success' => false,
                     'message' => __('Cannot cancel booking')
                 ];
             }
         } catch (\Exception $exception) {
+            DB::rollBack();
             return [
                 'success' => false,
                 'message' => __('The reservation could not be made, please try again')
@@ -254,7 +277,7 @@ class BookingService
             }
 
             if ($seat_status == 'complete') {
-                $customer->increment('booked_count', 1);
+                $customer->increment('booked_count', $order_details->count());
             }
             DB::commit();
         } catch (\Exception $exception) {
