@@ -127,14 +127,14 @@ class RouteSeeder extends Seeder
                     if($to->main == 1){
                         //create tuyen table
                         if($from->main != 1){
-                            $parent = Location::where('loc_id', $from->loc_id)
-                                                ->where('main', 1)
-                                                ->first();
-                            $tuyen = Route::create([
-                                'from' => $from->id,
-                                'to' => $to->id,
-                                'parent' => ($parent->id)  
-                            ]);                   
+                            // $parent = Location::where('loc_id', $from->loc_id)
+                            //                     ->where('main', 1)
+                            //                     ->first();
+                            // $tuyen = Route::create([
+                            //     'from' => $from->id,
+                            //     'to' => $to->id,
+                            //     'parent' => ($parent->id)  
+                            // ]);                   
                         }else{
                             $tuyen = Route::create([
                                 'from' => $from->id,
