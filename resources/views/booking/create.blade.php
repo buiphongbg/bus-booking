@@ -163,20 +163,20 @@
                                     <div class="form-group">
                                         <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
                                         <div>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="" id="checkbox-payment-method-none"/>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="" id="radio-payment-method-none"/>
                                                 {{ __('Chưa thanh toán') }}
                                             </label>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="cash" id="checkbox-payment-method-cash"/>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash"/>
                                                 {{ __('Tiền mặt') }}
                                             </label>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="transfer" id="checkbox-payment-method-transfer"/>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="transfer" id="radio-payment-method-transfer"/>
                                                 {{ __('Chuyển khoản') }}
                                             </label>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="agency" id="checkbox-payment-method-agency"/>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="agency" id="radio-payment-method-agency"/>
                                                 {{ __('Thu đại lý') }}
                                             </label>
                                         </div>

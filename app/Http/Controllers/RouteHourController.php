@@ -26,7 +26,9 @@ class RouteHourController extends Controller
      */
     public function index()
     {
-        $routes = Route::with(['from_location', 'to_location'])->paginate(15);
+        $routes = Route::where('parent', 0)
+            ->with(['child_routes', 'child_routes.from_location', 'child_routes.to_location', 'from_location', 'to_location'])
+            ->paginate(15);
         $bus_types = BusType::all();
         return view('route_hour.index', compact('routes', 'bus_types'));
     }

@@ -18,17 +18,24 @@
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="cell-small"></th>
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th><i class="fa fa-user"></i> {{ __('Name') }}</th>
                     <th><i class="fa fa-envelope-o"></i> {{ __('Phone') }}</th>
                     <th><i class="fa fa-envelope-o"></i> {{ __('Email') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Is Vip') }}</th>
+                    <th><i class="fa fa-envelope-o"></i> {{ __('Vip number') }}</th>
+                    <th><i class="fa fa-envelope-o"></i> {{ __('Booked count') }}</th>
+                    <th class="cell-small"></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($customers as $customer)
                     <tr>
+                        <td class="text-center hidden-xs hidden-sm">{{ $customer->id }}</td>
+                        <td>{{ $customer->name }}</td>
+                        <td>{{ $customer->phone }}</td>
+                        <td>{{ $customer->email }}</td>
+                        <td>{{ $customer->vip_number }}</td>
+                        <td>{{ $customer->booked_count }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('customers.edit', $customer) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
@@ -39,11 +46,6 @@
                                 </form>
                             </div>
                         </td>
-                        <td class="text-center hidden-xs hidden-sm">{{ $customer->id }}</td>
-                        <td>{{ $customer->name }}</td>
-                        <td>{{ $customer->phone }}</td>
-                        <td>{{ $customer->email }}</td>
-                        <td>{{ $customer->vip_id }}</td>
                     </tr>
                 @endforeach
 
