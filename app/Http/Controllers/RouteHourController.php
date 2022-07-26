@@ -98,24 +98,6 @@ class RouteHourController extends Controller
             return null;
         }
 
-        if (!empty($holiday)) {
-            $list_route_hours = [];
-            /** @var RouteHour $route_hour */
-            foreach ($route_hours as $route_hour) {
-                $key = $route_hour->hour . '-' . $route_hour->route_id;
-                if (isset($list_route_hours[$key])) {
-                    if ($route_hour->is_holiday) {
-                        if ($list_route_hours[$key]->id != $route_hour->id) {
-                            $list_route_hours[$key] = $route_hour;
-                        }
-                    }
-                } else {
-                    $list_route_hours[$key] = $route_hour;
-                }
-            }
-            return array_values($list_route_hours);
-        }
-
         return $route_hours;
     }
 
@@ -131,10 +113,23 @@ class RouteHourController extends Controller
                 ->where('bus_type_id', $bus_type_id);
             if (!$is_holiday) {
                 $query->where('is_holiday', 0);
+            } else {
+                $query->where(function ($query) {
+                    $query->where('is_holiday', 1)
+                        ->orWhere('is_holiday', 0);
+                });
             }
             $route_hours = $query->orderBy('hour')
                 ->get()->groupBy('hour');
-            return $route_hours->map(function ($hours) {
+            return $route_hours->map(function ($hours) use ($is_holiday) {
+                if ($is_holiday) {
+                    $hour_ids = [];
+                    $group_by_route = $hours->groupBy('route_id');
+                    foreach ($group_by_route as $items) {
+                        $hour_ids[] = $items->sortByDesc('is_holiday')->first()->id;
+                    }
+                    return implode('|', $hour_ids);
+                }
                 return implode('|', $hours->pluck('id')->toArray());
             });
         }
