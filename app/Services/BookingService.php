@@ -281,7 +281,11 @@ class BookingService
             ]);
 
             $seat_status = 'confirm';
-            if (!empty($request->payment_method)) {
+
+            $missing_price_orders = BusOrderDetail::whereIn('id', $request->book_detail_ids)
+                ->where('price', 0)->count();
+
+            if (!empty($request->payment_method) && $missing_price_orders == 0) {
                 $seat_status = 'complete';
                 $customer_book->payment_method = $request->payment_method;
             }
