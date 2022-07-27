@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Class Route
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Route $parent_route
  * @property Location $from_location
  * @property Location $to_location
+ * @property Route[] $child_routes
  */
 class Route extends Model
 {
@@ -26,9 +28,14 @@ class Route extends Model
 
     protected $fillable = ['from', 'to', 'parent', 'name'];
 
-    public function parent_route()
+    public function parent_route(): BelongsTo
     {
         return $this->belongsTo(Route::class, 'parent');
+    }
+
+    public function child_routes(): HasMany
+    {
+        return $this->hasMany(Route::class, 'parent');
     }
 
     public function from_location(): BelongsTo

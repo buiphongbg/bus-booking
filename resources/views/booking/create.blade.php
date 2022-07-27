@@ -24,6 +24,7 @@
         <!-- Text Inputs -->
         <form action="" method="post" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
+            <input type="hidden" name="agent_code"/>
             <h4 class="form-box-header">Booking Form</h4>
             <div class="form-box-content">
                 <!-- Input Sizes -->
@@ -45,7 +46,7 @@
                             <option value="0">{{ __('Chọn nơi đến') }}</option>
                         </select>
                     </div>
-                    <label class="control-label col-md-1" for="example-select-chosen">Chọn loại xe</label>
+                    <label class="control-label col-md-1" for="bus-select-chosen">Chọn loại xe</label>
                     <div class="col-md-2">
                         <select id="bus-select-chosen" name="bus_type_id" class="form-control can-check-price-input">
                             @foreach($busTypes as $busItem)
@@ -69,10 +70,6 @@
                     <div class="col-md-2">
                         <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input">
                         </select>
-                    </div>
-                    <label class="control-label col-md-1" for="example-input-timepicker">Nhân viên đặt vé</label>
-                    <div class="col-md-2">
-                        <input type="text" name="agent_code" class="form-control" required/>
                     </div>
                 </div>
 
@@ -163,20 +160,16 @@
                                     <div class="form-group">
                                         <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
                                         <div>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="" id="checkbox-payment-method-none"/>
-                                                {{ __('Chưa thanh toán') }}
-                                            </label>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="cash" id="checkbox-payment-method-cash"/>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash"/>
                                                 {{ __('Tiền mặt') }}
                                             </label>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="transfer" id="checkbox-payment-method-transfer"/>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="transfer" id="radio-payment-method-transfer"/>
                                                 {{ __('Chuyển khoản') }}
                                             </label>
-                                            <label class="checkbox-inline" for="checkbox-payment-method-none">
-                                                <input type="checkbox" name="payment_method" value="agency" id="checkbox-payment-method-agency"/>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="agency" id="radio-payment-method-agency"/>
                                                 {{ __('Thu đại lý') }}
                                             </label>
                                         </div>
@@ -186,7 +179,7 @@
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
+                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy</button>
                         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmBooking()">Xác nhận</button>
                         <div class="jumbotron">
                             <div class="row">
@@ -208,5 +201,5 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.0.1') }}"></script>
 @endpush
