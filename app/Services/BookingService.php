@@ -7,13 +7,17 @@ namespace App\Services;
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
 use App\Http\Requests\BookSeatRequest;
+use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Jobs\VerifySeatBookingStatus;
+use App\Models\Agent;
+use App\Models\AgentActionLog;
 use App\Models\BusType;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
+use App\Models\CustomerLog;
 use App\Models\Holiday;
 use App\Models\ListBusOrder;
 use App\Models\Location;
@@ -161,24 +165,65 @@ class BookingService
         }
     }
 
-    public function cancelBooking(int $id): array
+    public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
+        DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
-            $order_detail = BusOrderDetail::find($id);
-            if (!empty($order_detail) && $order_detail->canCancel()) {
-                $order_detail->delete();
-                event(new BookingCancelled($order_detail));
+            $order_detail = BusOrderDetail::lockForUpdate()->find($id);
+            if (!empty($order_detail)) {
+                if (!$request) {
+                    if ($order_detail->canCancel()) {
+                        $order_detail->delete();
+                        event(new BookingCancelled($order_detail));
+                    } else {
+                        DB::rollBack();
+                        return [
+                            'success' => false,
+                            'message' => __('Cannot cancel booking')
+                        ];
+                    }
+                } else {
+                    $customer = $order_detail->customer_book->customer;
+                    if ($order_detail->seat_status == 'complete') {
+                        if ($customer) {
+                            $customer->decrement('booked_count');
+                        }
+                    }
+                    $order_detail->seat_status = 'cancelled';
+                    $order_detail->save();
+
+                    $agent = Agent::where('code', $request->agent_code)->first();
+
+                    CustomerLog::create([
+                        'customer_id' => $customer->id,
+                        'action' => 'cancel',
+                        'reason' => $request->reason,
+                        'created_by' => $agent->id
+                    ]);
+
+                    if ($agent) {
+                        AgentActionLog::create([
+                            'agent_id' => $agent->id,
+                            'route_id' => $order_detail->bus_order->route_id,
+                            'seat_id' => $order_detail->seat_id,
+                            'action' => 'cancel'
+                        ]);
+                    }
+                }
+                DB::commit();
                 return [
                     'success' => true
                 ];
             } else {
+                DB::rollBack();
                 return [
                     'success' => false,
                     'message' => __('Cannot cancel booking')
                 ];
             }
         } catch (\Exception $exception) {
+            DB::rollBack();
             return [
                 'success' => false,
                 'message' => __('The reservation could not be made, please try again')
@@ -236,7 +281,11 @@ class BookingService
             ]);
 
             $seat_status = 'confirm';
-            if (!empty($request->payment_method)) {
+
+            $missing_price_orders = BusOrderDetail::whereIn('id', $request->book_detail_ids)
+                ->where('price', 0)->count();
+
+            if (!empty($request->payment_method) && $missing_price_orders == 0) {
                 $seat_status = 'complete';
                 $customer_book->payment_method = $request->payment_method;
             }
@@ -254,7 +303,7 @@ class BookingService
             }
 
             if ($seat_status == 'complete') {
-                $customer->increment('booked_count', 1);
+                $customer->increment('booked_count', $order_details->count());
             }
             DB::commit();
         } catch (\Exception $exception) {
@@ -379,7 +428,7 @@ class BookingService
         return collect($list_bus);
     }
 
-    public function checkSeatInfo(ListBusOrder $bus_order, array $seat_ids)
+    public function checkSeatInfo(ListBusOrder $bus_order, array $seat_ids = []): array
     {
         $start_time = date('H:i:s', $bus_order->start_time);
         $route_hours = RouteHour::where('route_id', $bus_order->route_id)->get();
@@ -410,7 +459,7 @@ class BookingService
         }
 
         $booked_seats = BusOrderDetail::where('bus_order_id', $bus_order->id)
-            ->whereIn('seat_id', $seat_ids)
+            //->whereIn('seat_id', $seat_ids)
             ->with('route', 'route.from_location', 'route.to_location')->get()->groupBy('seat_id');
 
         $available_routes = [];

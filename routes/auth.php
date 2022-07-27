@@ -19,6 +19,7 @@ use App\Http\Controllers\BusDriverController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\RouteHourController;
+use App\Http\Controllers\BookingManagementController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -105,5 +106,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/seat-info', [BookingController::class, 'getSeatInfo'])->name('booking.seat_info');
         Route::get('/to-locations', [BookingController::class, 'getToLocations'])->name('booking.to_locations');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
+    });
+
+    Route::group(['prefix' => 'booking-management'], function () {
+        Route::get('/', [BookingManagementController::class, 'index'])->name('booking_management.index');
+        Route::get('/bus-orders/{order_detail}', [BookingManagementController::class, 'getOrderDetailInfo'])->name('booking_management.bus_orders.detail');
+        Route::delete('/bus-orders/{order_detail}', [BookingManagementController::class, 'cancelBooking'])->name('booking_management.bus_orders.cancel');
     });
 });

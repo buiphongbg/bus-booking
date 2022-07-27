@@ -6,7 +6,7 @@
     <div id="page-content">
         <!-- Navigation info -->
         <ul id="nav-info" class="clearfix">
-            <li><a href="index.html"><i class="fa fa-home"></i></a></li>
+            <li><a href="/"><i class="fa fa-home"></i></a></li>
             <li class="active"><a href="">User Listing</a></li>
         </ul>
         <!-- END Navigation info -->
@@ -14,16 +14,20 @@
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="cell-small"></th>
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th><i class="fa fa-user"></i> Username</th>
                     <th class="hidden-xs hidden-sm hidden-md"><i class="fa fa-envelope-o"></i> Email</th>
                     <th><i class="fa fa-bolt"></i> Role</th>
+                    <th class="cell-small"></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($users as $user)
                     <tr>
+                        <td class="text-center hidden-xs hidden-sm">{{ $user->id }}</td>
+                        <td><a href="javascript:void(0)">{{ $user->name }}</a></td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ $user->email }}</td>
+                        <td></td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('users.edit', $user) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
@@ -34,10 +38,6 @@
                                 </form>
                             </div>
                         </td>
-                        <td class="text-center hidden-xs hidden-sm">{{ $user->id }}</td>
-                        <td><a href="javascript:void(0)">{{ $user->name }}</a></td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ $user->email }}</td>
-                        <td></td>
                     </tr>
                 @endforeach
 

@@ -17,7 +17,7 @@
                     'icon' => 'fa fa-glass'
                 ], [
                     'title' => __('Booking listing'),
-                    'route' => route('booking'),
+                    'route' => route('booking_management.index'),
                     'icon' => 'fa fa-glass'
                 ]
             ],
