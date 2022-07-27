@@ -161,10 +161,6 @@
                                         <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
                                         <div>
                                             <label class="radio-inline" for="radio-payment-method-none">
-                                                <input type="radio" name="payment_method" value="" id="radio-payment-method-none"/>
-                                                {{ __('Chưa thanh toán') }}
-                                            </label>
-                                            <label class="radio-inline" for="radio-payment-method-none">
                                                 <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash"/>
                                                 {{ __('Tiền mặt') }}
                                             </label>
@@ -183,8 +179,16 @@
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
+                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy</button>
                         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmBooking()">Xác nhận</button>
+                        <div class="jumbotron">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -18,7 +18,10 @@ class DatabaseSeeder extends Seeder
             BusTypeSeeder::class,
             LocationSeeder::class,
             RolesAndPermissionsSeeder::class,
-            RouteSeeder::class
+            RouteSeeder::class,
+            RouteHourSeeder::class,
+            AgentSeeder::class,
+            BusDriverSeeder::class
         ]);
 
     }

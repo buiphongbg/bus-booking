@@ -7,13 +7,17 @@ namespace App\Services;
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
 use App\Http\Requests\BookSeatRequest;
+use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Jobs\VerifySeatBookingStatus;
+use App\Models\Agent;
+use App\Models\AgentActionLog;
 use App\Models\BusType;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
+use App\Models\CustomerLog;
 use App\Models\Holiday;
 use App\Models\ListBusOrder;
 use App\Models\Location;
@@ -161,14 +165,14 @@ class BookingService
         }
     }
 
-    public function cancelBooking(int $id, $only_hold = true): array
+    public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
             if (!empty($order_detail)) {
-                if ($only_hold) {
+                if (!$request) {
                     if ($order_detail->canCancel()) {
                         $order_detail->delete();
                         event(new BookingCancelled($order_detail));
@@ -180,14 +184,32 @@ class BookingService
                         ];
                     }
                 } else {
+                    $customer = $order_detail->customer_book->customer;
                     if ($order_detail->seat_status == 'complete') {
-                        $customer = $order_detail->customer_book->customer;
                         if ($customer) {
                             $customer->decrement('booked_count');
                         }
                     }
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->save();
+
+                    $agent = Agent::where('code', $request->agent_code)->first();
+
+                    CustomerLog::create([
+                        'customer_id' => $customer->id,
+                        'action' => 'cancel',
+                        'reason' => $request->reason,
+                        'created_by' => $agent->id
+                    ]);
+
+                    if ($agent) {
+                        AgentActionLog::create([
+                            'agent_id' => $agent->id,
+                            'route_id' => $order_detail->bus_order->route_id,
+                            'seat_id' => $order_detail->seat_id,
+                            'action' => 'cancel'
+                        ]);
+                    }
                 }
                 DB::commit();
                 return [
@@ -300,6 +322,45 @@ class BookingService
             'status' => $seat_status,
             'booking_code' => $customer_book->code
         ];
+    }
+
+    public function confirmPaymentBooking(BusOrderDetail $order_detail, int $agent_id, string $payment_type): array
+    {
+        DB::beginTransaction();
+        try {
+            /** @var BusOrderDetail $order_detail */
+            $order_detail = BusOrderDetail::getLockForUpdate()->find($order_detail->id);
+            if ($order_detail->canConfirmPayment()) {
+                $order_detail->seat_status = 'complete';
+                $order_detail->save();
+
+                AgentActionLog::create([
+                    'agent_id' => $agent_id,
+                    'route_id' => $order_detail->bus_order->route_id,
+                    'seat_id' => $order_detail->seat_id,
+                    'action' => 'confirm_payment'
+                ]);
+
+                DB::commit();
+                return [
+                    'success' => true,
+                    'message' => ''
+                ];
+            } else {
+                DB::rollBack();
+                return [
+                    'success' => false,
+                    'message' => __('Không thể thực hiện thao tác. Vui lòng kiểm tra lại trạng thái đặt chỗ.')
+                ];
+            }
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            Log::error('[ConfirmPaymentBooking] Failed: ' . $exception->getMessage(), $exception->getTrace());
+            return [
+                'success' => false,
+                'message' => __('Đã có lỗi xảy ra, vui lòng thử lại sau')
+            ];
+        }
     }
 
     public function getBookingInfo(string $booking_code): array
@@ -501,14 +562,17 @@ class BookingService
             $from_location_ids = array_unique(Route::pluck('from')->toArray());
             if (!empty($from_location_ids)) {
                 $locations = Location::select('id', 'name', 'code', 'loc_id', 'main')
-                    ->whereIn('id', $from_location_ids)->with('sub_locations', function ($query) {
-                        $query->where('main', 0);
-                    })->get();
+                                        ->whereIn('id', $from_location_ids)
+                                        //->where('main', true)
+                                        ->with('sub_locations', function ($query) {
+                                            $query->where('main', 0);
+                                        })->get();
+
                 $from_locations = [];
-                /** @var Location $location */
+                // @var Location $location
                 foreach ($locations as $location) {
                     $from_locations[] = $location;
-                    if (!empty($location->sub_locations)) {
+                    if (!empty($location->sub_locations) && count($location->sub_locations) > 0) {
                         foreach ($location->sub_locations as $sub_location) {
                             $from_locations[] = $sub_location;
                         }

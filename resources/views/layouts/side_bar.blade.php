@@ -5,7 +5,8 @@
             'route' => route('dashboard'),
             'icon' => 'fa fa-fire',
             'child_items' => [],
-        ], [
+        ], 
+        [
             'title' => __('Booking'),
             'route' => '#',
             'icon' => 'fa fa-calendar',
@@ -20,12 +21,25 @@
                     'icon' => 'fa fa-glass'
                 ]
             ],
-        ], [
+        ], 
+        [
             'title' => __('Bus driver management'),
             'route' => '#',
             'icon' => 'gi gi-old_man',
-            'child_items' => [],
-        ], [
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('bus-driver.index'),
+                    'icon' => 'fa fa-glass'
+                ], 
+                [
+                    'title' => __('Create bus type'),
+                    'route' => route('bus-driver.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ], 
+        [
             'title' => __('Location management'),
             'route' => route('locations.index'),
             'icon' => 'fa fa-location-arrow',

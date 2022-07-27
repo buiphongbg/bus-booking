@@ -15,6 +15,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BusTypeController;
+use App\Http\Controllers\BusDriverController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\RouteHourController;
@@ -82,6 +83,8 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('routes', RouteController::class);
 
+    Route::resource('bus-driver', BusDriverController::class);
+
     Route::group(['prefix' => 'route-hours'], function () {
         Route::get('/', [RouteHourController::class, 'index'])->name('route_hours.index');
         Route::post('/', [RouteHourController::class, 'store'])->name('route_hours.store');
@@ -107,6 +110,8 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => 'booking-management'], function () {
         Route::get('/', [BookingManagementController::class, 'index'])->name('booking_management.index');
-        Route::delete('/bus-orders/{bus-order}', [BookingManagementController::class, 'cancelBooking'])->name('booking_management.bus_orders.cancel');
+        Route::put('/bus-orders/confirm/{order_detail}', [BookingManagementController::class, 'confirmPayment'])->name('booking_management.bus_orders.confirm_payment');
+        Route::get('/bus-orders/{order_detail}', [BookingManagementController::class, 'getOrderDetailInfo'])->name('booking_management.bus_orders.detail');
+        Route::delete('/bus-orders/{order_detail}', [BookingManagementController::class, 'cancelBooking'])->name('booking_management.bus_orders.cancel');
     });
 });
