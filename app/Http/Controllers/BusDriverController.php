@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BusDriver;
+use App\Models\Location;
 use App\Http\Requests\StoreBusDriverRequest;
 use App\Http\Requests\UpdateBusDriverRequest;
 
@@ -15,7 +16,8 @@ class BusDriverController extends Controller
      */
     public function index()
     {
-        //
+        $bus_drivers = BusDriver::paginate(15);
+        return view('bus_driver.listing', compact('bus_drivers'));
     }
 
     /**
@@ -25,7 +27,8 @@ class BusDriverController extends Controller
      */
     public function create()
     {
-        //
+        $locations = Location::pluck('name', 'id')->toArray();
+        return view('bus_driver.create', compact('locations'));
     }
 
     /**
@@ -36,7 +39,21 @@ class BusDriverController extends Controller
      */
     public function store(StoreBusDriverRequest $request)
     {
-        //
+
+        BusDriver::create([
+            'name'          => $request->name, 
+            'dob'           => $request->dob, 
+            'personal_id'   => $request->personal_id, 
+            'license'       => $request->license, 
+            'license_exp'   => $request->license_exp,
+            'phone'         => $request->phone, 
+            'phone_alt'     => $request->phone_alt, 
+            'address'       => $request->address, 
+            'last_location' => $request->last_location,
+            'work_status'   => $request->work_status, 
+            'status'        => $request->status
+        ]);
+        return redirect()->route('bus-driver.index')->withSuccess(__('Create bus type successfully.'));
     }
 
     /**
