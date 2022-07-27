@@ -324,18 +324,23 @@ class BookingService
         ];
     }
 
-    public function confirmPaymentBooking(BusOrderDetail $order_detail, int $agent_id, string $payment_type): array
+    public function confirmPaymentBooking(BusOrderDetail $order_detail, Agent $agent, string $payment_type): array
     {
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
-            $order_detail = BusOrderDetail::getLockForUpdate()->find($order_detail->id);
+            $order_detail = BusOrderDetail::lockForUpdate()->find($order_detail->id);
             if ($order_detail->canConfirmPayment()) {
                 $order_detail->seat_status = 'complete';
                 $order_detail->save();
 
+                $customer = $order_detail->customer_book->customer;
+                if ($customer) {
+                    $customer->increment('booked_count');
+                }
+
                 AgentActionLog::create([
-                    'agent_id' => $agent_id,
+                    'agent_id' => $agent->id,
                     'route_id' => $order_detail->bus_order->route_id,
                     'seat_id' => $order_detail->seat_id,
                     'action' => 'confirm_payment'

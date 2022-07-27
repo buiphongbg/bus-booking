@@ -1,104 +1,149 @@
-$(document).ready(function () {
-    $('.btn-cancel-booking').click(function () {
-        loadModalCancelBooking($(this).data('id'));
-        return false;
-    });
-    $('.btn-confirm-payment').click(function () {
-        loadModalConfirmPaymentBooking($(this).data('id'));
-        return false;
-    });
-});
-
-function loadModalCancelBooking(orderDetailId) {
-    const modalItem = $('#modal-cancel-booking');
-    modalItem.find('[name=bus_order_detail_id]').val(0);
-    modalItem.find('.seat-id').html('');
-    modalItem.find('.price').html('');
-    modalItem.find('.route-name').html('');
-    modalItem.modal('show');
-    modalItem.waitMe();
-    $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
-        modalItem.waitMe('hide');
-        if (res.success) {
-            modalItem.find('[name=bus_order_detail_id]').val(res.order_detail.id);
-            modalItem.find('.seat-id').html(res.order_detail.seat_id);
-            modalItem.find('.price').html(res.order_detail.price);
-            modalItem.find('.route-name').html(res.order_detail.route_name);
+const { createApp } = Vue
+createApp({
+    data() {
+        return {
+            currentOrderDetail: {},
+            selectedDate: ''
         }
-    });
-}
-
-function loadModalConfirmPaymentBooking(orderDetailId) {
-    const modalItem = $('#modal-confirm-payment-booking');
-    modalItem.find('[name=bus_order_detail_id]').val(0);
-    modalItem.find('.seat-id').html('');
-    modalItem.find('.price').html('');
-    modalItem.find('.route-name').html('');
-    modalItem.modal('show');
-    modalItem.waitMe();
-    $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
-        modalItem.waitMe('hide');
-        if (res.success) {
-            modalItem.find('[name=bus_order_detail_id]').val(res.order_detail.id);
-            modalItem.find('.seat-id').html(res.order_detail.seat_id);
-            modalItem.find('.price').html(res.order_detail.price);
-            modalItem.find('.route-name').html(res.order_detail.route_name);
+    },
+    watch: {
+        selectedDate(newValue, oldValue) {
+            console.log(newValue);
         }
-    });
-}
+    },
+    methods: {
+        resetCurrentOrderDetail() {
+            this.currentOrderDetail = {
+                id: 0,
+                route_name: '',
+                price: 0,
+                seat_id: ''
+            };
+        },
+        loadModalCancelBooking(event) {
+            const currentApp = this;
+            const orderDetailId = $(event.target).data('id');
+            const modalItem = $('#modal-cancel-booking');
 
-function confirmCancelBooking() {
-    const modal = $('#modal-cancel-booking');
-    const form = $('#modal-cancel-booking .form-cancel-booking');
-    if (form.get(0).checkValidity()) {
-        modal.waitMe();
-        const orderDetailId = $('#modal-cancel-booking .form-cancel-booking [name=bus_order_detail_id]').val();
-        $.ajax({
-            url: '/booking-management/bus-orders/' + orderDetailId,
-            type: 'DELETE',
-            data: form.serialize(),
-            success: function (res) {
-                modal.waitMe('hide');
-                if (res.success) {
-                    window.location.reload();
-                } else {
-                    alert(res.message);
-                }
-            }, error: function (res) {
-                console.log(res);
-                alert('Đã có lỗi xảy ra.')
-                modal.waitMe('hide');
-            }
-        });
-    } else {
-        form.get(0).reportValidity();
-    }
-}
+            currentApp.resetCurrentOrderDetail();
 
-function confirmPaymentBooking() {
-    const modal = $('#modal-confirm-payment-booking');
-    const form = $('#modal-confirm-payment-booking .form-payment-booking');
-    if (form.get(0).checkValidity()) {
-        modal.waitMe();
-        const orderDetailId = $('#modal-confirm-payment-booking .form-payment-booking [name=bus_order_detail_id]').val();
-        $.ajax({
-            url: '/booking-management/bus-orders/confirm/' + orderDetailId,
-            type: 'PUT',
-            data: form.serialize(),
-            success: function (res) {
-                modal.waitMe('hide');
+            modalItem.modal('show');
+            modalItem.waitMe();
+            $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
+                modalItem.waitMe('hide');
                 if (res.success) {
-                    window.location.reload();
-                } else {
-                    alert(res.message);
+                    currentApp.currentOrderDetail = res.order_detail;
                 }
-            }, error: function (res) {
-                console.log(res);
-                alert('Đã có lỗi xảy ra.')
-                modal.waitMe('hide');
+            });
+        },
+        loadModalConfirmPaymentBooking(event) {
+            const currentApp = this;
+            const orderDetailId = $(event.target).data('id');
+            const modalItem = $('#modal-confirm-payment-booking');
+
+            currentApp.resetCurrentOrderDetail();
+
+            modalItem.modal('show');
+            modalItem.waitMe();
+            $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
+                modalItem.waitMe('hide');
+                if (res.success) {
+                    currentApp.currentOrderDetail = res.order_detail;
+                }
+            });
+        },
+        confirmCancelBooking() {
+            const modal = $('#modal-cancel-booking');
+            const form = $('#modal-cancel-booking .form-cancel-booking');
+            if (form.get(0).checkValidity()) {
+                modal.waitMe();
+                const orderDetailId = $('#modal-cancel-booking .form-cancel-booking [name=bus_order_detail_id]').val();
+                $.ajax({
+                    url: '/booking-management/bus-orders/' + orderDetailId,
+                    type: 'DELETE',
+                    data: form.serialize(),
+                    success: function (res) {
+                        modal.waitMe('hide');
+                        if (res.success) {
+                            window.location.reload();
+                        } else {
+                            alert(res.message);
+                        }
+                    }, error: function (res) {
+                        console.log(res);
+                        alert('Đã có lỗi xảy ra.')
+                        modal.waitMe('hide');
+                    }
+                });
+            } else {
+                form.get(0).reportValidity();
             }
-        });
-    } else {
-        form.get(0).reportValidity();
+        },
+        confirmPaymentBooking() {
+            const modal = $('#modal-confirm-payment-booking');
+            const form = $('#modal-confirm-payment-booking .form-payment-booking');
+            if (form.get(0).checkValidity()) {
+                modal.waitMe();
+                const orderDetailId = $('#modal-confirm-payment-booking .form-payment-booking [name=bus_order_detail_id]').val();
+                $.ajax({
+                    url: '/booking-management/bus-orders/confirm/' + orderDetailId,
+                    type: 'PUT',
+                    data: form.serialize(),
+                    success: function (res) {
+                        modal.waitMe('hide');
+                        if (res.success) {
+                            window.location.reload();
+                        } else {
+                            alert(res.message);
+                        }
+                    }, error: function (res) {
+                        console.log(res);
+                        alert('Đã có lỗi xảy ra.')
+                        modal.waitMe('hide');
+                    }
+                });
+            } else {
+                form.get(0).reportValidity();
+            }
+        },
+        loadOrderDetailInfo(orderDetailId) {
+            const currentApp = this;
+            $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
+                if (res.success) {
+                    currentApp.currentOrderDetail = res.order_detail;
+                }
+            });
+        },
+        loadModalChangeDate(event) {
+            const orderDetailId = $(event.target).data('id');
+            const modalItem = $('#modal-change-date-booking');
+            this.loadOrderDetailInfo(orderDetailId);
+            modalItem.modal('show');
+        },
+        getListRouteHours() {
+            $.ajax({
+                url : "/route-hour/ajax/getAll",
+                data : {
+                    from_id: this.currentOrderDetail.from_id,
+                    to_id: this.currentOrderDetail.to_id,
+                    pickup_date: $('#modal-change-date-booking [name=pickup_date]').val()
+                },
+                type : 'POST',
+                dataType : 'json',
+                success : function(result) {
+                    if (null != result) {
+                        $('#hour-select-choosen').empty();
+                        for (const [hour, value] of Object.entries(result)) {
+                            $('#hour-select-choosen').append($('<option>', {
+                                value: value,
+                                text : hour
+                            }));
+                        }
+                        $('#hour-select-choosen').trigger('change');
+                    }
+                }
+            });
+        }
     }
-}
+}).mount('#page-booking-management');
+

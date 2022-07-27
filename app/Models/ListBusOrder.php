@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $booking_code
  * @property array $booking_seats_info
  * @property string $start_time
+ * @property string $bus_index
  * @property Route $route
  * @property BusType $bus_type
  * @property BusOrderDetail[] $order_details
@@ -57,6 +58,11 @@ class ListBusOrder extends Model
     public function getBookingCodeAttribute(): string
     {
         return Str::substr($this->code, 0, -2);
+    }
+
+    public function getBusIndexAttribute(): string
+    {
+        return Str::substr($this->code, -2, 2);
     }
 
     public function getStartTimeAttribute()
