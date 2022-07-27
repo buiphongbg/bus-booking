@@ -80,10 +80,10 @@ function confirmPaymentBooking() {
     const form = $('#modal-confirm-payment-booking .form-payment-booking');
     if (form.get(0).checkValidity()) {
         modal.waitMe();
-        const orderDetailId = $('#modal-cancel-booking .form-cancel-booking [name=bus_order_detail_id]').val();
+        const orderDetailId = $('#modal-confirm-payment-booking .form-payment-booking [name=bus_order_detail_id]').val();
         $.ajax({
-            url: '/booking-management/bus-orders/' + orderDetailId,
-            type: 'DELETE',
+            url: '/booking-management/bus-orders/confirm/' + orderDetailId,
+            type: 'PUT',
             data: form.serialize(),
             success: function (res) {
                 modal.waitMe('hide');

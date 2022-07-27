@@ -30,7 +30,8 @@ class ConfirmPaymentBookingRequest extends FormRequest
     public function rules()
     {
         return [
-            'payment_method' => 'required'
+            'payment_method' => 'required',
+            'agent_code' => 'required'
         ];
     }
 }

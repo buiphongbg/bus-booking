@@ -91,7 +91,6 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Hủy đặt chỗ') }}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
                 </div>
                 <div class="modal-body">
                     <form class="form-cancel-booking">
@@ -129,8 +128,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Hủy đặt chỗ') }}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Xác nhận thanh toán đặt chỗ') }}</h5>
                 </div>
                 <div class="modal-body">
                     <form class="form-payment-booking">
@@ -139,31 +137,33 @@
                             <div class="col-md-12">
                                 <strong>Thông tin đặt chỗ:</strong>
                             </div>
-                            <div class="col-md-4">Tuyến xe:</div>
-                            <div class="route-name col-md-8"></div>
-                            <div class="col-md-4">Số ghế:</div>
-                            <div class="seat-id col-md-8"></div>
-                            <div class="col-md-4">Giá vé:</div>
-                            <div class="price col-md-8"></div>
+                            <div class="col-md-2">Tuyến xe:</div>
+                            <div class="route-name col-md-10"></div>
+                            <div class="col-md-2">Số ghế:</div>
+                            <div class="seat-id col-md-10"></div>
+                            <div class="col-md-2">Giá vé:</div>
+                            <div class="price col-md-10"></div>
                         </div>
-                        <div class="row">
+                        <div class="row mt-10">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="control-label"><strong>Mã nhân viên (<b style="color:red">*</b>)</strong></label>
+                                    <input type="text" class="form-control" name="agent_code" required/>
+                                </div>
+                            </div>
                             <div class="col-md-12">
                                 <div class="form-group">
-                                    <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
+                                    <label class="control-label"><strong>{{ __('Phương thức thanh toán') }}</strong></label>
                                     <div>
-                                        <label class="radio-inline" for="radio-payment-method-none">
-                                            <input type="radio" name="payment_method" value="" id="radio-payment-method-none"/>
-                                            {{ __('Chưa thanh toán') }}
-                                        </label>
-                                        <label class="radio-inline" for="radio-payment-method-none">
-                                            <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash"/>
+                                        <label class="radio-inline" for="radio-payment-method-cash">
+                                            <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash" required/>
                                             {{ __('Tiền mặt') }}
                                         </label>
-                                        <label class="radio-inline" for="radio-payment-method-none">
+                                        <label class="radio-inline" for="radio-payment-method-transfer">
                                             <input type="radio" name="payment_method" value="transfer" id="radio-payment-method-transfer"/>
                                             {{ __('Chuyển khoản') }}
                                         </label>
-                                        <label class="radio-inline" for="radio-payment-method-none">
+                                        <label class="radio-inline" for="radio-payment-method-agency">
                                             <input type="radio" name="payment_method" value="agency" id="radio-payment-method-agency"/>
                                             {{ __('Thu đại lý') }}
                                         </label>
@@ -174,7 +174,7 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger waves-effect waves-light" onclick="confirmPaymentBooking()">
+                    <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmPaymentBooking()">
                         {{ __('Xác nhận thanh toán') }}
                     </button>
                     <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">{{ __('Đóng') }}</button>

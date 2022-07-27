@@ -57,6 +57,11 @@ class BusOrderDetail extends Model
         return $this->seat_status != 'complete' && $this->is_owner;
     }
 
+    public function canConfirmPayment(): bool
+    {
+        return $this->seat_status != 'complete';
+    }
+
     public function getIsOwnerAttribute(): bool
     {
         return $this->created_by == session('booking_agent_id');

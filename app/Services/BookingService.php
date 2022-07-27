@@ -324,6 +324,45 @@ class BookingService
         ];
     }
 
+    public function confirmPaymentBooking(BusOrderDetail $order_detail, int $agent_id, string $payment_type): array
+    {
+        DB::beginTransaction();
+        try {
+            /** @var BusOrderDetail $order_detail */
+            $order_detail = BusOrderDetail::getLockForUpdate()->find($order_detail->id);
+            if ($order_detail->canConfirmPayment()) {
+                $order_detail->seat_status = 'complete';
+                $order_detail->save();
+
+                AgentActionLog::create([
+                    'agent_id' => $agent_id,
+                    'route_id' => $order_detail->bus_order->route_id,
+                    'seat_id' => $order_detail->seat_id,
+                    'action' => 'confirm_payment'
+                ]);
+
+                DB::commit();
+                return [
+                    'success' => true,
+                    'message' => ''
+                ];
+            } else {
+                DB::rollBack();
+                return [
+                    'success' => false,
+                    'message' => __('Không thể thực hiện thao tác. Vui lòng kiểm tra lại trạng thái đặt chỗ.')
+                ];
+            }
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            Log::error('[ConfirmPaymentBooking] Failed: ' . $exception->getMessage(), $exception->getTrace());
+            return [
+                'success' => false,
+                'message' => __('Đã có lỗi xảy ra, vui lòng thử lại sau')
+            ];
+        }
+    }
+
     public function getBookingInfo(string $booking_code): array
     {
         /** @var CustomerBookDetail $customer_book_detail */
