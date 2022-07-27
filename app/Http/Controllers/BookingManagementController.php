@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 
 use App\Http\Requests\BookingManagementRequest;
+use App\Http\Requests\CancelConfirmedBookingRequest;
+use App\Http\Requests\ConfirmPaymentBookingRequest;
 use App\Models\BusOrderDetail;
 use App\Services\BookingService;
 use Carbon\Carbon;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 
 class BookingManagementController extends Controller
 {
@@ -22,6 +22,7 @@ class BookingManagementController extends Controller
 
     public function index(BookingManagementRequest $request)
     {
+        $page_size = 15;
         $query = BusOrderDetail::whereIn('seat_status', ['hold', 'confirm', 'complete']);
         $query->whereHas('bus_order', function ($query) use ($request) {
             if (!empty($request->route_id)) {
@@ -45,13 +46,24 @@ class BookingManagementController extends Controller
         }
 
         $order_details = $query->with(['bus_order', 'route', 'customer_book.customer'])
-            ->paginate(15);
-        return view('booking_management.index', compact('order_details'));
+            ->paginate($page_size);
+        return view('booking_management.index', compact('order_details', 'page_size'));
     }
 
-    public function cancelBooking(Request $request, BusOrderDetail $busOrderDetail): array
+    public function getOrderDetailInfo(BusOrderDetail $order_detail)
     {
-        $result = $this->bookingService->cancelBooking($busOrderDetail->id, false);
+        $route_name = $order_detail->route->name;
+        $order_detail = $order_detail->only(['id', 'seat_id', 'price']);
+        $order_detail['route_name'] = $route_name;
+        return [
+            'success' => true,
+            'order_detail' => $order_detail
+        ];
+    }
+
+    public function cancelBooking(CancelConfirmedBookingRequest $request, BusOrderDetail $order_detail): array
+    {
+        $result = $this->bookingService->cancelBooking($order_detail->id, $request);
         if ($result['success']) {
             return [
                 'success' => true
@@ -61,5 +73,10 @@ class BookingManagementController extends Controller
             'success' => true,
             'message' => $result['message']
         ];
+    }
+
+    public function confirmPayment(ConfirmPaymentBookingRequest $request, BusOrderDetail $order_detail)
+    {
+
     }
 }

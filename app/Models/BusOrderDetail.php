@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $time_to_start
  * @property string $time_to_end
  * @property int $start_location_id
+ * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
  * @property Location $start_location

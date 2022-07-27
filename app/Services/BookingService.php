@@ -7,13 +7,17 @@ namespace App\Services;
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
 use App\Http\Requests\BookSeatRequest;
+use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Jobs\VerifySeatBookingStatus;
+use App\Models\Agent;
+use App\Models\AgentActionLog;
 use App\Models\BusType;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
+use App\Models\CustomerLog;
 use App\Models\Holiday;
 use App\Models\ListBusOrder;
 use App\Models\Location;
@@ -161,14 +165,14 @@ class BookingService
         }
     }
 
-    public function cancelBooking(int $id, $only_hold = true): array
+    public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
             if (!empty($order_detail)) {
-                if ($only_hold) {
+                if (!$request) {
                     if ($order_detail->canCancel()) {
                         $order_detail->delete();
                         event(new BookingCancelled($order_detail));
@@ -180,14 +184,32 @@ class BookingService
                         ];
                     }
                 } else {
+                    $customer = $order_detail->customer_book->customer;
                     if ($order_detail->seat_status == 'complete') {
-                        $customer = $order_detail->customer_book->customer;
                         if ($customer) {
                             $customer->decrement('booked_count');
                         }
                     }
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->save();
+
+                    $agent = Agent::where('code', $request->agent_code)->first();
+
+                    CustomerLog::create([
+                        'customer_id' => $customer->id,
+                        'action' => 'cancel',
+                        'reason' => $request->reason,
+                        'created_by' => $agent->id
+                    ]);
+
+                    if ($agent) {
+                        AgentActionLog::create([
+                            'agent_id' => $agent->id,
+                            'route_id' => $order_detail->bus_order->route_id,
+                            'seat_id' => $order_detail->seat_id,
+                            'action' => 'cancel'
+                        ]);
+                    }
                 }
                 DB::commit();
                 return [
