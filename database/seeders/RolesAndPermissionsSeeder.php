@@ -50,8 +50,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin->assignRole($role);
 
         $role = Role::create(['name' => 'agent']);
-        $role->givePermissionTo('can booking');
-
+        /*
+        $role->givePermissionTo('booking');
         $locations = Location::get();
         foreach($locations as $item){
             $agent = User::create([
@@ -62,7 +62,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ]);
             $agent->assignRole($role);
         }
-
+        */
 
     }
 }
