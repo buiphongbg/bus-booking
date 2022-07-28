@@ -45,7 +45,7 @@ createApp({
             wrapperElm.find('input').prop('readonly', false);
             wrapperElm.find('input[type=checkbox]').prop('disabled', false);
             wrapperElm.find('select').prop('disabled', false);
-
+            wrapperElm.find('input').first().focus();
         },
         cancelEditRouteHour(routeHourId, event) {
             const index = this.editingItems.indexOf(routeHourId);
@@ -94,7 +94,15 @@ createApp({
         getInputsData(wrapperElm) {
             let data = {};
             wrapperElm.find('input, select').each(function () {
-                data[$(this).attr('name')] = $(this).val();
+                if ($(this).is(':checkbox')) {
+                    if ($(this).is(':checked')) {
+                        data[$(this).attr('name')] = $(this).val();
+                    } else {
+                        data[$(this).attr('name')] = '';
+                    }
+                } else {
+                    data[$(this).attr('name')] = $(this).val();
+                }
             });
             return data;
         }
