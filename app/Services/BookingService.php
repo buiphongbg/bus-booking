@@ -34,12 +34,16 @@ use Illuminate\Support\Collection;
 
 class BookingService
 {
-    public function getOrder(GetBookingOrderRequest $request): array
+    public function getOrder(GetBookingOrderRequest $request, int $agent_id): array
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         $route_hour_ids = explode('|', $request->route_hour_id);
         /** @var RouteHour $route_hour */
-        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        if (!empty($request->bus_type_id)) {
+            $route_hours = RouteHour::whereIn('id', $route_hour_ids)->where('bus_type_id', $request->bus_type_id)->get();
+        } else {
+            $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        }
         if (!empty($route_hours)) {
             $list_bus = collect([]);
             foreach ($route_hours as $route_hour) {
@@ -52,18 +56,18 @@ class BookingService
                 try {
                     $booking_code = $bus_route_hour->route->from_location->code . $bus_route_hour->route->to_location->code .
                         Carbon::parse($pickup_date . ' ' . $bus_route_hour->hour)->timestamp .
-                        Str::padLeft($request->bus_type_id, 3, '0') .
+                        Str::padLeft($bus_route_hour->bus_type_id, 3, '0') .
                         Str::padLeft($index + 1, 2, '0');
                     $bus_orders[] = ListBusOrder::updateOrCreate([
                         'code' => $booking_code,
-                        'bus_type_id' => $request->bus_type_id,
+                        'bus_type_id' => $bus_route_hour->bus_type_id,
                         'date_to_start' => $pickup_date,
                     ], [
                         'route_id' => $bus_route_hour->route_id,
                         'date_to_start' => $pickup_date,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
-                        'created_by' => session('booking_agent_id'),
+                        'created_by' => $agent_id,
                     ]);
                     $order_route_hours[$booking_code] = $bus_route_hour->id;
                 } catch (\Exception $exception) {
@@ -172,10 +176,11 @@ class BookingService
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
             if (!empty($order_detail)) {
+                $last_status = $order_detail->seat_status;
                 if (!$request) {
                     if ($order_detail->canCancel()) {
                         $order_detail->delete();
-                        event(new BookingCancelled($order_detail));
+                        event(new BookingCancelled($order_detail, $last_status));
                     } else {
                         DB::rollBack();
                         return [
@@ -192,6 +197,8 @@ class BookingService
                     }
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->save();
+
+                    event(new BookingCancelled($order_detail, $last_status));
 
                     $agent = Agent::where('code', $request->agent_code)->first();
 
@@ -282,8 +289,9 @@ class BookingService
 
             $seat_status = 'confirm';
 
-            $missing_price_orders = BusOrderDetail::whereIn('id', $request->book_detail_ids)
-                ->where('price', 0)->count();
+            $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
+            $last_statuses = $order_details->pluck('seat_status', 'id')->toArray();
+            $missing_price_orders = $order_details->where('price', 0)->count();
 
             if (!empty($request->payment_method) && $missing_price_orders == 0) {
                 $seat_status = 'complete';
@@ -299,7 +307,8 @@ class BookingService
 
             $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
             foreach ($order_details as $order_detail) {
-                event(new BookingUpdated($order_detail));
+                $last_status = $last_statuses[$order_detail->id] ?? '';
+                event(new BookingUpdated($order_detail, $last_status));
             }
 
             if ($seat_status == 'complete') {

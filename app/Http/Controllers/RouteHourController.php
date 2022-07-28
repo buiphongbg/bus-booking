@@ -82,7 +82,7 @@ class RouteHourController extends Controller
         $route_hours = $this->_getRouteHours(
             $request->input('from_id'),
             $request->input('to_id'),
-            $request->input('bus_type_id'),
+            $request->input('bus_type_id', 0),
             !empty($holiday)
         );
 
@@ -101,7 +101,7 @@ class RouteHourController extends Controller
         return $route_hours;
     }
 
-    private function _getRouteHours(int $from_id, int $to_id, int $bus_type_id, bool $is_holiday = false)
+    private function _getRouteHours(int $from_id, int $to_id, int $bus_type_id = 0, bool $is_holiday = false)
     {
         $routes = Route::where([
             'from' => $from_id,
@@ -109,8 +109,10 @@ class RouteHourController extends Controller
         ])->get();
 
         if (!empty($routes)) {
-            $query = RouteHour::whereIn('route_id', $routes->pluck('id')->toArray())
-                ->where('bus_type_id', $bus_type_id);
+            $query = RouteHour::whereIn('route_id', $routes->pluck('id')->toArray());
+            if (!empty($bus_type_id)) {
+                $query->where('bus_type_id', $bus_type_id);
+            }
             if (!$is_holiday) {
                 $query->where('is_holiday', 0);
             } else {

@@ -66,27 +66,32 @@ class BookingController extends Controller
                 /** @var Agent $agent */
                 $agent = Agent::where('code', $request->agent_code)->first();
                 session(['booking_agent_id' => $agent->id]);
-            }
 
-            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request);
-            if (!empty($error)) {
+                [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request, $agent->id);
+                if (!empty($error)) {
+                    return [
+                        'success' => false,
+                        'message' => $bus_orders['error']
+                    ];
+                }
+                $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
+                if (empty($seats_layout)) {
+                    return [
+                        'success' => false,
+                        'message' => __('Lại xe không được hỗ trợ. Không tìm thấy danh sách ghế ngồi.')
+                    ];
+                }
+
+                return [
+                    'list_bus' => View::make('booking.list_bus', compact('bus_orders', 'order_route_hours'))->render(),
+                    'booking_code' => $bus_orders->first()->booking_code
+                ];
+            } else {
                 return [
                     'success' => false,
-                    'message' => $bus_orders['error']
+                    'message' => __('Thiếu thông tin nhân viên đặt vé')
                 ];
             }
-            $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
-            if (empty($seats_layout)) {
-                return [
-                    'success' => false,
-                    'message' => __('Lại xe không được hỗ trợ. Không tìm thấy danh sách ghế ngồi.')
-                ];
-            }
-
-            return [
-                'list_bus' => View::make('booking.list_bus', compact('bus_orders', 'order_route_hours'))->render(),
-                'booking_code' => $bus_orders->first()->booking_code
-            ];
         }
         return [
             'success' => false,

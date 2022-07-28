@@ -3,12 +3,9 @@ createApp({
     data() {
         return {
             currentOrderDetail: {},
-            selectedDate: ''
-        }
-    },
-    watch: {
-        selectedDate(newValue, oldValue) {
-            console.log(newValue);
+            routeHours: {},
+            agentCode: '',
+            listBusOrders: {}
         }
     },
     methods: {
@@ -115,12 +112,17 @@ createApp({
             });
         },
         loadModalChangeDate(event) {
-            const orderDetailId = $(event.target).data('id');
-            const modalItem = $('#modal-change-date-booking');
-            this.loadOrderDetailInfo(orderDetailId);
-            modalItem.modal('show');
+            let agentCode = prompt('Mã nhân viên đặt vé:');
+            if (agentCode) {
+                this.agentCode = agentCode;
+                const orderDetailId = $(event.target).data('id');
+                const modalItem = $('#modal-change-date-booking');
+                this.loadOrderDetailInfo(orderDetailId);
+                modalItem.modal('show');
+            }
         },
         getListRouteHours() {
+            const currentApp = this;
             $.ajax({
                 url : "/route-hour/ajax/getAll",
                 data : {
@@ -131,18 +133,21 @@ createApp({
                 type : 'POST',
                 dataType : 'json',
                 success : function(result) {
-                    if (null != result) {
-                        $('#hour-select-choosen').empty();
-                        for (const [hour, value] of Object.entries(result)) {
-                            $('#hour-select-choosen').append($('<option>', {
-                                value: value,
-                                text : hour
-                            }));
-                        }
-                        $('#hour-select-choosen').trigger('change');
+                    if (result) {
+                        currentApp.routeHours = result;
                     }
                 }
             });
+        },
+        getListBusForChange() {
+            const currentApp = this;
+            $.get('/booking-management/buses-for-change', $('#modal-change-date-booking form').serialize(), function (res) {
+                if (res.success) {
+                    if (res.bus_orders) {
+                        currentApp.listBusOrders = res.bus_orders;
+                    }
+                }
+            })
         }
     }
 }).mount('#page-booking-management');

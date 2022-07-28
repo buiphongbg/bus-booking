@@ -203,22 +203,31 @@
                     </div>
                     <div class="modal-body">
                         <form>
-                            <input type="hidden" name="bus_order_detail_id">
+                            <input type="hidden" name="bus_order_detail_id" :value="currentOrderDetail.id">
                             <input type="hidden" name="route_id">
-                            <div class="row">
-                                <div class="col-md-3 form-group">
-                                    <label class="control-label">{{ __('Chọn lại ngày') }}</label>
-                                    <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                                        <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control" v-model="selectedDate" @change="getListRouteHours">
-                                        <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                            <input type="hidden" name="from_id" :value="currentOrderDetail.from_id">
+                            <input type="hidden" name="to_id" :value="currentOrderDetail.to_id">
+                            <input type="hidden" name="agent_code" :value="agentCode">
+                            <div class="form-horizontal">
+                                <div class="form-group">
+                                    <label class="control-label col-md-2">{{ __('Chọn lại ngày') }}</label>
+                                    <div class="col-md-3">
+                                        <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
+                                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control"
+                                                   @change="getListRouteHours"
+                                            >
+                                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="col-md-3 form-group">
-                                    <label class="control-label">{{ __('Chọn lại giờ') }}</label>
-                                    <select class="form-control" name="route_hour_id"></select>
-                                </div>
-                                <div class="col-md-3 form-group">
-                                    <button type="submit" class="btn btn-sm btn-primary">{{ __('Kiểm tra') }}</button>
+                                    <label class="control-label col-md-2">{{ __('Chọn lại giờ') }}</label>
+                                    <div class="col-md-2">
+                                        <select class="form-control" name="route_hour_id">
+                                            <option v-for="(route, time) in routeHours" :value="route">@{{ time }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" class="btn btn-sm btn-primary" @click="getListBusForChange">{{ __('Kiểm tra') }}</button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="row mt-10">
@@ -235,7 +244,14 @@
                                         </tr>
                                         </thead>
                                         <tbody>
-
+                                            <tr v-for="busOrder in listBusOrders">
+                                                <td>@{{ busOrder.bus_type.name }}</td>
+                                                <td>@{{ busOrder.bus_index }}</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td>@{{ busOrder.bus_type.seat_quantity }}</td>
+                                                <td><button type="button" class="btn btn-sm btn-primary">Select</button></td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>

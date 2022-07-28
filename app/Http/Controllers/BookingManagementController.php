@@ -6,8 +6,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookingManagementRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmPaymentBookingRequest;
+use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
+use App\Models\ListBusOrder;
 use App\Services\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -93,16 +95,32 @@ class BookingManagementController extends Controller
         }
     }
 
-    public function getDataForChangeDate(Request $request)
+    public function getDataForChangeDate(Request $request): array
     {
-        if (!empty($request->input('order_detail_id'))) {
-            /** @var BusOrderDetail $order_detail */
-            $order_detail = BusOrderDetail::find($request->input('order_detail_id'));
-
+        $agent = Agent::where('code', $request->input('agent_code'))->first();
+        if (!empty($agent)) {
+            $booking_order_request = new GetBookingOrderRequest([
+                'from_id' => $request->input('from_id', 0),
+                'to_id' => $request->input('to_id', 0),
+                'bus_type_id' => $request->input('bus_type_id', 0),
+                'pickup_date' => $request->input('pickup_date', ''),
+                'route_hour_id' => $request->input('route_hour_id', 0)
+            ]);
+            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($booking_order_request, $agent->id);
+            $bus_orders = $bus_orders->map(function ($bus_order) {
+                /** @var ListBusOrder $bus_order */
+                // Get data for js
+                $bus_order->bus_index = $bus_order->bus_index;
+                return $bus_order;
+            });
+            return [
+                'success' => true,
+                'bus_orders' => $bus_orders
+            ];
         } else {
             return [
                 'success' => false,
-                'message' => __('Thiếu thông tin đặt chỗ.')
+                'message' => __('Thiếu thông tin nhân viên')
             ];
         }
     }

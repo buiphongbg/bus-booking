@@ -22,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array $booking_seats_info
  * @property string $start_time
  * @property string $bus_index
+ * @property int $booked_seats
+ * @property int $reserved_seats
  * @property Route $route
  * @property BusType $bus_type
  * @property BusOrderDetail[] $order_details
@@ -32,7 +34,7 @@ class ListBusOrder extends Model
 
     protected $fillable = [
         'code', 'route_id', 'bus_type_id', 'date_to_start', 'pos_midpoint', 'quantity',
-        'created_by','status'
+        'created_by', 'status', 'booked_seats', 'reserved_seats'
     ];
 
     public function route(): BelongsTo
