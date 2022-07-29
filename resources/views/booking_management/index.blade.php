@@ -247,10 +247,10 @@
                                             <tr v-for="busOrder in listBusOrders">
                                                 <td>@{{ busOrder.bus_type.name }}</td>
                                                 <td>@{{ busOrder.bus_index }}</td>
-                                                <td></td>
-                                                <td></td>
+                                                <td>@{{ busOrder.booked_seats }}</td>
+                                                <td>@{{ busOrder.reserved_seats }}</td>
                                                 <td>@{{ busOrder.bus_type.seat_quantity }}</td>
-                                                <td><button type="button" class="btn btn-sm btn-primary">Select</button></td>
+                                                <td><button type="button" class="btn btn-sm btn-primary" @click="selectBusOrder(busOrder)">{{ __('Select') }}</button></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -260,6 +260,39 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">{{ __('Đóng') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="modal-select-seat" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-select-seat" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Chọn ghế') }}</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>{{ __('Loại xe') }}</th>
+                                            <th>{{ __('Xe số') }}</th>
+                                            <th>{{ __('Số ghế') }}</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="seatId in availableSeats">
+                                            <td>@{{ selectedBusOrder.busType.name }}</td>
+                                            <td></td>
+                                            <td>@{{ seatId }}</td>
+                                            <td><button type="button" class="btn btn-sm btn-primary">{{ __('Select') }}</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

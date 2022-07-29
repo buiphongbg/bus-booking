@@ -5,7 +5,9 @@ createApp({
             currentOrderDetail: {},
             routeHours: {},
             agentCode: '',
-            listBusOrders: {}
+            listBusOrders: {},
+            availableSeats: {},
+            selectedBusOrder: {}
         }
     },
     methods: {
@@ -145,6 +147,27 @@ createApp({
                 if (res.success) {
                     if (res.bus_orders) {
                         currentApp.listBusOrders = res.bus_orders;
+                    }
+                }
+            })
+        },
+        selectBusOrder(busOrder) {
+            this.selectedBusOrder = busOrder;
+            this.getAvailableSeats(busOrder.code);
+        },
+        getAvailableSeats(busOrderCode) {
+            const currentApp = this;
+            $.get('/booking-management/available-seats', {
+                bus_order_code: busOrderCode,
+                route_hour_id: currentApp.selectedBusOrder.route_hour_id,
+                start_time: $('#modal-change-date-booking [name=route_hour_id]').find(':selected').text()
+            }, function (res) {
+                currentApp.availableSeats = [];
+                if (res.success) {
+                    if (res.seats) {
+                        const modalItem = $('#modal-select-seat');
+                        modalItem.modal('show');
+                        currentApp.availableSeats = res.seats;
                     }
                 }
             })

@@ -676,6 +676,20 @@ class BookingService
         return [];
     }
 
+    public function getListSeatId(BusType $bus_type): array
+    {
+        $seats_layout = $this->getSeatsLayout($bus_type);
+        $seat_ids = [];
+        foreach ($seats_layout as $floor_id => $floor_info) {
+            for ($i = 1; $i <= $floor_info['total']; $i++) {
+                if (empty($floor_info['disable']) || !in_array($i, $floor_info['disable'])) {
+                    $seat_ids[] = $floor_id . $i;
+                }
+            }
+        }
+        return $seat_ids;
+    }
+
     public function clearLocationCaches(): bool
     {
         Cache::forget('from_locations');

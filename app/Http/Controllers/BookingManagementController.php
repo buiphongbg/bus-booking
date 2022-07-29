@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookingManagementRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmPaymentBookingRequest;
+use App\Http\Requests\GetAvailableSeatsRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
@@ -107,20 +108,45 @@ class BookingManagementController extends Controller
                 'route_hour_id' => $request->input('route_hour_id', 0)
             ]);
             [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($booking_order_request, $agent->id);
-            $bus_orders = $bus_orders->map(function ($bus_order) {
+            $bus_orders = $bus_orders->map(function ($bus_order) use ($order_route_hours) {
                 /** @var ListBusOrder $bus_order */
                 // Get data for js
                 $bus_order->bus_index = $bus_order->bus_index;
+                $bus_order->route_hour_id = $order_route_hours[$bus_order->code] ?? 0;
                 return $bus_order;
             });
             return [
                 'success' => true,
-                'bus_orders' => $bus_orders
+                'bus_orders' => $bus_orders,
+                'route_hours' => $order_route_hours
             ];
         } else {
             return [
                 'success' => false,
                 'message' => __('Thiếu thông tin nhân viên')
+            ];
+        }
+    }
+
+    public function getAvailableSeats(GetAvailableSeatsRequest $request): array
+    {
+        /** @var ListBusOrder $bus_order */
+        $bus_order = ListBusOrder::where('code', $request->bus_order_code)->first();
+        if (!empty($bus_order)) {
+            $list_seats = $this->bookingService->getListSeatId($bus_order->bus_type);
+            $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
+            $booked_seat_ids = !empty($booked_seats) ? $booked_seats->pluck('seat_id')->toArray() : [];
+            if (!empty($booked_seat_ids)) {
+                $list_seats = array_diff($list_seats, $booked_seat_ids);
+            }
+            return [
+                'success' => true,
+                'seats' => $list_seats
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Thiếu thông tin chuyến xe')
             ];
         }
     }
