@@ -115,5 +115,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/bus-orders/{order_detail}', [BookingManagementController::class, 'cancelBooking'])->name('booking_management.bus_orders.cancel');
         Route::get('/buses-for-change', [BookingManagementController::class, 'getDataForChangeDate'])->name('booking_management.list_bus_for_change');
         Route::get('/available-seats', [BookingManagementController::class, 'getAvailableSeats'])->name('booking_management.list_available_seats');
+        Route::post('/change-date', [BookingManagementController::class, 'changeDate'])->name('booking_management.change_date');
     });
 });

@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
+use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmBookingRequest;
@@ -377,6 +378,69 @@ class BookingService
         }
     }
 
+    public function changeDate(BookingChangeDateRequest $request): array
+    {
+        /** @var BusOrderDetail $current_order_detail */
+        $current_order_detail = BusOrderDetail::find($request->current_order_detail_id);
+        /** @var RouteHour $route_hour */
+        $route_hour = RouteHour::find($request->route_hour_id);
+        /** @var ListBusOrder $bus_order */
+        $bus_order = ListBusOrder::where('code', $request->bus_order_code)->first();
+        /** @var Agent $agent */
+        $agent = Agent::where('code', $request->agent_code)->first();
+
+        $old_bus_order_id = $current_order_detail->bus_order_id;
+        $last_status = $current_order_detail->seat_status;
+
+        DB::beginTransaction();
+        try {
+            $current_order_detail->update([
+                'bus_order_id' => $bus_order->id,
+                'route_id' => $route_hour->route_id,
+                'seat_id' => $request->seat_id,
+                'time_to_start' => $route_hour->hour,
+                'price' => $route_hour->price
+            ]);
+
+            switch ($last_status) {
+                case 'confirm':
+                case 'complete':
+                    ListBusOrder::where('id', $old_bus_order_id)->update(['reserved_seats' => DB::raw('reserved_seats - 1')]);
+                    $bus_order->increment('reserved_seats');
+                    break;
+            }
+
+            CustomerLog::create([
+                'customer_id' => $current_order_detail->customer_book->customer_id,
+                'action' => 'chang_date',
+                'reason' => '',
+                'created_by' => $agent->id
+            ]);
+
+            if ($agent) {
+                AgentActionLog::create([
+                    'agent_id' => $agent->id,
+                    'route_id' => $current_order_detail->bus_order->route_id,
+                    'seat_id' => $request->seat_id,
+                    'action' => 'change_date'
+                ]);
+            }
+
+            DB::commit();
+            return [
+                'success' => true
+            ];
+        } catch (\Exception $exception) {
+            Log::error('[ChangeDate] failed: ' . $exception->getMessage(), [
+                'file' => $exception->getFile() . ':' . $exception->getLine()
+            ]);
+            return [
+                'success' => false,
+                'message' => __('Đã có lỗi xảy ra, vui lòng thử lại sau')
+            ];
+        }
+    }
+
     public function getBookingInfo(string $booking_code): array
     {
         /** @var CustomerBookDetail $customer_book_detail */
@@ -695,5 +759,10 @@ class BookingService
         Cache::forget('from_locations');
         Cache::forget('to_locations');
         return true;
+    }
+
+    private function __makeBooking(ListBusOrder $bus_order, array $seat_ids, Customer $customer)
+    {
+
     }
 }

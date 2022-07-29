@@ -171,6 +171,23 @@ createApp({
                     }
                 }
             })
+        },
+        confirmChangeDate(seatId, busOrderCode, routeHourId) {
+            $('#modal-select-seat').waitMe();
+            $.post('/booking-management/change-date', {
+                start_date: $('#modal-change-date-booking [name=pickup_date]').val(),
+                seat_id: seatId,
+                bus_order_code: busOrderCode,
+                route_hour_id: routeHourId,
+                current_order_detail_id: this.currentOrderDetail.id,
+                agent_code: this.agentCode
+            }, function (res) {
+                if (res.success) {
+                    window.location.reload();
+                } else {
+                    alert(res.message);
+                }
+            });
         }
     }
 }).mount('#page-booking-management');

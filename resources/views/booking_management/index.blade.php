@@ -249,7 +249,7 @@
                                                 <td>@{{ busOrder.bus_index }}</td>
                                                 <td>@{{ busOrder.booked_seats }}</td>
                                                 <td>@{{ busOrder.reserved_seats }}</td>
-                                                <td>@{{ busOrder.bus_type.seat_quantity }}</td>
+                                                <td>@{{ busOrder.bus_type.seat_quantity - (busOrder.booked_seats + busOrder.reserved_seats) }}</td>
                                                 <td><button type="button" class="btn btn-sm btn-primary" @click="selectBusOrder(busOrder)">{{ __('Select') }}</button></td>
                                             </tr>
                                         </tbody>
@@ -284,10 +284,10 @@
                                     </thead>
                                     <tbody>
                                         <tr v-for="seatId in availableSeats">
-                                            <td>@{{ selectedBusOrder.busType.name }}</td>
-                                            <td></td>
+                                            <td>@{{ selectedBusOrder.bus_type.name }}</td>
+                                            <td>@{{ selectedBusOrder.bus_index }}</td>
                                             <td>@{{ seatId }}</td>
-                                            <td><button type="button" class="btn btn-sm btn-primary">{{ __('Select') }}</button></td>
+                                            <td><button type="button" class="btn btn-sm btn-primary" @click="confirmChangeDate(seatId, selectedBusOrder.code, selectedBusOrder.route_hour_id)">{{ __('Select') }}</button></td>
                                         </tr>
                                     </tbody>
                                 </table>

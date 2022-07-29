@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 
+use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookingManagementRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmPaymentBookingRequest;
@@ -27,7 +28,7 @@ class BookingManagementController extends Controller
     public function index(BookingManagementRequest $request)
     {
         $page_size = 15;
-        $query = BusOrderDetail::whereIn('seat_status', ['hold', 'confirm', 'complete']);
+        $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
         $query->whereHas('bus_order', function ($query) use ($request) {
             if (!empty($request->route_id)) {
                 $query->where('route_id', $request->route_id);
@@ -147,6 +148,22 @@ class BookingManagementController extends Controller
             return [
                 'success' => false,
                 'message' => __('Thiếu thông tin chuyến xe')
+            ];
+        }
+    }
+
+    public function changeDate(BookingChangeDateRequest $request)
+    {
+        $result = $this->bookingService->changeDate($request);
+        if ($result['success']) {
+            return [
+                'success' => true,
+                'message' => ''
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => $result['message']
             ];
         }
     }
