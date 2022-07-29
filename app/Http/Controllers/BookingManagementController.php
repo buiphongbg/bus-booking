@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 
+use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookingManagementRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmPaymentBookingRequest;
+use App\Http\Requests\GetAvailableSeatsRequest;
+use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
+use App\Models\ListBusOrder;
 use App\Services\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,7 +28,7 @@ class BookingManagementController extends Controller
     public function index(BookingManagementRequest $request)
     {
         $page_size = 15;
-        $query = BusOrderDetail::whereIn('seat_status', ['hold', 'confirm', 'complete']);
+        $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
         $query->whereHas('bus_order', function ($query) use ($request) {
             if (!empty($request->route_id)) {
                 $query->where('route_id', $request->route_id);
@@ -93,16 +97,73 @@ class BookingManagementController extends Controller
         }
     }
 
-    public function getDataForChangeDate(Request $request)
+    public function getDataForChangeDate(Request $request): array
     {
-        if (!empty($request->input('order_detail_id'))) {
-            /** @var BusOrderDetail $order_detail */
-            $order_detail = BusOrderDetail::find($request->input('order_detail_id'));
-
+        $agent = Agent::where('code', $request->input('agent_code'))->first();
+        if (!empty($agent)) {
+            $booking_order_request = new GetBookingOrderRequest([
+                'from_id' => $request->input('from_id', 0),
+                'to_id' => $request->input('to_id', 0),
+                'bus_type_id' => $request->input('bus_type_id', 0),
+                'pickup_date' => $request->input('pickup_date', ''),
+                'route_hour_id' => $request->input('route_hour_id', 0)
+            ]);
+            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($booking_order_request, $agent->id);
+            $bus_orders = $bus_orders->map(function ($bus_order) use ($order_route_hours) {
+                /** @var ListBusOrder $bus_order */
+                // Get data for js
+                $bus_order->bus_index = $bus_order->bus_index;
+                $bus_order->route_hour_id = $order_route_hours[$bus_order->code] ?? 0;
+                return $bus_order;
+            });
+            return [
+                'success' => true,
+                'bus_orders' => $bus_orders,
+                'route_hours' => $order_route_hours
+            ];
         } else {
             return [
                 'success' => false,
-                'message' => __('Thiếu thông tin đặt chỗ.')
+                'message' => __('Thiếu thông tin nhân viên')
+            ];
+        }
+    }
+
+    public function getAvailableSeats(GetAvailableSeatsRequest $request): array
+    {
+        /** @var ListBusOrder $bus_order */
+        $bus_order = ListBusOrder::where('code', $request->bus_order_code)->first();
+        if (!empty($bus_order)) {
+            $list_seats = $this->bookingService->getListSeatId($bus_order->bus_type);
+            $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
+            $booked_seat_ids = !empty($booked_seats) ? $booked_seats->pluck('seat_id')->toArray() : [];
+            if (!empty($booked_seat_ids)) {
+                $list_seats = array_diff($list_seats, $booked_seat_ids);
+            }
+            return [
+                'success' => true,
+                'seats' => $list_seats
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Thiếu thông tin chuyến xe')
+            ];
+        }
+    }
+
+    public function changeDate(BookingChangeDateRequest $request)
+    {
+        $result = $this->bookingService->changeDate($request);
+        if ($result['success']) {
+            return [
+                'success' => true,
+                'message' => ''
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => $result['message']
             ];
         }
     }

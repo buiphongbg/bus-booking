@@ -3,12 +3,11 @@ createApp({
     data() {
         return {
             currentOrderDetail: {},
-            selectedDate: ''
-        }
-    },
-    watch: {
-        selectedDate(newValue, oldValue) {
-            console.log(newValue);
+            routeHours: {},
+            agentCode: '',
+            listBusOrders: {},
+            availableSeats: {},
+            selectedBusOrder: {}
         }
     },
     methods: {
@@ -115,12 +114,17 @@ createApp({
             });
         },
         loadModalChangeDate(event) {
-            const orderDetailId = $(event.target).data('id');
-            const modalItem = $('#modal-change-date-booking');
-            this.loadOrderDetailInfo(orderDetailId);
-            modalItem.modal('show');
+            let agentCode = prompt('Mã nhân viên đặt vé:');
+            if (agentCode) {
+                this.agentCode = agentCode;
+                const orderDetailId = $(event.target).data('id');
+                const modalItem = $('#modal-change-date-booking');
+                this.loadOrderDetailInfo(orderDetailId);
+                modalItem.modal('show');
+            }
         },
         getListRouteHours() {
+            const currentApp = this;
             $.ajax({
                 url : "/route-hour/ajax/getAll",
                 data : {
@@ -131,16 +135,57 @@ createApp({
                 type : 'POST',
                 dataType : 'json',
                 success : function(result) {
-                    if (null != result) {
-                        $('#hour-select-choosen').empty();
-                        for (const [hour, value] of Object.entries(result)) {
-                            $('#hour-select-choosen').append($('<option>', {
-                                value: value,
-                                text : hour
-                            }));
-                        }
-                        $('#hour-select-choosen').trigger('change');
+                    if (result) {
+                        currentApp.routeHours = result;
                     }
+                }
+            });
+        },
+        getListBusForChange() {
+            const currentApp = this;
+            $.get('/booking-management/buses-for-change', $('#modal-change-date-booking form').serialize(), function (res) {
+                if (res.success) {
+                    if (res.bus_orders) {
+                        currentApp.listBusOrders = res.bus_orders;
+                    }
+                }
+            })
+        },
+        selectBusOrder(busOrder) {
+            this.selectedBusOrder = busOrder;
+            this.getAvailableSeats(busOrder.code);
+        },
+        getAvailableSeats(busOrderCode) {
+            const currentApp = this;
+            $.get('/booking-management/available-seats', {
+                bus_order_code: busOrderCode,
+                route_hour_id: currentApp.selectedBusOrder.route_hour_id,
+                start_time: $('#modal-change-date-booking [name=route_hour_id]').find(':selected').text()
+            }, function (res) {
+                currentApp.availableSeats = [];
+                if (res.success) {
+                    if (res.seats) {
+                        const modalItem = $('#modal-select-seat');
+                        modalItem.modal('show');
+                        currentApp.availableSeats = res.seats;
+                    }
+                }
+            })
+        },
+        confirmChangeDate(seatId, busOrderCode, routeHourId) {
+            $('#modal-select-seat').waitMe();
+            $.post('/booking-management/change-date', {
+                start_date: $('#modal-change-date-booking [name=pickup_date]').val(),
+                seat_id: seatId,
+                bus_order_code: busOrderCode,
+                route_hour_id: routeHourId,
+                current_order_detail_id: this.currentOrderDetail.id,
+                agent_code: this.agentCode
+            }, function (res) {
+                if (res.success) {
+                    window.location.reload();
+                } else {
+                    alert(res.message);
                 }
             });
         }

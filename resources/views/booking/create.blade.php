@@ -161,14 +161,18 @@
                                         <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
                                         <div>
                                             <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="" id="radio-payment-method-none"/>
+                                                {{ __('Chưa thanh toán') }}
+                                            </label>
+                                            <label class="radio-inline" for="radio-payment-method-cash">
                                                 <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash"/>
                                                 {{ __('Tiền mặt') }}
                                             </label>
-                                            <label class="radio-inline" for="radio-payment-method-none">
+                                            <label class="radio-inline" for="radio-payment-method-transfer">
                                                 <input type="radio" name="payment_method" value="transfer" id="radio-payment-method-transfer"/>
                                                 {{ __('Chuyển khoản') }}
                                             </label>
-                                            <label class="radio-inline" for="radio-payment-method-none">
+                                            <label class="radio-inline" for="radio-payment-method-agency">
                                                 <input type="radio" name="payment_method" value="agency" id="radio-payment-method-agency"/>
                                                 {{ __('Thu đại lý') }}
                                             </label>
