@@ -21,7 +21,8 @@ class BusDriverSeeder extends Seeder
             'personal_id'   => '1234214235423',
             'work_status'   => 'free', 
             'last_location' => 1,
-            'status'        => true
+            'status'        => true,
+            'start_date'    => now()
         ]);
 
         BusDriver::create([
@@ -31,7 +32,8 @@ class BusDriverSeeder extends Seeder
             'work_status'   => 'stand_by', 
             'address'       => '123 Hai Ba Trung Quan 3, HCM',
             'last_location' => 2,
-            'status'        => true
+            'status'        => true,
+            'start_date'    => now()
         ]);
 
         BusDriver::create([
@@ -40,7 +42,8 @@ class BusDriverSeeder extends Seeder
             'personal_id'   => '1234214235423',
             'work_status'   => 'busy', 
             'last_location' => 4,
-            'status'        => true
+            'status'        => true,
+            'start_date'    => now()
         ]);
 
         BusDriver::create([
@@ -48,7 +51,8 @@ class BusDriverSeeder extends Seeder
             'dob'           => '1992-09-20', 
             'personal_id'   => '1234214235423',
             'last_location' => 5,
-            'status'        => false
+            'status'        => false,
+            'start_date'    => now()
         ]);
     }
 }

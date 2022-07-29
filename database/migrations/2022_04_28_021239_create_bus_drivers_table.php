@@ -25,6 +25,7 @@ class CreateBusDriversTable extends Migration
             $table->text('address')->nullable();
             $table->integer('last_location');
             $table->enum('work_status', ['stand_by', 'busy', 'free', 'out'])->default('out');
+            $table->date('start_date')->nullable();
             $table->boolean('status');
             $table->timestamps();
         });

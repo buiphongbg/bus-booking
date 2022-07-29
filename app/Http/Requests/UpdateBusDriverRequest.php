@@ -13,7 +13,7 @@ class UpdateBusDriverRequest extends FormRequest
      */
     public function authorize()
     {
-        return false;
+        return true;
     }
 
     /**
@@ -24,7 +24,18 @@ class UpdateBusDriverRequest extends FormRequest
     public function rules()
     {
         return [
-            //
+            'name'          => 'required', 
+            'dob'           => 'required', 
+            'personal_id'   => 'required', 
+            'license'       => 'required', 
+            'license_exp'   => 'required',
+            'phone'         => '', 
+            'phone_alt'     => '', 
+            'address'       => '', 
+            'start_date'    => '',
+            'last_location' => 'required',
+            'work_status'   => 'required', 
+            'status'        => 'required'
         ];
     }
 }

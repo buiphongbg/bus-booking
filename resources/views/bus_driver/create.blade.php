@@ -36,6 +36,7 @@
                         <input type="text" id="bus-driver-dob" name="dob" class="form-control input-sm" required>
                     </div>
                     <div class="col-md-7">
+                    <small>(<i>dd-mm-yyyy</i>)</small>
                     </div>
                 </div>
 
@@ -63,6 +64,7 @@
                         <input type="text" id="bus-driver-license-exp" name="license_exp" class="form-control input-sm" required>
                     </div>
                     <div class="col-md-7">
+                    <small>(<i>dd-mm-yyyy</i>)</small>
                     </div>
                 </div>
 
@@ -90,6 +92,16 @@
                         <input type="text" id="bus-driver-address" name="address" class="form-control input-sm">
                     </div>
                     <div class="col-md-7">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="bus-driver-start-date">{{ __('Start Date') }}</label>
+                    <div class="col-md-3">
+                        <input type="text" id="bus-driver-start-date" name="start_date" class="form-control input-sm">
+                    </div>
+                    <div class="col-md-7">
+                    <small>(<i>dd-mm-yyyy</i>)</small>
                     </div>
                 </div>
 
