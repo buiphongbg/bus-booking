@@ -20,6 +20,7 @@ use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\RouteHourController;
 use App\Http\Controllers\BookingManagementController;
+use App\Http\Controllers\ReportController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -116,5 +117,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/buses-for-change', [BookingManagementController::class, 'getDataForChangeDate'])->name('booking_management.list_bus_for_change');
         Route::get('/available-seats', [BookingManagementController::class, 'getAvailableSeats'])->name('booking_management.list_available_seats');
         Route::post('/change-date', [BookingManagementController::class, 'changeDate'])->name('booking_management.change_date');
+    });
+
+    Route::group(['prefix' => 'reports'], function () {
+        Route::get('/', [ReportController::class, 'index'])->name('reports.index');
     });
 });
