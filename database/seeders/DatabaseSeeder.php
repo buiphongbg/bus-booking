@@ -21,7 +21,8 @@ class DatabaseSeeder extends Seeder
             RouteSeeder::class,
             RouteHourSeeder::class,
             AgentSeeder::class,
-            BusDriverSeeder::class
+            BusDriverSeeder::class,
+            BusSeeder::class,
         ]);
 
     }
