@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
+ * @property BusOrderDetail[] $available_order_details
  */
 class CustomerBookDetail extends Model
 {
@@ -41,6 +42,11 @@ class CustomerBookDetail extends Model
     public function order_details(): HasMany
     {
         return $this->hasMany(BusOrderDetail::class, 'customer_book_id');
+    }
+
+    public function available_order_details()
+    {
+        return $this->order_details()->where('seat_status', '<>', 'cancelled');
     }
 
     public function getIsOwnerAttribute(): bool

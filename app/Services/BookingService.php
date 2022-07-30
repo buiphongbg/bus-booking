@@ -123,6 +123,7 @@ class BookingService
             $time_to_end = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
 
             $condition = [
+                ['seat_status', '<>', 'cancelled'],
                 ['bus_order_id', $bus_order->id],
                 ['seat_id', $request->seat_id],
                 [function ($query) use ($route_hour) {
@@ -232,6 +233,7 @@ class BookingService
             }
         } catch (\Exception $exception) {
             DB::rollBack();
+            Log::error('[CancelBooking] failed. ' . $exception->getMessage(), ['file' => $exception->getFile() . ':' . $exception->getLine()]);
             return [
                 'success' => false,
                 'message' => __('The reservation could not be made, please try again')
@@ -341,8 +343,11 @@ class BookingService
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($order_detail->id);
             if ($order_detail->canConfirmPayment()) {
+                $last_status = $order_detail->seat_status;
                 $order_detail->seat_status = 'complete';
                 $order_detail->save();
+
+                event(new BookingUpdated($order_detail, $last_status));
 
                 $customer = $order_detail->customer_book->customer;
                 if ($customer) {
@@ -445,11 +450,12 @@ class BookingService
     {
         /** @var CustomerBookDetail $customer_book_detail */
         $customer_book_detail = CustomerBookDetail::where('code', $booking_code)
-            ->with('bus_order', 'order_details.route', 'order_details.route.from_location', 'order_details.route.to_location')
+            ->with('bus_order', 'bus_order.route', 'bus_order.route.from_location', 'bus_order.route.to_location',
+                'order_details.route', 'order_details.route.from_location', 'order_details.route.to_location')
             ->first();
         return [
             $customer_book_detail->bus_order,
-            $customer_book_detail->order_details,
+            $customer_book_detail->available_order_details,
             $customer_book_detail->customer
         ];
     }
@@ -481,6 +487,7 @@ class BookingService
         $route_hour = RouteHour::find($route_hour_id);
         $time_to_end = $this->getEndTimeForRoute($route_hour->route, $start_time);
         $query = BusOrderDetail::where([
+            ['seat_status', '<>', 'cancelled'],
             ['bus_order_id', $bus_order->id],
             [function ($query) use ($start_time) {
                 $query->where('time_to_end', '>', $start_time)

@@ -295,12 +295,12 @@ function checkSeatInfo(bookingCode) {
             let tableContent = $('.list-booked-seats-info tbody');
             tableContent.html('');
             for (const [seatId, bookedInfo] of Object.entries(res.seat_info.booked_route)) {
-                let listHoldRoute = '';
+                let listBookedRoute = '';
                 let listReservedRoute = '';
                 for (const [status, listLocation] of Object.entries(bookedInfo)) {
                     switch (status) {
-                        case 'hold':
-                            listHoldRoute = listLocation.map((element) => {
+                        case 'complete':
+                            listBookedRoute = listLocation.map((element) => {
                                 return element.from_name + ' - ' + element.to_name;
                             }).join('; ');
                             break;
@@ -311,12 +311,14 @@ function checkSeatInfo(bookingCode) {
                             break;
                     }
                 }
-                tableContent.append('<tr>' +
-                    '<td>' + seatId + '</td>' +
-                    '<td>' + bookedInfo.midpoint_count + '/' + totalMidpointCount + '</td>' +
-                    '<td>' + listHoldRoute + '</td>' +
-                    '<td>' + listReservedRoute + '</td>' +
-                    '</tr>');
+                if (listBookedRoute || listReservedRoute) {
+                    tableContent.append('<tr>' +
+                        '<td>' + seatId + '</td>' +
+                        '<td>' + bookedInfo.midpoint_count + '/' + totalMidpointCount + '</td>' +
+                        '<td>' + listBookedRoute + '</td>' +
+                        '<td>' + listReservedRoute + '</td>' +
+                        '</tr>');
+                }
             }
         }
     });
