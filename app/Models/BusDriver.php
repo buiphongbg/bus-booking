@@ -20,7 +20,7 @@ class BusDriver extends Model
         'name', 'dob', 'personal_id', 
         'license', 'license_exp', 'phone', 
         'phone_alt', 'address', 'last_location','work_status', 
-        'status'
+        'status', 'start_date'
     ];
 
     public function location(){

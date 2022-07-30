@@ -27,7 +27,7 @@
                     <th>{{ __('Last Location') }}</th>
                     <th>{{ __('Work Status') }}</th>
                     <th>{{ __('Status') }}</th>
-                    <th>{{ __('Work From') }}</th>
+                    <th>{{ __('Start Date') }}</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
@@ -38,15 +38,15 @@
                         <td>{{ $item->name }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->seat_quantity }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->license }}</td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->license_exp }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->license_exp)->format("d-m-Y") }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->phone }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->location->name }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ ($item->status) ? "Available" : "Not Available" }}</td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->created_at)->format("d/M/Y") }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->start_date)->format("d-m-Y") }}</td>
                         <td class="text-center">
                             <div class="btn-group">
-                                <a href="{{ route('bus-types.edit', $item) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
+                                <a href="{{ route('bus-driver.edit', $item) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
                                 <form method="post" action="{{ route('bus-types.destroy', $item) }}" class="d-inline" onsubmit="return confirm('{{ __('Confirm delete bus type?') }}')">
                                     @method('delete')
                                     @csrf

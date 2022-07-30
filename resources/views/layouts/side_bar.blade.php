@@ -59,7 +59,24 @@
                     'icon' => 'fa fa-glass'
                 ]
             ],
-        ], [
+        ], 
+        [
+            'title' => __('Buses managemet'),
+            'route' => '#',
+            'icon' => 'fa fa-car',
+            'child_items' => [
+                [
+                    'title' => __('Listing'),
+                    'route' => route('bus.index'),
+                    'icon' => 'fa fa-glass'
+                ], [
+                    'title' => __('Create bus type'),
+                    'route' => route('bus.create'),
+                    'icon' => 'fa fa-glass'
+                ]
+            ],
+        ],
+        [
             'title' => __('Holiday management'),
             'route' => '#',
             'icon' => 'fa fa-gamepad',

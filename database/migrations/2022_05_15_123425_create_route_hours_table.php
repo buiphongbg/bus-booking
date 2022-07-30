@@ -20,7 +20,7 @@ class CreateRouteHoursTable extends Migration
             $table->integer('bus_type_id', false, true)->default(0)->index();
             $table->tinyInteger('quantity', false, true)->default(0);
             $table->decimal('price', 12, 2)->default(0);
-            $table->tinyInteger('is_holiday', false, true)->default(0)->index();
+            $table->tinyInteger('is_holiday', false, true)->default(0)->nullable()->index();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

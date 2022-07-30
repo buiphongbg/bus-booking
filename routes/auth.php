@@ -16,6 +16,7 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BusTypeController;
 use App\Http\Controllers\BusDriverController;
+use App\Http\Controllers\BusController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\RouteHourController;
@@ -85,6 +86,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('routes', RouteController::class);
 
     Route::resource('bus-driver', BusDriverController::class);
+
+    Route::resource('bus', BusController::class);
 
     Route::group(['prefix' => 'route-hours'], function () {
         Route::get('/', [RouteHourController::class, 'index'])->name('route_hours.index');

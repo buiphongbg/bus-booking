@@ -29,6 +29,7 @@ class StoreBusDriverRequest extends FormRequest
             'personal_id'   => 'required', 
             'license'       => 'required', 
             'license_exp'   => 'required',
+            'start_date'    => '',
             'phone'         => '', 
             'phone_alt'     => '', 
             'address'       => '', 

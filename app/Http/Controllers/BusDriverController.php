@@ -6,6 +6,8 @@ use App\Models\BusDriver;
 use App\Models\Location;
 use App\Http\Requests\StoreBusDriverRequest;
 use App\Http\Requests\UpdateBusDriverRequest;
+use Illuminate\Support\Facades\Validator;
+use Carbon\Carbon;
 
 class BusDriverController extends Controller
 {
@@ -42,10 +44,11 @@ class BusDriverController extends Controller
 
         BusDriver::create([
             'name'          => $request->name, 
-            'dob'           => $request->dob, 
+            'dob'           => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'),
             'personal_id'   => $request->personal_id, 
             'license'       => $request->license, 
-            'license_exp'   => $request->license_exp,
+            'license_exp'   => Carbon::createFromFormat('d-m-Y', $request->license_exp)->format('Y-m-d'),
+            'start_date'    => Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d'),
             'phone'         => $request->phone, 
             'phone_alt'     => $request->phone_alt, 
             'address'       => $request->address, 
@@ -75,7 +78,14 @@ class BusDriverController extends Controller
      */
     public function edit(BusDriver $busDriver)
     {
-        //
+        $locations = Location::pluck('name', 'id')->toArray();
+        $work_status = [
+            'stand_by'  => "Stand By", 
+            'busy'      => "Busy", 
+            'free'      => "Free", 
+            'out'       => "Out"
+        ];
+        return view('bus_driver.edit', compact(['busDriver', 'locations', 'work_status']));
     }
 
     /**
@@ -87,7 +97,39 @@ class BusDriverController extends Controller
      */
     public function update(UpdateBusDriverRequest $request, BusDriver $busDriver)
     {
-        //
+        $rules = array(
+            'name'          => 'required', 
+            'dob'           => 'required', 
+            'personal_id'   => 'required', 
+            'license'       => 'required', 
+            'license_exp'   => 'required',
+            'last_location' => 'required',
+            'work_status'   => 'required', 
+            'status'        => 'required'
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+   
+            $update_data = ['name' => $request->name, 
+                            'dob'  => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'), 
+                            'personal_id' => $request->personal_id, 
+                            'license' => $request->license, 
+                            'license_exp' => Carbon::createFromFormat('d-m-Y', $request->license_exp)->format('Y-m-d'),
+                            'phone' => $request->phone, 
+                            'phone_alt' => $request->phone_alt, 
+                            'address' => $request->address, 
+                            'last_location' => $request->last_location,
+                            'work_status' => $request->work_status, 
+                            'start_date'  => Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d'),
+                            'status' => $request->status ];
+         
+            $busDriver->update($update_data);
+            return redirect(route('bus-driver.index'));
+        }
     }
 
     /**

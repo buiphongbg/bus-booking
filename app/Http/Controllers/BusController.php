@@ -15,7 +15,8 @@ class BusController extends Controller
      */
     public function index()
     {
-        //
+        $buses = Bus::paginate(15);
+        return view('buses.listing', compact('buses'));
     }
 
     /**
