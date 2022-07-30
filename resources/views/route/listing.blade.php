@@ -28,6 +28,7 @@
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th>{{ __('From location') }}</th>
                     <th>{{ __('To location') }}</th>
+                    <th>{{ __('Timer') }}</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
@@ -37,6 +38,7 @@
                         <td class="text-center hidden-xs hidden-sm">{{ $route->id }}</td>
                         <td>{{ $route->from_location->name }}</td>
                         <td>{{ $route->to_location->name }}</td>
+                        <td>{{ $route->timer }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('routes.edit', $route) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

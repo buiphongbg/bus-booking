@@ -51,6 +51,15 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label class="control-label col-md-2" for="to-select-chosen">{{ __('Timer') }} (*)</label>
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="timer">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="control-label col-md-2" for="parent-select-chosen">{{ __('Parent route') }} (*)</label>
                     <div class="col-md-3">
                         <select id="parent-select-chosen" name="parent" class="form-control">
@@ -73,3 +82,11 @@
         </form>
     </div>
 @stop
+@push('scripts')
+    <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
+    <script>
+        $(document).ready(function () {
+            $('[name=timer]').inputmask("99:99");
+        });
+    </script>
+@endpush

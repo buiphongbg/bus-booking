@@ -226,11 +226,18 @@ class BookingController extends Controller
     public function getSeatInfo(Request $request): array
     {
         $bus_order = ListBusOrder::where('code', $request->order_code)->first();
-        $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->input('seat_ids', []));
-        return [
-            'success' => true,
-            'seat_info' => $seat_info
-        ];
+        if (!empty($bus_order)) {
+            $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->input('seat_ids', []));
+            return [
+                'success' => true,
+                'seat_info' => $seat_info
+            ];
+        } else {
+            return [
+                'success' => false,
+                'seat_info' => []
+            ];
+        }
     }
 
     public function getToLocations(Request $request)

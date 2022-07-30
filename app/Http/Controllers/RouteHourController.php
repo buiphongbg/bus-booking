@@ -43,9 +43,13 @@ class RouteHourController extends Controller
 
     public function store(Request $request)
     {
-        $route_hour = RouteHour::create($request->only([
+        $data = $request->only([
             'hour', 'quantity', 'bus_type_id', 'route_id', 'price', 'is_holiday'
-        ]));
+        ]);
+        if (empty($data['is_holiday'])) {
+            $data['is_holiday'] = 0;
+        }
+        $route_hour = RouteHour::create($data);
 
         return [
             'success' => true,
@@ -55,9 +59,14 @@ class RouteHourController extends Controller
 
     public function update(Request $request, RouteHour $route_hour)
     {
-        $route_hour->update($request->only([
+        $data = $request->only([
             'hour', 'quantity', 'bus_type_id', 'price', 'is_holiday'
-        ]));
+        ]);
+        if (empty($data['is_holiday'])) {
+            $data['is_holiday'] = 0;
+        }
+
+        $route_hour->update($data);
 
         return [
             'success' => true,
@@ -114,11 +123,15 @@ class RouteHourController extends Controller
                 $query->where('bus_type_id', $bus_type_id);
             }
             if (!$is_holiday) {
-                $query->where('is_holiday', 0);
+                $query->where(function ($query) {
+                    $query->where('is_holiday', 0)
+                        ->orWhere('is_holiday', null);
+                });
             } else {
                 $query->where(function ($query) {
                     $query->where('is_holiday', 1)
-                        ->orWhere('is_holiday', 0);
+                        ->orWhere('is_holiday', 0)
+                        ->orWhere('is_holiday', null);
                 });
             }
             $route_hours = $query->orderBy('hour')
