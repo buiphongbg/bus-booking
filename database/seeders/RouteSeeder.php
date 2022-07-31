@@ -116,7 +116,7 @@ class RouteSeeder extends Seeder
                 }
             }
         }*/
-        $locations = Location::whereNotIn('code', ['DK', 'NT'])
+        $locations = Location::whereNotIn('code', ['DK', 'NT', 'TH', 'QN', 'QNG', 'DN'])
                             ->get();
         foreach($locations as $from){
             foreach($locations as $to){
