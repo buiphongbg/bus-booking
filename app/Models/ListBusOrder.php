@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $bus_index
  * @property int $booked_seats
  * @property int $reserved_seats
+ * @property int $remaining_seats
  * @property Route $route
  * @property BusType $bus_type
  * @property BusOrderDetail[] $order_details
@@ -67,8 +68,17 @@ class ListBusOrder extends Model
         return Str::substr($this->code, -2, 2);
     }
 
-    public function getStartTimeAttribute()
+    public function getStartTimeAttribute(): string
     {
-        return Str::substr($this->code, -15, 10);
+        $time = Str::substr($this->code, -15, 10);
+        if (is_numeric($time)) {
+            return $time;
+        }
+        return 0;
+    }
+
+    public function getRemainingSeatsAttribute(): int
+    {
+        return $this->bus_type->seat_quantity - ($this->booked_seats + $this->reserved_seats);
     }
 }
