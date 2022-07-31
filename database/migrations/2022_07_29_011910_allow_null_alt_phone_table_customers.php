@@ -13,9 +13,9 @@ class AllowNullAltPhoneTableCustomers extends Migration
      */
     public function up()
     {
-        Schema::table('customers', function (Blueprint $table) {
-            $table->string('alt_phone', 20)->nullable()->change();
-        });
+        // Schema::table('customers', function (Blueprint $table) {
+        //     $table->string('alt_phone', 20)->nullable()->change();
+        // });
     }
 
     /**
@@ -25,8 +25,8 @@ class AllowNullAltPhoneTableCustomers extends Migration
      */
     public function down()
     {
-        Schema::table('customers', function (Blueprint $table) {
-            $table->string('alt_phone', 20)->nullable(false)->change();
-        });
+        // Schema::table('customers', function (Blueprint $table) {
+        //     $table->string('alt_phone', 20)->nullable(false)->change();
+        // });
     }
 }
