@@ -105,7 +105,7 @@ class RouteHourController extends Controller
                     return $this->_getRouteHours($from_location->id, $request->input('to_id'), $request->input('bus_type_id'), $pickup_date);
                 }
             }
-            return null;
+            return new \stdClass();
         }
 
         return $route_hours;

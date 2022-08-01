@@ -84,7 +84,6 @@ var webApp = function() {
         // Initialize DatePicker
         $('.input-datepicker').datepicker().on('changeDate', function(e) {
             const inputElm = $(e.target).find('input');
-            inputElm.trigger('change');
             // Create native event
             const event = new Event('change');
             // Dispatch the event on "native" element

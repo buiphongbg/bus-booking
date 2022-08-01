@@ -3,11 +3,7 @@ $(document).ready(function() {
         loadToLocations();
     });
 
-    $('#to-select-chosen').change(function() {
-        loadRouteHours();
-    });
-
-    $('[name=pickup_date]').change(function () {
+    $('#to-select-chosen, [name=pickup_date], #bus-select-chosen').change(function() {
         loadRouteHours();
     });
 
@@ -54,7 +50,7 @@ $(document).ready(function() {
         }
     });
 
-    $('.can-check-price-input').on('change', function () {
+    $(document).on('change', '.can-check-price-input', function () {
         let busTypeId = $('[name=bus_type_id]').val();
         let pickupDate = $('[name=pickup_date]').val();
         let pickupHour = $('[name=route_hour_id]').val();
@@ -385,7 +381,7 @@ function loadRouteHours() {
             type : 'POST',
             dataType : 'json',
             success : function(result) {
-                if (null != result) {
+                if (null != result && !$.isEmptyObject(result)) {
                     $('#hour-select-choosen').empty();
                     for (const [hour, value] of Object.entries(result)) {
                         $('#hour-select-choosen').append($('<option>', {
@@ -394,7 +390,11 @@ function loadRouteHours() {
                         }));
                     }
                     $('#hour-select-choosen').trigger('change');
+                } else {
+                    $('#hour-select-choosen').html('<option value="">Không có chuyến xe nào</option>');
                 }
+            }, error: function (res) {
+                console.log(res);
             }
         });
     }

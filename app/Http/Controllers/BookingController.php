@@ -65,6 +65,12 @@ class BookingController extends Controller
             if (!empty($request->input('agent_code'))) {
                 /** @var Agent $agent */
                 $agent = Agent::where('code', $request->agent_code)->first();
+                if (empty($agent)) {
+                    return [
+                        'success' => false,
+                        'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                    ];
+                }
                 session(['booking_agent_id' => $agent->id]);
 
                 [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request, $agent->id);
@@ -194,7 +200,7 @@ class BookingController extends Controller
     public function checkPrice(CheckPriceRequest $request): array
     {
         $route_hour_ids = explode('|', $request->route_hour_id);
-        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->where('bus_type_id', $request->bus_type_id)->get();
         $apply_prices = $route_hours->map(function ($route_hour) {
             /** @var RouteHour $route_hour */
             return $route_hour->price;
