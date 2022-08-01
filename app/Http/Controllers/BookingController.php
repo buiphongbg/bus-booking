@@ -117,7 +117,7 @@ class BookingController extends Controller
 
         /** @var BusOrderDetail $pending_booking */
         $pending_booking = $booked_seats->where('created_by', session('booking_agent_id'))
-            ->where('seat_status', 'confirm')->first();
+            ->where('seat_status', '<>', 'confirm')->first();
         if (!empty($pending_booking)) {
             $current_booking_code = $pending_booking->customer_book->code;
         } else {
