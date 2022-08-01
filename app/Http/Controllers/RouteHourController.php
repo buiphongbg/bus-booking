@@ -37,7 +37,8 @@ class RouteHourController extends Controller
     {
         return [
             'success' => true,
-            'route_hours' => RouteHour::where('route_id', $request->input('route_id'))->get()->keyBy('id')
+            'route_hours' => RouteHour::where('route_id', $request->input('route_id'))
+                ->orderBy('hour')->get()
         ];
     }
 
