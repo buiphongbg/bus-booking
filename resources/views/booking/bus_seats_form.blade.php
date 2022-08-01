@@ -1,5 +1,34 @@
 <div class="row">
     <div class="col-md-8">
+        <div class="bus-booking-info">
+            <div class="row">
+                <div class="col-md-2">
+                    {{ __('Ngày:') }}
+                    <strong id="bus-order-start-date" class="bus-order-info"></strong>
+                </div>
+                <div class="col-md-5">
+                    {{ __('Tuyến:') }}
+                    <strong id="bus-order-route" class="bus-order-info"></strong>
+                </div>
+                <div class="col-md-3">
+                    {{ __('Khởi hành:') }}
+                    <strong id="bus-order-start-time" class="bus-order-info"></strong>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-2">
+                    {{ __('Đã bán:') }}
+                    <strong id="bus-order-seat-complete" class="bus-order-info text-primary"></strong>
+                </div>
+
+                <div class="col-md-5">
+                    {{ __('Giữ chỗ:') }}
+                    <strong id="bus-order-seat-confirm" class="bus-order-info mr-10"></strong>
+                    {{ __('Còn trống:') }}
+                    <strong id="bus-order-seat-remaining" class="bus-order-info text-danger"></strong>
+                </div>
+            </div>
+        </div>
         <div class="order-item" id="booking-order-{{ $bus_order->code }}" data-midpoint-count="{{ $bus_order->route->midpoint_count }}">
             <h3>Xe ({{ $bus_order->route->from_location->name ?? '' }} - {{ $bus_order->route->to_location->name ?? '' }})</h3>
             <input type="hidden" name="bus_order_code" value="{{ $bus_order->code }}">

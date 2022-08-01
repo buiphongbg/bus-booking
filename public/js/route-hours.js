@@ -32,10 +32,11 @@ createApp({
             const currApp = this;
             const wrapperElm = $(event.target).closest('tr');
             const formData = this.getInputsData(wrapperElm);
+            const routeId = wrapperElm.find('[name=route_id]').val();
             $.post('/route-hours', formData, function (res) {
                 if (res.success) {
-                    wrapperElm.find('input').val('');
-                    currApp.routeHours[res.route_hour.route_id][res.route_hour.id] = res.route_hour;
+                    wrapperElm.find('input.form-control, [type=checkbox]').val('');
+                    currApp.loadRouteHours(routeId);
                 }
             });
         },
@@ -67,8 +68,8 @@ createApp({
                 data: formData,
                 success: function (res) {
                     if (res.success) {
+                        currApp.loadRouteHours(res.route_hour.route_id);
                         currApp.cancelEditRouteHour(routeHourId, event);
-                        currApp.routeHours[res.route_hour.route_id][res.route_hour.id] = res.route_hour;
                     }
                 }, error: function () {
 
@@ -83,7 +84,8 @@ createApp({
                     type: 'DELETE',
                     success: function (res) {
                         if (res.success) {
-                            delete currApp.routeHours[res.route_id][routeHourId];
+                            currApp.routeHours[res.route_id] = currApp.routeHours[res.route_id].
+                                filter(item => item.id !== routeHourId);
                         }
                     }, error: function () {
 

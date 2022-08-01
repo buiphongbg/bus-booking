@@ -206,5 +206,5 @@
 
 @push('scripts')
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/route-hours.js') }}"></script>
+    <script src="{{ asset('js/route-hours.js?v=1.0.1') }}"></script>
 @endpush

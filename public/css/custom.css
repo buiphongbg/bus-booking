@@ -4,6 +4,9 @@
 .mt-10 {
     margin-top: 10px;
 }
+.mr-10 {
+    margin-right: 10px;
+}
 .d-inline {
     display: inline-block;
 }
@@ -86,4 +89,13 @@
     color: #000;
     font-weight: bold;
     font-size: 18px;
+}
+#bus-layout .bus-booking-info {
+    padding: 5px;
+    background: #ffe124;
+}
+#bus-layout .bus-booking-info.fixed {
+    position: fixed;
+    top: 0;
+    z-index: 999;
 }

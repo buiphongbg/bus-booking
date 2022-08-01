@@ -225,12 +225,23 @@ class BookingController extends Controller
 
     public function getSeatInfo(Request $request): array
     {
+        /** @var ListBusOrder $bus_order */
         $bus_order = ListBusOrder::where('code', $request->order_code)->first();
         if (!empty($bus_order)) {
             $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->input('seat_ids', []));
             return [
                 'success' => true,
-                'seat_info' => $seat_info
+                'seat_info' => $seat_info,
+                'bus_info' => [
+                    'start_date' => Carbon::parse($bus_order->date_to_start)->format('d/m/Y'),
+                    'route' => $bus_order->route->name,
+                    'start_time' => Carbon::createFromTimestamp($bus_order->start_time)->format('H:i'),
+                    'seat_statistic' => [
+                        'complete' => $bus_order->booked_seats,
+                        'confirm' => $bus_order->reserved_seats,
+                        'remaining' => $bus_order->remaining_seats
+                    ]
+                ]
             ];
         } else {
             return [
