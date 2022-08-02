@@ -502,19 +502,24 @@ class BookingService
 
     public function getParentRouteHour(RouteHour $route_hour, Route $parent_route = null)
     {
-        $list_hours = RouteHour::where('route_id', $route_hour->route_id)->orderBy('hour')->pluck('hour')->toArray();
+        if (empty($parent_route) && !empty($route_hour->origin_route_id) && $route_hour->origin_route_id != $route_hour->route_id) {
+            $list_hours = RouteHour::where([
+                'route_id' => $route_hour->route_id,
+                'bus_type_id' => $route_hour->bus_type_id
+            ])->orderBy('hour')->pluck('hour')->toArray();
 
-        if (empty($parent_route) && !empty($route_hour->origin_route_id)) {
             $parent_route = Route::find($route_hour->origin_route_id);
-        }
-
-        if (!empty($parent_route)) {
-            $parent_route_hours = RouteHour::where('route_id', $parent_route->id)
-                ->with('route', 'route.from_location', 'route.to_location')
-                ->orderBy('hour')->get();
-            $hour_index = array_search($route_hour->hour, $list_hours, true);
-            if ($hour_index >= 0) {
-                return $parent_route_hours[$hour_index];
+            if (!empty($parent_route)) {
+                $parent_route_hours = RouteHour::where([
+                        'route_id' => $parent_route->id,
+                        'bus_type_id' => $route_hour->bus_type_id
+                    ])
+                    ->with('route', 'route.from_location', 'route.to_location')
+                    ->orderBy('hour')->get();
+                $hour_index = array_search($route_hour->hour, $list_hours, true);
+                if ($hour_index >= 0) {
+                    return $parent_route_hours[$hour_index];
+                }
             }
         }
         return null;
@@ -524,28 +529,23 @@ class BookingService
     {
         /** @var RouteHour $parent_route_hour */
         $parent_route_hour = $this->getParentRouteHour($route_hour);
-
-        $list_bus = [$parent_route_hour];
-        if ($route_hour->quantity > 1) {
-            if ($parent_route_hour->quantity > 1) {
+        $list_bus = [];
+        if (!empty($parent_route_hour)) {
+            $list_bus[] = $parent_route_hour;
+        }
+        if ($route_hour->quantity > 0) {
+            if (!empty($parent_route_hour) && $parent_route_hour->quantity > 0) {
                 $remaining = $parent_route_hour->quantity;
-                while ($remaining > 1) {
+                while ($remaining > 0) {
                     $list_bus[] = $parent_route_hour;
                     $remaining--;
                 }
-                if ($route_hour->quantity > $parent_route_hour->quantity) {
-                    $remaining = $route_hour->quantity - $parent_route_hour->quantity;
-                    while ($remaining > 1) {
-                        $list_bus[] = $route_hour;
-                        $remaining--;
-                    }
-                }
-            } else {
-                $remaining = $route_hour->quantity;
-                while ($remaining > 1) {
-                    $list_bus[] = $route_hour;
-                    $remaining--;
-                }
+            }
+            // Add bus of sub-route
+            $remaining = $route_hour->quantity;
+            while ($remaining > 0) {
+                $list_bus[] = $route_hour;
+                $remaining--;
             }
         }
 
@@ -568,11 +568,13 @@ class BookingService
                 $hour = $hours->pluck('hour')->toArray()[$time_index] ?? '';
                 /** @var RouteHour $route_hour */
                 $route_hour = $hours->where('hour', $hour)->first();
-                $locations[$route_hour->route->from] = [
-                    'location_id' => $route_hour->route->from,
-                    'location_name' => $route_hour->route->from_location->name,
-                    'hour' => $hour
-                ];
+                if (!empty($route_hour)) {
+                    $locations[$route_hour->route->from] = [
+                        'location_id' => $route_hour->route->from,
+                        'location_name' => $route_hour->route->from_location->name,
+                        'hour' => $hour
+                    ];
+                }
             }
             // Add last location
             $locations[$bus_order->route->to] = [

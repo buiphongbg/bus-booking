@@ -297,7 +297,7 @@ function checkSeatInfo(bookingCode) {
         order_code: bookingCode,
         seat_ids: bookedSeatIds
     }, function (res) {
-        if (res.seat_info.booked_route) {
+        if (res.seat_info && res.seat_info.booked_route) {
             let totalMidpointCount = $('.order-item').data('midpoint-count');
             let tableContent = $('.list-booked-seats-info tbody');
             tableContent.html('');
