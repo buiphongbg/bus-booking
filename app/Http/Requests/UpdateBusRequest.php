@@ -13,7 +13,7 @@ class UpdateBusRequest extends FormRequest
      */
     public function authorize()
     {
-        return false;
+        return true;
     }
 
     /**
@@ -24,7 +24,14 @@ class UpdateBusRequest extends FormRequest
     public function rules()
     {
         return [
-            //
+            'plate_number'  => 'required',
+            'registration'  => 'required', 
+            'exp'           => 'required', 
+            'last_location' => 'required', 
+            'bus_type_id'   => 'required', 
+            'work_status'   => '', 
+            'status'        => '', 
+            'created_by'    => ''
         ];
     }
 }

@@ -12,7 +12,7 @@
         <!-- END Navigation info -->
         <div class="page-header page-header-top">
             <div class="text-right">
-                <a href="{{ route('bus.create') }}" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> {{ __('Add More Bus Driver') }}</a>
+                <a href="{{ route('bus.create') }}" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> {{ __('Add More Bus') }}</a>
             </div>
         </div>
         <table id="example-datatables" class="table table-striped table-bordered table-hover">

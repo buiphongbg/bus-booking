@@ -695,6 +695,9 @@ select {
 .-mt-px {
   margin-top: -1px;
 }
+.mt-0 {
+  margin-top: 0px;
+}
 .mt-10 {
   margin-top: 2.5rem;
 }
@@ -703,9 +706,6 @@ select {
 }
 .mt-5 {
   margin-top: 1.25rem;
-}
-.mt-0 {
-  margin-top: 0px;
 }
 .mt-6 {
   margin-top: 1.5rem;
