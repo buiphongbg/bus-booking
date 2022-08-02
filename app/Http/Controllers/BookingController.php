@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
-use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
@@ -16,8 +15,8 @@ use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\RouteHour;
 use App\Services\BookingService;
+use App\Services\RouteService;
 use Carbon\Carbon;
-use Cassandra\Custom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -25,10 +24,13 @@ use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
+    protected $routeService;
     protected $bookingService;
 
-    public function __construct(BookingService $bookingService)
+    public function __construct(RouteService $routeService,
+                                BookingService $bookingService)
     {
+        $this->routeService = $routeService;
         $this->bookingService = $bookingService;
     }
 
