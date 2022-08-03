@@ -41,7 +41,43 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="customer-email">{{ __('Email') }} (*)</label>
+                    <label class="control-label col-md-2" for="customer-email">{{ __('Email') }}</label>
+                    <div class="col-md-3">
+                        <input type="text" id="customer-email" name="email" class="form-control input-sm">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="customer-dob">{{ __('Ngày sinh') }}</label>
+                    <div class="col-md-3">
+                        <input type="text" id="customer-dob" name="dob" class="form-control input-sm">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="customer-id">{{ __('ID') }}</label>
+                    <div class="col-md-3">
+                        <input type="text" id="customer-id" name="identity_number" class="form-control input-sm">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="customer-booked-count">{{ __('Điểm tích lũy hiện có') }} (*)</label>
+                    <div class="col-md-3">
+                        <input type="number" id="customer-booked-count" name="email" class="form-control input-sm" required>
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="customer-email">{{ __('VIP code') }}</label>
                     <div class="col-md-3">
                         <input type="text" id="customer-email" name="email" class="form-control input-sm" required>
                     </div>

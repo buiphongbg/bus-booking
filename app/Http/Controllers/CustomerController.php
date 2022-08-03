@@ -13,10 +13,11 @@ class CustomerController extends Controller
         //$this->middleware('role_or_permission:admin|customers.index');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $customers = Customer::paginate(15);
-        return view('customer.listing', compact('customers'));
+        $limit = $request->input('limit', 15);
+        $customers = Customer::paginate($limit);
+        return view('customer.listing', compact('customers', 'limit'));
     }
 
     public function create()
@@ -77,6 +78,14 @@ class CustomerController extends Controller
     public function show()
     {
 
+    }
+
+    public function generateVIPCode(Customer $customer)
+    {
+        if (empty($customer->vip_number)) {
+            return date('dmY') . (str_pad($customer->id, 6, '0', STR_PAD_LEFT));
+        }
+        return false;
     }
 
     public function getDataForAutoComplete(Request $request): array

@@ -18,24 +18,41 @@
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="cell-small text-center hidden-xs hidden-sm">#</th>
-                    <th><i class="fa fa-user"></i> {{ __('Name') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Phone') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Email') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Vip number') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Booked count') }}</th>
+                    <th class="cell-small text-center">{{ __('STT') }}</th>
+                    <th class="cell-small text-center">{{ __('Customer ID') }}</th>
+                    <th>{{ __('Họ Tên') }}</th>
+                    <th>{{ __('Ngày sinh') }}</th>
+                    <th>{{ __('ID') }}</th>
+                    <th>{{ __('Số ĐT') }}</th>
+                    <th>{{ __('VIP code') }}</th>
+                    <th>{{ __('Total VIP Score') }}</th>
+                    <th>{{ __('Current VIP Score') }}</th>
+                    <th>{{ __('Number of Offers') }}</th>
+                    <th>{{ __('Recent order date') }}</th>
+                    <th>{{ __('Recent # of booked') }}</th>
+                    <th>{{ __('Recent Trip') }}</th>
+                    <th>{{ __('Recent Act') }}</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($customers as $customer)
+                @foreach($customers as $index => $customer)
+                    @php($index = (request('page', 1) - 1) * $limit + 1 + $index)
                     <tr>
-                        <td class="text-center hidden-xs hidden-sm">{{ $customer->id }}</td>
+                        <td>{{ $index }}</td>
+                        <td>{{ $customer->id }}</td>
                         <td>{{ $customer->name }}</td>
+                        <td>{{ $customer->dob }}</td>
+                        <td>{{ $customer->identity_number }}</td>
                         <td>{{ $customer->phone }}</td>
-                        <td>{{ $customer->email }}</td>
                         <td>{{ $customer->vip_number }}</td>
                         <td>{{ $customer->booked_count }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('customers.edit', $customer) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
