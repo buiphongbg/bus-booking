@@ -234,8 +234,8 @@ class BookingService
             } else {
                 DB::rollBack();
                 return [
-                    'success' => false,
-                    'message' => __('Cannot cancel booking')
+                    'success' => true,
+                    'message' => __('Seat already cancelled')
                 ];
             }
         } catch (\Exception $exception) {

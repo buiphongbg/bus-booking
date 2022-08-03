@@ -252,6 +252,9 @@ function initSubscriber(bookingCode) {
         })
         .listen('.booking.cancelled', (data) => {
             console.log('Booking cancelled.', data);
+            if (data.reason && data.reason === 'hold_timeout') {
+                alert('The seat ' + data.seat_id + ' selected too long');
+            }
             removeBookedSeat(data.seat_id, data.book_detail_id);
         });
 }
