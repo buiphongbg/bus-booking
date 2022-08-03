@@ -35,6 +35,13 @@ use Illuminate\Support\Collection;
 
 class BookingService
 {
+    protected $routeService;
+
+    public function __construct(RouteService $routeService)
+    {
+        $this->routeService = $routeService;
+    }
+
     public function getOrder(GetBookingOrderRequest $request, int $agent_id): array
     {
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
@@ -105,8 +112,8 @@ class BookingService
     public function checkHoliday(string $check_date)
     {
         return Cache::remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {
-            return Holiday::where('start_date', '>=', $check_date)
-                ->where('end_date', '<=', $check_date)->first();
+            return Holiday::where('start_date', '<=', $check_date)
+                ->where('end_date', '>=', $check_date)->first();
         });
     }
 
@@ -227,8 +234,8 @@ class BookingService
             } else {
                 DB::rollBack();
                 return [
-                    'success' => false,
-                    'message' => __('Cannot cancel booking')
+                    'success' => true,
+                    'message' => __('Seat already cancelled')
                 ];
             }
         } catch (\Exception $exception) {
@@ -500,22 +507,40 @@ class BookingService
         return $query->get();
     }
 
-    public function getParentRouteHour(RouteHour $route_hour, Route $parent_route = null)
+    public function getParentRouteHour(RouteHour $route_hour)
     {
-        $list_hours = RouteHour::where('route_id', $route_hour->route_id)->orderBy('hour')->pluck('hour')->toArray();
-
-        if (empty($parent_route) && !empty($route_hour->origin_route_id)) {
+        if (!empty($route_hour->origin_route_id) && $route_hour->origin_route_id != $route_hour->route_id) {
+            /** @var Route $parent_route */
             $parent_route = Route::find($route_hour->origin_route_id);
-        }
+            if ($route_hour->route->from != $parent_route->from) {
+                /** @var Route $check_route */
+                $check_route = Route::where([
+                    'parent' => $parent_route->id,
+                    'from' => $parent_route->from,
+                    'to' => $route_hour->route->from
+                ])->first();
+                $parent_route_id = $parent_route->id;
+                if (!empty($check_route)) {
+                    $seconds = Carbon::parse($check_route->timer)->secondsSinceMidnight();
+                } else {
+                    $routes = Route::where([
+                        'parent' => $parent_route->id,
+                    ])->get();
+                    [$seconds, $parent_route_id] = $this->_getTimerFromStart($route_hour->route->from, $routes, $parent_route);
+                }
+                $parent_hour = Carbon::parse($route_hour->hour)
+                    ->subSeconds($seconds)->toTimeString();
 
-        if (!empty($parent_route)) {
-            $parent_route_hours = RouteHour::where('route_id', $parent_route->id)
-                ->with('route', 'route.from_location', 'route.to_location')
-                ->orderBy('hour')->get();
-            $hour_index = array_search($route_hour->hour, $list_hours, true);
-            if ($hour_index >= 0) {
-                return $parent_route_hours[$hour_index];
+                if (!empty($parent_hour)) {
+                    return RouteHour::where([
+                        'route_id' => $parent_route_id,
+                        'bus_type_id' => $route_hour->bus_type_id,
+                        'hour' => $parent_hour
+                    ])->first();
+                }
             }
+
+
         }
         return null;
     }
@@ -524,28 +549,23 @@ class BookingService
     {
         /** @var RouteHour $parent_route_hour */
         $parent_route_hour = $this->getParentRouteHour($route_hour);
-
-        $list_bus = [$parent_route_hour];
-        if ($route_hour->quantity > 1) {
-            if ($parent_route_hour->quantity > 1) {
+        $list_bus = [];
+        if (!empty($parent_route_hour)) {
+            $list_bus[] = $parent_route_hour;
+        }
+        if ($route_hour->quantity > 0) {
+            if (!empty($parent_route_hour) && $parent_route_hour->quantity > 0) {
                 $remaining = $parent_route_hour->quantity;
-                while ($remaining > 1) {
+                while ($remaining > 0) {
                     $list_bus[] = $parent_route_hour;
                     $remaining--;
                 }
-                if ($route_hour->quantity > $parent_route_hour->quantity) {
-                    $remaining = $route_hour->quantity - $parent_route_hour->quantity;
-                    while ($remaining > 1) {
-                        $list_bus[] = $route_hour;
-                        $remaining--;
-                    }
-                }
-            } else {
-                $remaining = $route_hour->quantity;
-                while ($remaining > 1) {
-                    $list_bus[] = $route_hour;
-                    $remaining--;
-                }
+            }
+            // Add bus of sub-route
+            $remaining = $route_hour->quantity;
+            while ($remaining > 0) {
+                $list_bus[] = $route_hour;
+                $remaining--;
             }
         }
 
@@ -568,11 +588,13 @@ class BookingService
                 $hour = $hours->pluck('hour')->toArray()[$time_index] ?? '';
                 /** @var RouteHour $route_hour */
                 $route_hour = $hours->where('hour', $hour)->first();
-                $locations[$route_hour->route->from] = [
-                    'location_id' => $route_hour->route->from,
-                    'location_name' => $route_hour->route->from_location->name,
-                    'hour' => $hour
-                ];
+                if (!empty($route_hour)) {
+                    $locations[$route_hour->route->from] = [
+                        'location_id' => $route_hour->route->from,
+                        'location_name' => $route_hour->route->from_location->name,
+                        'hour' => $hour
+                    ];
+                }
             }
             // Add last location
             $locations[$bus_order->route->to] = [
@@ -768,8 +790,24 @@ class BookingService
         return true;
     }
 
-    private function __makeBooking(ListBusOrder $bus_order, array $seat_ids, Customer $customer)
+    private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
     {
-
+        /** @var Route $prevRoute */
+        $prevRoute = $availableRoutes->where('parent', $parentRoute->id)
+            ->where('to', $checkLocationId)->first();
+        $timer = 0;
+        $from_route_id = 0;
+        if (!empty($prevRoute)) {
+            $timer = Carbon::parse($prevRoute->timer)->secondsSinceMidnight();
+            $from_route_id = $prevRoute->id;
+            if ($prevRoute->from != $parentRoute->from) {
+                [$sub_timer, $sub_from_route_id] = $this->_getTimerFromStart($prevRoute->from, $availableRoutes, $parentRoute);
+                $timer += $sub_timer;
+                if (!empty($sub_from_route_id)) {
+                    $from_route_id = $sub_from_route_id;
+                }
+            }
+        }
+        return [$timer, $from_route_id];
     }
 }

@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
-use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
@@ -16,8 +15,8 @@ use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\RouteHour;
 use App\Services\BookingService;
+use App\Services\RouteService;
 use Carbon\Carbon;
-use Cassandra\Custom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -25,10 +24,13 @@ use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
+    protected $routeService;
     protected $bookingService;
 
-    public function __construct(BookingService $bookingService)
+    public function __construct(RouteService $routeService,
+                                BookingService $bookingService)
     {
+        $this->routeService = $routeService;
         $this->bookingService = $bookingService;
     }
 
@@ -65,6 +67,12 @@ class BookingController extends Controller
             if (!empty($request->input('agent_code'))) {
                 /** @var Agent $agent */
                 $agent = Agent::where('code', $request->agent_code)->first();
+                if (empty($agent)) {
+                    return [
+                        'success' => false,
+                        'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                    ];
+                }
                 session(['booking_agent_id' => $agent->id]);
 
                 [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request, $agent->id);
@@ -111,7 +119,7 @@ class BookingController extends Controller
 
         /** @var BusOrderDetail $pending_booking */
         $pending_booking = $booked_seats->where('created_by', session('booking_agent_id'))
-            ->where('seat_status', 'confirm')->first();
+            ->where('seat_status', '<>', 'confirm')->first();
         if (!empty($pending_booking)) {
             $current_booking_code = $pending_booking->customer_book->code;
         } else {
@@ -194,7 +202,7 @@ class BookingController extends Controller
     public function checkPrice(CheckPriceRequest $request): array
     {
         $route_hour_ids = explode('|', $request->route_hour_id);
-        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->where('bus_type_id', $request->bus_type_id)->get();
         $apply_prices = $route_hours->map(function ($route_hour) {
             /** @var RouteHour $route_hour */
             return $route_hour->price;

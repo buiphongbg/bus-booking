@@ -3,11 +3,7 @@ $(document).ready(function() {
         loadToLocations();
     });
 
-    $('#to-select-chosen').change(function() {
-        loadRouteHours();
-    });
-
-    $('[name=pickup_date]').change(function () {
+    $('#to-select-chosen, [name=pickup_date], #bus-select-chosen').change(function() {
         loadRouteHours();
     });
 
@@ -54,7 +50,7 @@ $(document).ready(function() {
         }
     });
 
-    $('.can-check-price-input').on('change', function () {
+    $(document).on('change', '.can-check-price-input', function () {
         let busTypeId = $('[name=bus_type_id]').val();
         let pickupDate = $('[name=pickup_date]').val();
         let pickupHour = $('[name=route_hour_id]').val();
@@ -256,6 +252,9 @@ function initSubscriber(bookingCode) {
         })
         .listen('.booking.cancelled', (data) => {
             console.log('Booking cancelled.', data);
+            if (data.reason && data.reason === 'hold_timeout') {
+                alert('The seat ' + data.seat_id + ' selected too long');
+            }
             removeBookedSeat(data.seat_id, data.book_detail_id);
         });
 }
@@ -301,7 +300,7 @@ function checkSeatInfo(bookingCode) {
         order_code: bookingCode,
         seat_ids: bookedSeatIds
     }, function (res) {
-        if (res.seat_info.booked_route) {
+        if (res.seat_info && res.seat_info.booked_route) {
             let totalMidpointCount = $('.order-item').data('midpoint-count');
             let tableContent = $('.list-booked-seats-info tbody');
             tableContent.html('');
@@ -385,7 +384,7 @@ function loadRouteHours() {
             type : 'POST',
             dataType : 'json',
             success : function(result) {
-                if (null != result) {
+                if (null != result && !$.isEmptyObject(result)) {
                     $('#hour-select-choosen').empty();
                     for (const [hour, value] of Object.entries(result)) {
                         $('#hour-select-choosen').append($('<option>', {
@@ -394,7 +393,11 @@ function loadRouteHours() {
                         }));
                     }
                     $('#hour-select-choosen').trigger('change');
+                } else {
+                    $('#hour-select-choosen').html('<option value="">Không có chuyến xe nào</option>');
                 }
+            }, error: function (res) {
+                console.log(res);
             }
         });
     }
