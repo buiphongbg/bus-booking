@@ -250,6 +250,9 @@ class BookingService
 
     public function confirmBooking(ConfirmBookingRequest $request): array
     {
+        Log::debug('[ConfirmBooking]', [
+            'request' => $request->input()
+        ]);
         $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
         if ($order_details->where('created_by', '<>', session('booking_agent_id'))->count() > 0) {
             return [
@@ -332,6 +335,19 @@ class BookingService
                 'success' => false,
                 'message' => __('Đã có lỗi xảy ra, vui lòng thử lại.')
             ];
+        }
+
+        try {
+            $booking_codes = session('booking_codes');
+            Log::debug('[ConfirmBooking] list booking codes:', [
+                'booking_codes' => $booking_codes
+            ]);
+            unset($booking_codes[$customer_book->bus_order->code]);
+            session(['booking_codes' => $booking_codes]);
+        } catch (\Exception $exception) {
+            Log::error('[ConfirmBooking] Clear booking codes in session failed.', [
+                'message' => $exception->getMessage()
+            ]);
         }
 
         return [

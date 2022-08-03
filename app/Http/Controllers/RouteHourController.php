@@ -129,11 +129,7 @@ class RouteHourController extends Controller
                         ->orWhere('is_holiday', null);
                 });
             } else {
-                $query->where(function ($query) {
-                    $query->where('is_holiday', 1)
-                        ->orWhere('is_holiday', 0)
-                        ->orWhere('is_holiday', null);
-                });
+                $query->where('is_holiday', 1);
             }
             $route_hours = $query->orderBy('hour')
                 ->get()->groupBy('hour');
