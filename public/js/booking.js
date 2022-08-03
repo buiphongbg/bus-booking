@@ -157,11 +157,7 @@ function cancelBooking(orderDetailId, orderCode) {
         success: function (res) {
             formWrapper.waitMe('hide');
             if (res.success) {
-                seatItem.attr('data-status', '').attr('data-book-id', '').removeClass('booked-item');
-                seatItem.find('input').remove();
-                if (orderCode) {
-                    checkSeatInfo(orderCode);
-                }
+                removeBookedSeat(orderDetailId);
             } else {
                 alert(res.message);
             }
@@ -236,7 +232,7 @@ function updateSeatStatus(seatId, status, bookId, orderCode) {
     checkCanMakeConfirm();
 }
 
-function removeBookedSeat(seatId, bookId) {
+function removeBookedSeat(bookId) {
     let seatItem = $('.seat-item[data-book-id="' + bookId + '"]');
     seatItem.attr('data-status', '').attr('data-book-id', '');
     seatItem.removeClass('booked-item hold').addClass('available');
@@ -255,7 +251,7 @@ function initSubscriber(bookingCode) {
             if (data.reason && data.reason === 'hold_timeout') {
                 alert('The seat ' + data.seat_id + ' selected too long');
             }
-            removeBookedSeat(data.seat_id, data.book_detail_id);
+            removeBookedSeat(data.book_detail_id);
         });
 }
 
