@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Class Route
@@ -14,21 +15,28 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $parent
  * @property int $from
  * @property int $to
+ * @property string $timer
  * @property string $name
  * @property int $midpoint_count
  * @property Route $parent_route
  * @property Location $from_location
  * @property Location $to_location
+ * @property Route[] $child_routes
  */
 class Route extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['from', 'to', 'parent', 'midpoint_count', 'name'];
+    protected $fillable = ['from', 'to', 'parent', 'name', 'timer'];
 
-    public function parent_route()
+    public function parent_route(): BelongsTo
     {
         return $this->belongsTo(Route::class, 'parent');
+    }
+
+    public function child_routes(): HasMany
+    {
+        return $this->hasMany(Route::class, 'parent');
     }
 
     public function from_location(): BelongsTo
@@ -65,5 +73,10 @@ class Route extends Model
     public function getNameAttribute(): string
     {
         return $this->from_location->name . ' - ' . $this->to_location->name;
+    }
+
+    public function getMidpointCountAttribute()
+    {
+        return abs($this->from_location->loc_id - $this->to_location->loc_id);
     }
 }

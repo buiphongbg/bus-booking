@@ -51,9 +51,9 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="to-select-chosen">{{ __('Midpoint count') }} (*)</label>
+                    <label class="control-label col-md-2" for="to-select-chosen">{{ __('Timer') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="number" class="form-control" min="1" step="1" name="midpoint_count" value="{{ $route->midpoint_count }}">
+                        <input type="text" class="form-control" name="timer" value="{{ $route->timer }}">
                     </div>
                     <div class="col-md-7">
 
@@ -82,3 +82,11 @@
         </form>
     </div>
 @stop
+@push('scripts')
+    <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
+    <script>
+        $(document).ready(function () {
+            $('[name=timer]').inputmask("99:99");
+        });
+    </script>
+@endpush

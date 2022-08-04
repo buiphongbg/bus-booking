@@ -19,6 +19,9 @@ class BookingCancelled implements ShouldBroadcast
     public $book_detail_id;
     public $seat_id;
     public $status;
+    public $order_id;
+    public $last_status;
+    public $reason;
     protected $booking_code;
 
     /**
@@ -26,11 +29,14 @@ class BookingCancelled implements ShouldBroadcast
      *
      * @return void
      */
-    public function __construct(BusOrderDetail $bus_order_detail)
+    public function __construct(BusOrderDetail $bus_order_detail, $last_status, string $reason = null)
     {
         $this->book_detail_id = $bus_order_detail->id;
         $this->seat_id = $bus_order_detail->seat_id;
         $this->status = $bus_order_detail->seat_status;
+        $this->order_id = $bus_order_detail->bus_order_id;
+        $this->last_status = $last_status;
+        $this->reason = $reason;
         $this->booking_code = $bus_order_detail->bus_order->booking_code;
     }
 

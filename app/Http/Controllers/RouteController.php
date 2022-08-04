@@ -40,7 +40,7 @@ class RouteController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $route_data = $request->only(['from', 'to', 'parent', 'midpoint_count']);
+            $route_data = $request->only(['from', 'to', 'parent', 'timer']);
             $route = new Route($route_data);
             $route->save();
             event(new RouteUpdated($route));
@@ -67,7 +67,7 @@ class RouteController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $update_data = $request->only(['from', 'to', 'parent', 'midpoint_count']);
+            $update_data = $request->only(['from', 'to', 'parent', 'timer']);
             $route->update($update_data);
             event(new RouteUpdated($route));
             return redirect(route('routes.index', ['parent' => $route->parent]));

@@ -21,6 +21,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $booking_code
  * @property array $booking_seats_info
  * @property string $start_time
+ * @property string $bus_index
+ * @property int $booked_seats
+ * @property int $reserved_seats
+ * @property int $remaining_seats
  * @property Route $route
  * @property BusType $bus_type
  * @property BusOrderDetail[] $order_details
@@ -31,7 +35,7 @@ class ListBusOrder extends Model
 
     protected $fillable = [
         'code', 'route_id', 'bus_type_id', 'date_to_start', 'pos_midpoint', 'quantity',
-        'created_by','status'
+        'created_by', 'status', 'booked_seats', 'reserved_seats'
     ];
 
     public function route(): BelongsTo
@@ -59,8 +63,22 @@ class ListBusOrder extends Model
         return Str::substr($this->code, 0, -2);
     }
 
-    public function getStartTimeAttribute()
+    public function getBusIndexAttribute(): string
     {
-        return Str::substr($this->code, -15, 10);
+        return Str::substr($this->code, -2, 2);
+    }
+
+    public function getStartTimeAttribute(): string
+    {
+        $time = Str::substr($this->code, -15, 10);
+        if (is_numeric($time)) {
+            return $time;
+        }
+        return 0;
+    }
+
+    public function getRemainingSeatsAttribute(): int
+    {
+        return $this->bus_type->seat_quantity - ($this->booked_seats + $this->reserved_seats);
     }
 }

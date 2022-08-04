@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class AddColumnMidpointCountTableRoutes extends Migration
+class AddColumnTimerTableRoutes extends Migration
 {
     /**
      * Run the migrations.
@@ -14,7 +14,7 @@ class AddColumnMidpointCountTableRoutes extends Migration
     public function up()
     {
         Schema::table('routes', function (Blueprint $table) {
-            $table->tinyInteger('midpoint_count', false, true)->default(1)->after('parent');
+            $table->time('timer')->nullable()->after('parent');
         });
     }
 
@@ -26,7 +26,7 @@ class AddColumnMidpointCountTableRoutes extends Migration
     public function down()
     {
         Schema::table('routes', function (Blueprint $table) {
-            $table->dropColumn('midpoint_count');
+            $table->dropColumn('timer');
         });
     }
 }

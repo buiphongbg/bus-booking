@@ -15,6 +15,14 @@ class CreateBusesTable extends Migration
     {
         Schema::create('buses', function (Blueprint $table) {
             $table->id();
+            $table->string('plate_number');
+            $table->date('registration');
+            $table->date('exp');
+            $table->integer('last_location');
+            $table->integer('bus_type_id');
+            $table->enum('work_status', ['maintainance', 'busy', 'free'])->default('free');
+            $table->boolean('status');
+            $table->integer('created_by');
             $table->timestamps();
         });
     }

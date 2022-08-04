@@ -6,27 +6,32 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
-use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
+use App\Models\BusOrderDetail;
 use App\Models\BusType;
+use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
-use App\Models\Location;
-use App\Models\RoutePrice;
+use App\Models\RouteHour;
 use App\Services\BookingService;
+use App\Services\RouteService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
+    protected $routeService;
     protected $bookingService;
 
-    public function __construct(BookingService $bookingService)
+    public function __construct(RouteService $routeService,
+                                BookingService $bookingService)
     {
+        $this->routeService = $routeService;
         $this->bookingService = $bookingService;
     }
 
@@ -63,28 +68,47 @@ class BookingController extends Controller
             if (!empty($request->input('agent_code'))) {
                 /** @var Agent $agent */
                 $agent = Agent::where('code', $request->agent_code)->first();
+                if (empty($agent)) {
+                    return [
+                        'success' => false,
+                        'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                    ];
+                }
                 session(['booking_agent_id' => $agent->id]);
-            }
 
-            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request);
-            if (!empty($error)) {
+                [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request, $agent->id);
+                if (!empty($error)) {
+                    return [
+                        'success' => false,
+                        'message' => $bus_orders['error']
+                    ];
+                }
+
+                if (empty($bus_orders) || $bus_orders->count() == 0) {
+                    return [
+                        'success' => false,
+                        'message' => __('Không tìm thấy xe')
+                    ];
+                }
+
+                $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
+                if (empty($seats_layout)) {
+                    return [
+                        'success' => false,
+                        'message' => __('Lại xe không được hỗ trợ. Không tìm thấy danh sách ghế ngồi.')
+                    ];
+                }
+
+                return [
+                    'list_bus' => View::make('booking.list_bus', compact('bus_orders', 'order_route_hours'))->render(),
+                    'booking_code' => $bus_orders->first()->booking_code
+                ];
+            } else {
                 return [
                     'success' => false,
-                    'message' => $bus_orders['error']
+                    'message' => __('Thiếu thông tin nhân viên đặt vé')
                 ];
             }
-            $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
-            if (empty($seats_layout)) {
-                return [
-                    'success' => false,
-                    'message' => __('Lại xe không được hỗ trợ. Không tìm thấy danh sách ghế ngồi.')
-                ];
-            }
-
-            return [
-                'list_bus' => View::make('booking.list_bus', compact('bus_orders', 'order_route_hours'))->render(),
-                'booking_code' => $bus_orders->first()->booking_code
-            ];
         }
         return [
             'success' => false,
@@ -95,15 +119,26 @@ class BookingController extends Controller
     public function loadSeatLayout(LoadSeatLayoutRequest $request): array
     {
         /** @var ListBusOrder $bus_order */
-        $bus_order = ListBusOrder::where('code', $request->booking_code)->first();
+        $bus_order = ListBusOrder::where('code', $request->booking_code)
+            ->with('route', 'route.from_location', 'route.to_location')->first();
         $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
         $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
         $view = View::make('booking.bus_seats_form', compact(
             'seats_layout', 'bus_order', 'booked_seats'));
 
+        $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
+
+        $customer = null;
+        /*$customer_book = CustomerBookDetail::where('code', $current_booking_code)->first();
+        if (!empty($customer_book)) {
+            $customer = $customer_book->customer;
+        }*/
+
         return [
             'html' => $view->render(),
-            'booking_code' => $request->booking_code
+            'booking_code' => $request->booking_code,
+            'booking_id' => $current_booking_code,
+            'customer' => $customer ?? null
         ];
     }
 
@@ -150,25 +185,13 @@ class BookingController extends Controller
         $result = $this->bookingService->confirmBooking($request);
 
         if ($result['success']) {
-            return [
-                'success' => true
-            ];
-        } else {
-            return [
-                'success' => false,
-                'message' => $result['message']
-            ];
-        }
-    }
-
-    public function confirmPayment(ConfirmPaymentRequest $request): array
-    {
-        $result = $this->bookingService->confirmPayment($request);
-
-        if ($result['success']) {
+            if ($result['status'] == 'complete') {
+                $summary_url = route('booking.summary', ['booking_code' => $result['booking_code']]);
+            }
             return [
                 'success' => true,
-                'summary_url' => route('booking.summary', ['order_code' => $result['order_code'], 'customer_id' => $result['customer_id']])
+                'booking_code' => $result['booking_code'] ?? '',
+                'summary_url' => $summary_url ?? ''
             ];
         } else {
             return [
@@ -180,16 +203,13 @@ class BookingController extends Controller
 
     public function checkPrice(CheckPriceRequest $request): array
     {
-        $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         $route_hour_ids = explode('|', $request->route_hour_id);
-        $apply_prices = [];
-        foreach ($route_hour_ids as $route_hour_id) {
-            /** @var RoutePrice $price */
-            $price = $this->bookingService->getPriceForBookingByRouteHour($route_hour_id, $pickup_date, $request->bus_type_id);
-            if (!empty($price->apply_price)) {
-                $apply_prices[] = $price->apply_price;
-            }
-        }
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->where('bus_type_id', $request->bus_type_id)->get();
+        $apply_prices = $route_hours->map(function ($route_hour) {
+            /** @var RouteHour $route_hour */
+            return $route_hour->price;
+        })->toArray();
+
         return [
             'success' => true,
             'price' => implode(' - ', $apply_prices),
@@ -209,23 +229,50 @@ class BookingController extends Controller
 
     public function summary(Request $request)
     {
-        [$bus_order, $order_details] = $this->bookingService->getBookingInfo($request->input('order_code'), $request->input('customer_id'));
-        $customer = $order_details->first()->customer;
+        [$bus_order, $order_details, $customer] = $this->bookingService->getBookingInfo($request->input('booking_code'));
         return view('booking.summary', compact('bus_order', 'order_details', 'customer'));
     }
 
     public function getSeatInfo(Request $request): array
     {
+        /** @var ListBusOrder $bus_order */
         $bus_order = ListBusOrder::where('code', $request->order_code)->first();
-        $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->seat_ids);
-        return [
-            'success' => true,
-            'seat_info' => $seat_info
-        ];
+        if (!empty($bus_order)) {
+            $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->input('seat_ids', []));
+            return [
+                'success' => true,
+                'seat_info' => $seat_info,
+                'bus_info' => [
+                    'start_date' => Carbon::parse($bus_order->date_to_start)->format('d/m/Y'),
+                    'route' => $bus_order->route->name,
+                    'start_time' => Carbon::createFromTimestamp($bus_order->start_time)->format('H:i'),
+                    'seat_statistic' => [
+                        'complete' => $bus_order->booked_seats,
+                        'confirm' => $bus_order->reserved_seats,
+                        'remaining' => $bus_order->remaining_seats
+                    ]
+                ]
+            ];
+        } else {
+            return [
+                'success' => false,
+                'seat_info' => []
+            ];
+        }
     }
 
     public function getToLocations(Request $request)
     {
         return $this->bookingService->getToLocations($request->input('from_location_id', 0));
+    }
+
+    private function _getCurrentBookingId($bus_order_id)
+    {
+        $list_booking_codes = session('booking_codes');
+        if (!isset($list_booking_codes[$bus_order_id])) {
+            $list_booking_codes[$bus_order_id] = Str::uuid();
+            session(['booking_codes' => $list_booking_codes]);
+        }
+        return $list_booking_codes[$bus_order_id];
     }
 }

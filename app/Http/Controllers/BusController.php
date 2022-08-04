@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bus;
+use App\Models\Location;
+use App\Models\BusType;
 use App\Http\Requests\StoreBusRequest;
 use App\Http\Requests\UpdateBusRequest;
+use \Carbon\Carbon;
 
 class BusController extends Controller
 {
@@ -15,7 +18,8 @@ class BusController extends Controller
      */
     public function index()
     {
-        //
+        $buses = Bus::paginate(15);
+        return view('buses.listing', compact('buses'));
     }
 
     /**
@@ -25,7 +29,9 @@ class BusController extends Controller
      */
     public function create()
     {
-        //
+        $locations = Location::pluck('name', 'id')->toArray();
+        $busTypes = BusType::pluck('name', 'id')->toArray();
+        return view('buses.create', compact(['locations', 'busTypes']));
     }
 
     /**
@@ -36,7 +42,26 @@ class BusController extends Controller
      */
     public function store(StoreBusRequest $request)
     {
-        //
+        $validator = $request->validate([
+            'plate_number'  => 'required',
+            'registration'  => 'required', 
+            'exp'           => 'required', 
+            'last_location' => 'required', 
+            'bus_type_id'   => 'required', 
+        ]);
+
+        Bus::create([
+            'plate_number'  => $request->plate_number, 
+            'registration'  => Carbon::createFromFormat('d-m-Y', $request->registration)->format('Y-m-d'),
+            'exp'           => Carbon::createFromFormat('d-m-Y', $request->exp)->format('Y-m-d'),
+            'bus_type_id'   => $request->bus_type_id, 
+            'last_location' => $request->last_location,
+            'work_status'   => $request->work_status, 
+            'status'        => $request->status,
+            'created_by'    => $request->created_by
+        ]);
+        return redirect()->route('bus.index')->withSuccess(__('Create bus successfully.'));
+       
     }
 
     /**
@@ -56,9 +81,13 @@ class BusController extends Controller
      * @param  \App\Models\Bus  $bus
      * @return \Illuminate\Http\Response
      */
-    public function edit(Bus $bus)
+    public function edit(Bus $bu)
     {
-        //
+        $locations  = Location::pluck('name', 'id')->toArray();
+        $busTypes   = BusType::pluck('name', 'id')->toArray();
+        $workStatus = Bus::STATUS;
+        $status     = ['Not Available', 'Available'];
+        return view('buses.edit', compact(['locations', 'busTypes', 'status', 'workStatus', 'bu']));
     }
 
     /**
@@ -68,9 +97,29 @@ class BusController extends Controller
      * @param  \App\Models\Bus  $bus
      * @return \Illuminate\Http\Response
      */
-    public function update(UpdateBusRequest $request, Bus $bus)
+    public function update(UpdateBusRequest $request, Bus $bu)
     {
-        //
+        $request->validate([
+            'plate_number'  => 'required',
+            'registration'  => 'required', 
+            'exp'           => 'required', 
+            'last_location' => 'required', 
+            'bus_type_id'   => 'required', 
+        ]);
+
+        $update_data = [ 
+                        'plate_number'  => $request->plate_number, 
+                        'registration'  => Carbon::createFromFormat('d-m-Y', $request->registration)->format('Y-m-d'),
+                        'exp'           => Carbon::createFromFormat('d-m-Y', $request->exp)->format('Y-m-d'),
+                        'bus_type_id'   => $request->bus_type_id, 
+                        'last_location' => $request->last_location,
+                        'work_status'   => $request->work_status, 
+                        'status'        => $request->status,
+                        'created_by'    => $request->created_by
+                    ];
+       
+        $bu->update($update_data);
+        return redirect(route('bus.index'));
     }
 
     /**

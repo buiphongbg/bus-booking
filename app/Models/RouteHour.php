@@ -13,6 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $hour
  * @property int $status
  * @property int $route_id
+ * @property int $bus_type_id
+ * @property int $quantity
+ * @property float $price
+ * @property boolean $is_holiday
  * @property int $origin_route_id
  * @property Route $route
  */
@@ -20,7 +24,7 @@ class RouteHour extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['route_id', 'hour', 'status'];
+    protected $fillable = ['route_id', 'hour', 'status', 'bus_type_id', 'quantity', 'price', 'is_holiday'];
 
     public function route(): BelongsTo
     {

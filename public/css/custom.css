@@ -4,6 +4,9 @@
 .mt-10 {
     margin-top: 10px;
 }
+.mr-10 {
+    margin-right: 10px;
+}
 .d-inline {
     display: inline-block;
 }
@@ -44,11 +47,20 @@
     color: #fff;
 }
 .seat-item[data-status='hold'] {
-    background-color: #737357;
+    background-color: #8a6d3b;
     color: #fff;
 }
 
 .seat-item[data-status='confirm'] {
+    background-color: #f0ad4e;
+    color: #000000;
+}
+
+.seat-item.booked-item[data-status='hold'] {
+    background-color: #737357;
+    color: #fff;
+}
+.seat-item.booked-item[data-status='confirm'] {
     background-color: #d9edf7;
     color: #000000;
 }
@@ -77,4 +89,13 @@
     color: #000;
     font-weight: bold;
     font-size: 18px;
+}
+#bus-layout .bus-booking-info {
+    padding: 5px;
+    background: #ffe124;
+}
+#bus-layout .bus-booking-info.fixed {
+    position: fixed;
+    top: 0;
+    z-index: 999;
 }

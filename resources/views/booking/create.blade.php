@@ -24,7 +24,8 @@
         <!-- Text Inputs -->
         <form action="" method="post" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
-            <h4 class="form-box-header">Booking Form</h4>
+            <input type="hidden" name="agent_code"/>
+            <h4 class="form-box-header">Booking Form <small>v2.0.0</small></h4>
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
@@ -45,7 +46,7 @@
                             <option value="0">{{ __('Chọn nơi đến') }}</option>
                         </select>
                     </div>
-                    <label class="control-label col-md-1" for="example-select-chosen">Chọn loại xe</label>
+                    <label class="control-label col-md-1" for="bus-select-chosen">Chọn loại xe</label>
                     <div class="col-md-2">
                         <select id="bus-select-chosen" name="bus_type_id" class="form-control can-check-price-input">
                             @foreach($busTypes as $busItem)
@@ -70,10 +71,6 @@
                         <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input">
                         </select>
                     </div>
-                    <label class="control-label col-md-1" for="example-input-timepicker">Nhân viên đặt vé</label>
-                    <div class="col-md-2">
-                        <input type="text" name="agent_code" class="form-control" required/>
-                    </div>
                 </div>
 
                 <div class="form-group">
@@ -92,6 +89,7 @@
         <div id="booking-seats-form" class="mt-10 mb-10">
 
         </div>
+        <input type="hidden" id="current-booking-id"/>
         <div class="text-center mt-5 hidden confirm-booking-items">
             <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận đặt chỗ</button>
         </div>
@@ -107,76 +105,94 @@
                     </div>
                     <div class="modal-body">
                         <form class="customer-booking-form">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Số di động (<b style="color:red">*</b>)</label>
-                                        <input type="text" class="form-control" name="phone" required autocomplete="off"/>
+                            <div class="customer-inputs">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="control-label">Số di động (<b style="color:red">*</b>)</label>
+                                            <input type="text" class="form-control" name="phone" required autocomplete="off"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="control-label">Mã VIP</label>
+                                            <input type="text" class="form-control" name="vip_number"/>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Mã VIP</label>
-                                        <input type="text" class="form-control" name="vip_number"/>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label class="control-label">Họ và tên Khách Hàng (<b style="color:red">*</b>)</label>
+                                            <input type="text" class="form-control" name="name" required/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <label class="control-label">Số điện thoại khác</label>
+                                            <input type="text" class="form-control" name="alt_phone"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <label class="control-label">Email</label>
+                                            <input type="text" class="form-control" name="email"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <label class="control-label">Ghi chú</label>
+                                            <textarea class="form-control" id="note-textarea" rows="3"></textarea>
+
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="form-group">
-                                        <label class="control-label">Họ và tên Khách Hàng (<b style="color:red">*</b>)</label>
-                                        <input type="text" class="form-control" name="name" required/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-8">
-                                    <div class="form-group">
-                                        <label class="control-label">Số điện thoại khác</label>
-                                        <input type="text" class="form-control" name="alt_phone"/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-8">
-                                    <div class="form-group">
-                                        <label class="control-label">Email</label>
-                                        <input type="text" class="form-control" name="email"/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-8">
-                                    <div class="form-group">
-                                        <label class="control-label">Ghi chú</label>
-                                        <textarea class="form-control" id="note-textarea" rows="3"></textarea>
-
+                                        <label class="control-label">{{ __('Phương thức thanh toán') }}</label>
+                                        <div>
+                                            <label class="radio-inline" for="radio-payment-method-none">
+                                                <input type="radio" name="payment_method" value="" id="radio-payment-method-none"/>
+                                                {{ __('Chưa thanh toán') }}
+                                            </label>
+                                            <label class="radio-inline" for="radio-payment-method-cash">
+                                                <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash"/>
+                                                {{ __('Tiền mặt') }}
+                                            </label>
+                                            <label class="radio-inline" for="radio-payment-method-transfer">
+                                                <input type="radio" name="payment_method" value="transfer" id="radio-payment-method-transfer"/>
+                                                {{ __('Chuyển khoản') }}
+                                            </label>
+                                            <label class="radio-inline" for="radio-payment-method-agency">
+                                                <input type="radio" name="payment_method" value="agency" id="radio-payment-method-agency"/>
+                                                {{ __('Thu đại lý') }}
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </form>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
+                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy</button>
                         <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmBooking()">Xác nhận</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="modal-confirm-payment" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-payment" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">Xác nhận thanh toán</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
-                    </div>
-                    <div class="modal-body">
-
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Hủy Vé</button>
-                        <button type="button" class="btn btn-primary waves-effect waves-light" onclick="confirmPayment()">Xác nhận</button>
+                        <div class="jumbotron">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -189,5 +205,5 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.0.6') }}"></script>
 @endpush

@@ -83,7 +83,11 @@ var webApp = function() {
 
         // Initialize DatePicker
         $('.input-datepicker').datepicker().on('changeDate', function(e) {
-            $(e.target).find('input').trigger('change');
+            const inputElm = $(e.target).find('input');
+            // Create native event
+            const event = new Event('change');
+            // Dispatch the event on "native" element
+            inputElm.get(0).dispatchEvent(event);
         });
 
         // Initialize DateRangePicker

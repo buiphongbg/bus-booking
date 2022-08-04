@@ -10,6 +10,9 @@ use Illuminate\Foundation\Http\FormRequest;
  *
  * @property array $book_detail_ids
  * @property array $customer_info
+ * @property string $payment_method
+ * @property string $booking_id
+ * @property string $note
  */
 class ConfirmBookingRequest extends FormRequest
 {
@@ -32,7 +35,8 @@ class ConfirmBookingRequest extends FormRequest
     {
         return [
             'book_detail_ids' => 'required',
-            'customer_info' => 'required'
+            'customer_info' => 'required',
+            'booking_id' => 'required'
         ];
     }
 }

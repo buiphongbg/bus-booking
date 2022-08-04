@@ -19,6 +19,7 @@ class RouteSeeder extends Seeder
      */
     public function run()
     {
+        /*
         $routes = [
             [
                 'from_loc_id' => 1002,
@@ -114,6 +115,41 @@ class RouteSeeder extends Seeder
                     }
                 }
             }
+        }*/
+        $locations = Location::whereNotIn('code', ['DK', 'NT', 'TH', 'QN', 'QNG', 'DN'])
+                            ->get();
+        foreach($locations as $from){
+            foreach($locations as $to){
+                if($from->loc_id == $to->loc_id){
+                    continue;
+                }else{
+
+                    //$busType = BusType::all();
+                    if($to->main == 1){
+                        //create tuyen table
+                        if($from->main != 1){
+                            // $parent = Location::where('loc_id', $from->loc_id)
+                            //                     ->where('main', 1)
+                            //                     ->first();
+                            // $tuyen = Route::create([
+                            //     'from' => $from->id,
+                            //     'to' => $to->id,
+                            //     'parent' => ($parent->id)  
+                            // ]);                   
+                        }else{
+                            $tuyen = Route::create([
+                                'from' => $from->id,
+                                'to' => $to->id
+                            ]);
+                        }
+
+                    }
+                    
+                    
+                }
+            }
         }
+
+
     }
 }

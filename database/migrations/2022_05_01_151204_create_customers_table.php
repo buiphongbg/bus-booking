@@ -15,11 +15,14 @@ class CreateCustomersTable extends Migration
     {
         Schema::create('customers', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('phone');
-            $table->string('personal_id')->nullable();
-            $table->string('vip_id')->nullable();
+            $table->string('name')->index();
+            $table->string('phone')->index();
+            $table->string('alt_phone', 20)->nullable();
+            $table->string('personal_id')->nullable()->index();
+            $table->string('vip_number', 100)->nullable()->index();
             $table->string('email')->nullable();
+            $table->date('dob')->nullable();
+            $table->integer('booked_count')->default(0)->index();
             $table->timestamps();
         });
     }

@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Http\Controllers;
+
+
+use App\Http\Requests\BookingChangeDateRequest;
+use App\Http\Requests\BookingManagementRequest;
+use App\Http\Requests\CancelConfirmedBookingRequest;
+use App\Http\Requests\ConfirmPaymentBookingRequest;
+use App\Http\Requests\GetAvailableSeatsRequest;
+use App\Http\Requests\GetBookingOrderRequest;
+use App\Models\Agent;
+use App\Models\BusOrderDetail;
+use App\Models\ListBusOrder;
+use App\Services\BookingService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class BookingManagementController extends Controller
+{
+    protected $bookingService;
+
+    public function __construct(BookingService $bookingService)
+    {
+        $this->bookingService = $bookingService;
+    }
+
+    public function index(BookingManagementRequest $request)
+    {
+        $page_size = 15;
+        $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
+        $query->whereHas('bus_order', function ($query) use ($request) {
+            if (!empty($request->route_id)) {
+                $query->where('route_id', $request->route_id);
+            }
+            if (!empty($request->start_date)) {
+                $query->where('date_to_start', $request->start_date);
+            } else {
+                $query->where('date_to_start', '>=', Carbon::now()->toDateString());
+            }
+        });
+        if (!empty($request->customer_phone) || !empty($request->customer_name)) {
+            $query->whereHas('customer_book.customer', function ($query) use ($request) {
+                if (!empty($request->customer_phone)) {
+                    $query->where('phone', 'like', '%' . $request->customer_phone . '%');
+                }
+                if (!empty($request->customer_name)) {
+                    $query->where('name', 'like', '%' . $request->customer_name . '%');
+                }
+            });
+        }
+
+        $order_details = $query->with(['bus_order', 'route', 'customer_book.customer'])
+            ->paginate($page_size);
+        return view('booking_management.index', compact('order_details', 'page_size'));
+    }
+
+    public function getOrderDetailInfo(BusOrderDetail $order_detail)
+    {
+        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price']);
+        $order_detail_info['route_name'] = $order_detail->route->name;
+        $order_detail_info['from_id'] = $order_detail->route->from;
+        $order_detail_info['to_id'] = $order_detail->route->to;
+        return [
+            'success' => true,
+            'order_detail' => $order_detail_info
+        ];
+    }
+
+    public function cancelBooking(CancelConfirmedBookingRequest $request, BusOrderDetail $order_detail): array
+    {
+        $result = $this->bookingService->cancelBooking($order_detail->id, $request);
+        if ($result['success']) {
+            return [
+                'success' => true
+            ];
+        }
+        return [
+            'success' => false,
+            'message' => $result['message']
+        ];
+    }
+
+    public function confirmPayment(ConfirmPaymentBookingRequest $request, BusOrderDetail $order_detail): array
+    {
+        $agent = Agent::where('code', $request->agent_code)->first();
+        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request->payment_method);
+        if ($result['success']) {
+            return [
+                'success' => true
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => $result['message']
+            ];
+        }
+    }
+
+    public function getDataForChangeDate(Request $request): array
+    {
+        $agent = Agent::where('code', $request->input('agent_code'))->first();
+        if (!empty($agent)) {
+            $booking_order_request = new GetBookingOrderRequest([
+                'from_id' => $request->input('from_id', 0),
+                'to_id' => $request->input('to_id', 0),
+                'bus_type_id' => $request->input('bus_type_id', 0),
+                'pickup_date' => $request->input('pickup_date', ''),
+                'route_hour_id' => $request->input('route_hour_id', 0)
+            ]);
+            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($booking_order_request, $agent->id);
+            $bus_orders = $bus_orders->map(function ($bus_order) use ($order_route_hours) {
+                /** @var ListBusOrder $bus_order */
+                // Get data for js
+                $bus_order->bus_index = $bus_order->bus_index;
+                $bus_order->route_hour_id = $order_route_hours[$bus_order->code] ?? 0;
+                return $bus_order;
+            });
+            return [
+                'success' => true,
+                'bus_orders' => $bus_orders,
+                'route_hours' => $order_route_hours
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Thiếu thông tin nhân viên')
+            ];
+        }
+    }
+
+    public function getAvailableSeats(GetAvailableSeatsRequest $request): array
+    {
+        /** @var ListBusOrder $bus_order */
+        $bus_order = ListBusOrder::where('code', $request->bus_order_code)->first();
+        if (!empty($bus_order)) {
+            $list_seats = $this->bookingService->getListSeatId($bus_order->bus_type);
+            $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
+            $booked_seat_ids = !empty($booked_seats) ? $booked_seats->pluck('seat_id')->toArray() : [];
+            if (!empty($booked_seat_ids)) {
+                $list_seats = array_diff($list_seats, $booked_seat_ids);
+            }
+            return [
+                'success' => true,
+                'seats' => $list_seats
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Thiếu thông tin chuyến xe')
+            ];
+        }
+    }
+
+    public function changeDate(BookingChangeDateRequest $request)
+    {
+        $result = $this->bookingService->changeDate($request);
+        if ($result['success']) {
+            return [
+                'success' => true,
+                'message' => ''
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => $result['message']
+            ];
+        }
+    }
+}

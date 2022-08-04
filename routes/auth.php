@@ -15,8 +15,13 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BusTypeController;
+use App\Http\Controllers\BusDriverController;
+use App\Http\Controllers\BusController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\RouteController;
+use App\Http\Controllers\RouteHourController;
+use App\Http\Controllers\BookingManagementController;
+use App\Http\Controllers\ReportController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -80,13 +85,24 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('routes', RouteController::class);
 
+    Route::resource('bus-driver', BusDriverController::class);
+
+    Route::resource('bus', BusController::class);
+
+    Route::group(['prefix' => 'route-hours'], function () {
+        Route::get('/', [RouteHourController::class, 'index'])->name('route_hours.index');
+        Route::post('/', [RouteHourController::class, 'store'])->name('route_hours.store');
+        Route::get('/get-list', [RouteHourController::class, 'listRouteHours'])->name('route_hours.list_route_hours');
+        Route::put('/{route_hour}', [RouteHourController::class, 'update'])->name('route_hours.update');
+        Route::delete('/{route_hour}', [RouteHourController::class, 'destroy'])->name('route_hours.destroy');
+    });
+
     Route::group(['prefix' => 'booking'], function () {
         Route::get('/', [BookingController::class, 'index'])->name('booking');
         Route::get('/create', [BookingController::class, 'create'])->name('booking.create');
         Route::post('/create', [BookingController::class, 'createStep1Post'])->name('booking.submit_step1');
         Route::post('/book-seat', [BookingController::class, 'bookSeat'])->name('booking.book_seat');
         Route::post('/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
-        Route::post('/confirm-payment', [BookingController::class, 'confirmPayment'])->name('booking.confirm_payment');
         Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');
         Route::post('/change-agent', [BookingController::class, 'changeAgent'])->name('booking.change_agent');
         Route::get('/summary', [BookingController::class, 'summary'])->name('booking.summary');
@@ -94,5 +110,19 @@ Route::middleware('auth')->group(function () {
         Route::get('/seat-info', [BookingController::class, 'getSeatInfo'])->name('booking.seat_info');
         Route::get('/to-locations', [BookingController::class, 'getToLocations'])->name('booking.to_locations');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
+    });
+
+    Route::group(['prefix' => 'booking-management'], function () {
+        Route::get('/', [BookingManagementController::class, 'index'])->name('booking_management.index');
+        Route::put('/bus-orders/confirm/{order_detail}', [BookingManagementController::class, 'confirmPayment'])->name('booking_management.bus_orders.confirm_payment');
+        Route::get('/bus-orders/{order_detail}', [BookingManagementController::class, 'getOrderDetailInfo'])->name('booking_management.bus_orders.detail');
+        Route::delete('/bus-orders/{order_detail}', [BookingManagementController::class, 'cancelBooking'])->name('booking_management.bus_orders.cancel');
+        Route::get('/buses-for-change', [BookingManagementController::class, 'getDataForChangeDate'])->name('booking_management.list_bus_for_change');
+        Route::get('/available-seats', [BookingManagementController::class, 'getAvailableSeats'])->name('booking_management.list_available_seats');
+        Route::post('/change-date', [BookingManagementController::class, 'changeDate'])->name('booking_management.change_date');
+    });
+
+    Route::group(['prefix' => 'reports'], function () {
+        Route::get('/', [ReportController::class, 'index'])->name('reports.index');
     });
 });

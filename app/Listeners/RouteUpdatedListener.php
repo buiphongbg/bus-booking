@@ -33,6 +33,5 @@ class RouteUpdatedListener
     public function handle(RouteUpdated $event)
     {
         $this->bookingService->clearLocationCaches();
-        $this->routeService->updateMidpointCount($event->route);
     }
 }
