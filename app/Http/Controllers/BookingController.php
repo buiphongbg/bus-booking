@@ -19,6 +19,7 @@ use App\Services\RouteService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 
@@ -119,12 +120,17 @@ class BookingController extends Controller
 
         /** @var BusOrderDetail $pending_booking */
         $pending_booking = $booked_seats->where('created_by', session('booking_agent_id'))
-            ->where('seat_status', '<>', 'confirm')->first();
-        if (!empty($pending_booking)) {
+            ->where('seat_status', '<>', 'complete')->first();
+        if (!empty($pending_booking->customer_book)) {
             $current_booking_code = $pending_booking->customer_book->code;
         } else {
             $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
         }
+
+        Log::debug('[LoadSeatLayout] Check pending booking', [
+            'current_booking_code' => $current_booking_code,
+            'pending_booking' => $pending_booking ? $pending_booking->toArray() : []
+        ]);
 
         $customer_book = CustomerBookDetail::where('code', $current_booking_code)->first();
         $customer = null;
