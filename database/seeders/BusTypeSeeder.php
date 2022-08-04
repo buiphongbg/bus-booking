@@ -25,7 +25,7 @@ class BusTypeSeeder extends Seeder
             ],
             [
                 'name' => 'Xe VIP',
-                'seat_quantity' => 37,
+                'seat_quantity' => 34,
                 'status' => 1,
                 'created_at' => Carbon::now()->toDateTimeString(),
                 'updated_at' => Carbon::now()->toDateTimeString()
