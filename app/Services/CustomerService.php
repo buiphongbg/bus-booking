@@ -71,7 +71,8 @@ class CustomerService
     public function updateCustomerVipNumber(Customer $customer)
     {
         if (empty($customer->vip_number)) {
-            $customer->vip_number = (Auth::user()->location->code ?? '') . date('dmY') . (str_pad($customer->id, 6, '0', STR_PAD_LEFT));
+            $customerId = strlen($customer->id) < 4 ? str_pad($customer->id, 4, '0', STR_PAD_LEFT) : $customer->id;
+            $customer->vip_number = (Auth::user()->location->code ?? '') . date('dmY') . $customerId;
             $customer->save();
         }
     }

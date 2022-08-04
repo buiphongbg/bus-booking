@@ -1,6 +1,6 @@
 
 @extends('layouts.master')
-
+@section('title', 'Customer management')
 @section('content')
     <!-- Page Content -->
     <div id="page-content">
@@ -11,14 +11,29 @@
         </ul>
         <!-- END Navigation info -->
         <div class="page-header page-header-top">
-            <div class="text-right">
-                <a href="{{ route('customers.create') }}" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> {{ __('Add customer') }}</a>
+            <div class="row">
+                <div class="col-md-5 col-md-offset-3">
+                    <form method="get">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="customer-search-box" class="form-control customer-search-box" placeholder="{{ __('Tìm kiếm ...') }}" name="search_key" value="{{ request('search_key') }}">
+                                <span class="input-group-btn">
+                                <button class="btn btn-default" type="submit"><i class="fa fa-search"></i></button>
+                            </span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-4 text-right">
+                    <a href="{{ route('customers.create') }}" class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> {{ __('Add customer') }}</a>
+                </div>
             </div>
+
         </div>
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="cell-small text-center">{{ __('STT') }}</th>
+                    <th class="text-center" style="width: 50px">{{ __('STT') }}</th>
                     <th class="cell-small text-center">{{ __('Customer ID') }}</th>
                     <th>{{ __('Họ Tên') }}</th>
                     <th>{{ __('Ngày sinh') }}</th>
@@ -39,10 +54,10 @@
                 @foreach($customers as $index => $customer)
                     @php($index = (request('page', 1) - 1) * $limit + 1 + $index)
                     <tr>
-                        <td>{{ $index }}</td>
+                        <td class="text-center">{{ $index }}</td>
                         <td>{{ $customer->id }}</td>
                         <td>{{ $customer->name }}</td>
-                        <td>{{ $customer->dob }}</td>
+                        <td>{{ \Illuminate\Support\Carbon::parse($customer->dob)->format('d-m-Y') }}</td>
                         <td>{{ $customer->identity_number }}</td>
                         <td>{{ $customer->phone }}</td>
                         <td>{{ $customer->vip_number }}</td>
@@ -51,7 +66,11 @@
                         <td></td>
                         <td>{{ $customer->statistic->last_order_time ?? '' }}</td>
                         <td>{{ $customer->statistic->last_book_detail->bus_order->code ?? '' }}</td>
-                        <td></td>
+                        <td>
+                            @if(!empty($customer->statistic->last_book_detail->available_order_details))
+                                {{ $customer->statistic->last_book_detail->available_order_details->first()->route->name }}
+                            @endif
+                        </td>
                         <td>{{ $customer->statistic->last_act ?? '' }}</td>
                         <td class="text-center">
                             <div class="btn-group">

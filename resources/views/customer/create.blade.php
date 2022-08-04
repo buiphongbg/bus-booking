@@ -1,5 +1,5 @@
 @extends('layouts.master')
-
+@section('title', 'Customer management')
 @section('content')
     <div id="page-content">
         <ul id="nav-info" class="clearfix">
@@ -52,7 +52,10 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="customer-dob">{{ __('Ngày sinh') }}</label>
                     <div class="col-md-3">
-                        <input type="text" id="customer-dob" name="dob" class="form-control input-sm">
+                        <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
+                            <input type="text" id="dob-input-datepicker2" name="dob" class="form-control can-check-price-input">
+                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                        </div>
                     </div>
                     <div class="col-md-7">
 
@@ -79,7 +82,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="customer-vip-code">{{ __('VIP code') }}</label>
                     <div class="col-md-3">
-                        <input type="text" id="customer-vip-code" name="vip_number" class="form-control input-sm" required>
+                        <input type="text" id="customer-vip-code" name="vip_number" class="form-control input-sm">
                     </div>
                     <div class="col-md-7">
 
