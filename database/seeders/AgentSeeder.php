@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\Agent;
 use App\Models\User;
 use App\Models\Location;
+use Spatie\Permission\Models\Role;
 
 class AgentSeeder extends Seeder
 {
@@ -21,7 +22,7 @@ class AgentSeeder extends Seeder
         //     "code" => "NV01",
         //     "phone" => "090923242452"
         // ]);
-
+        $role = Role::where(['name' => 'agent'])->get();
         $locations = Location::get();
         foreach($locations as $item){
             $agent = User::create([
