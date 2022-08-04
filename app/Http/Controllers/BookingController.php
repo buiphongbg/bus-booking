@@ -126,25 +126,13 @@ class BookingController extends Controller
         $view = View::make('booking.bus_seats_form', compact(
             'seats_layout', 'bus_order', 'booked_seats'));
 
-        /** @var BusOrderDetail $pending_booking */
-        $pending_booking = $booked_seats->where('created_by', session('booking_agent_id'))
-            ->where('seat_status', '<>', 'complete')->first();
-        if (!empty($pending_booking->customer_book)) {
-            $current_booking_code = $pending_booking->customer_book->code;
-        } else {
-            $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
-        }
+        $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
 
-        Log::debug('[LoadSeatLayout] Check pending booking', [
-            'current_booking_code' => $current_booking_code,
-            'pending_booking' => $pending_booking ? $pending_booking->toArray() : []
-        ]);
-
-        $customer_book = CustomerBookDetail::where('code', $current_booking_code)->first();
         $customer = null;
+        /*$customer_book = CustomerBookDetail::where('code', $current_booking_code)->first();
         if (!empty($customer_book)) {
             $customer = $customer_book->customer;
-        }
+        }*/
 
         return [
             'html' => $view->render(),
