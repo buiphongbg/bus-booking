@@ -198,10 +198,11 @@ function confirmBooking() {
             if (res.success) {
                 alert('Xác nhận đặt chỗ thành công!');
                 $('#modal-confirm-booking').modal('hide');
+                $('#current-booking-id').val('');
                 if (res.summary_url) {
                     window.location.href = res.summary_url;
                 } else {
-
+                    $('.bus-order-item.active').trigger('click');
                 }
             } else {
                 alert(res.message);
@@ -220,12 +221,10 @@ function updateSeatStatus(seatId, status, bookId, orderCode) {
             seatItem.find('input').remove();
             break;
         case 'confirm':
-            seatItem.attr('data-status', 'confirm').attr('data-book-id', bookId);
+            seatItem.attr('data-status', 'confirm').attr('data-book-id', '');
             seatItem.addClass('booked-item confirm');
             seatItem.removeClass('available hold');
-            if (seatItem.find('input').length === 0) {
-                seatItem.append('<input type="hidden" name="book_ids[]" value="' + bookId + '"/>');
-            }
+            seatItem.find('input').remove();
             break;
         case 'hold':
             seatItem.attr('data-status', 'hold').attr('data-book-id', bookId);
@@ -246,6 +245,7 @@ function removeBookedSeat(bookId) {
     seatItem.removeClass('booked-item hold').addClass('available');
     seatItem.find('input').remove();
     checkSeatInfo(seatItem.closest('.order-item').find('[name=bus_order_code]').val());
+    checkCanMakeConfirm();
 }
 
 function initSubscriber(bookingCode) {
@@ -267,7 +267,7 @@ function checkCanMakeConfirm() {
     let bookingItems = $(".order-item [name='book_ids[]']");
     let canMake = false;
     bookingItems.each(function (index, item) {
-        if ($(item).parent().attr('data-status') !== 'complete') {
+        if ($(item).parent().attr('data-status') === 'hold') {
             canMake = true;
         }
     });
