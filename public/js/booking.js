@@ -246,6 +246,7 @@ function removeBookedSeat(bookId) {
     seatItem.removeClass('booked-item hold').addClass('available');
     seatItem.find('input').remove();
     checkSeatInfo(seatItem.closest('.order-item').find('[name=bus_order_code]').val());
+    checkCanMakeConfirm();
 }
 
 function initSubscriber(bookingCode) {

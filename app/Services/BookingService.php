@@ -268,8 +268,7 @@ class BookingService
         }
 
         if (!empty($request->customer_info)) {
-            $customer = Customer::where('phone', $request->customer_info['phone'])
-                ->orWhere('email', $request->customer_info['email'])->first();
+            $customer = Customer::where('phone', $request->customer_info['phone'])->first();
             if (empty($customer)) {
                 $customer = new Customer($request->customer_info);
                 $customer->save();
@@ -762,7 +761,7 @@ class BookingService
                         'disable' => []
                     ]
                 ];
-            case 37:
+            case 34:
                 return [
                     'B' => [
                         'floor_index' => 'up',

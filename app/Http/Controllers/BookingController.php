@@ -83,6 +83,14 @@ class BookingController extends Controller
                         'message' => $bus_orders['error']
                     ];
                 }
+
+                if (empty($bus_orders) || $bus_orders->count() == 0) {
+                    return [
+                        'success' => false,
+                        'message' => __('Không tìm thấy xe')
+                    ];
+                }
+
                 $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
                 if (empty($seats_layout)) {
                     return [
