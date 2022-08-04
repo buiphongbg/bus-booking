@@ -3,20 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Services\CustomerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class CustomerController extends Controller
 {
-    public function __construct()
+    protected $customerService;
+
+    public function __construct(CustomerService $customerService)
     {
         //$this->middleware('role_or_permission:admin|customers.index');
+        $this->customerService = $customerService;
     }
 
     public function index(Request $request)
     {
         $limit = $request->input('limit', 15);
-        $customers = Customer::paginate($limit);
+        $customers = Customer::with(['statistic', 'statistic.last_book_detail', 'statistic.last_book_detail.bus_order'])
+            ->paginate($limit);
         return view('customer.listing', compact('customers', 'limit'));
     }
 
@@ -29,7 +34,6 @@ class CustomerController extends Controller
     {
         $rules = array(
             'name' => 'required',
-            'email' => 'required|email',
             'phone' => 'required',
         );
         $validator = Validator::make($request->input(), $rules);
@@ -38,9 +42,10 @@ class CustomerController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $customer_data = $request->only(['name', 'email', 'phone']);
+            $customer_data = $request->only(['name', 'email', 'phone', 'vip_number', 'booked_count', 'identity_number']);
             $customer = new Customer($customer_data);
             $customer->save();
+            $this->customerService->updateCustomerVipNumber($customer);
             return redirect()->route('customers.index')->withSuccess(__('Create customer successfully.'));
         }
     }

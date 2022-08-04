@@ -77,7 +77,7 @@
                                                              data-book-id="{{ $order_detail->id ?? '' }}"
                                                             @endif
                                                         >
-                                                            @if(!empty($order_detail) && $order_detail->canCancel())
+                                                            @if(!empty($order_detail) && $order_detail->canConfirm())
                                                                 <input type="hidden" name="book_ids[]" value="{{ $order_detail->id }}"/>
                                                             @endif
                                                             {{ $seat_index }}

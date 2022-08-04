@@ -46,13 +46,13 @@
                         <td>{{ $customer->identity_number }}</td>
                         <td>{{ $customer->phone }}</td>
                         <td>{{ $customer->vip_number }}</td>
+                        <td>{{ $customer->statistic->total_booked_count ?? 0 }}</td>
                         <td>{{ $customer->booked_count }}</td>
                         <td></td>
+                        <td>{{ $customer->statistic->last_order_time ?? '' }}</td>
+                        <td>{{ $customer->statistic->last_book_detail->bus_order->code ?? '' }}</td>
                         <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td>{{ $customer->statistic->last_act ?? '' }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('customers.edit', $customer) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

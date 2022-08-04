@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Class Customer
@@ -12,12 +13,18 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property string $phone
  * @property string $vip_number
+ * @property CustomerStatistic $statistic
  */
 class Customer extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'name', 'phone', 'personal_id', 'vip_number', 'email', 'dob', 'alt_phone', 'booked_count'
+        'name', 'phone', 'personal_id', 'vip_number', 'email', 'dob', 'alt_phone', 'booked_count', 'identity_number'
     ];
+
+    public function statistic(): HasOne
+    {
+        return $this->hasOne(CustomerStatistic::class, 'customer_id');
+    }
 }
