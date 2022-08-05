@@ -1,3 +1,5 @@
+let isHoliday = false;
+
 $(document).ready(function() {
     $('#from-select-chosen').change(function() {
         loadToLocations();
@@ -390,9 +392,9 @@ function loadRouteHours() {
             type : 'POST',
             dataType : 'json',
             success : function(result) {
-                if (null != result && !$.isEmptyObject(result)) {
+                if (null != result.route_hours && !$.isEmptyObject(result.route_hours)) {
                     $('#hour-select-choosen').empty();
-                    for (const [hour, value] of Object.entries(result)) {
+                    for (const [hour, value] of Object.entries(result.route_hours)) {
                         $('#hour-select-choosen').append($('<option>', {
                             value: value,
                             text : hour
@@ -401,6 +403,11 @@ function loadRouteHours() {
                     $('#hour-select-choosen').trigger('change');
                 } else {
                     $('#hour-select-choosen').html('<option value="">Không có chuyến xe nào</option>');
+                }
+                if (result.is_holiday) {
+                    isHoliday = true;
+                } else {
+                    isHoliday = false;
                 }
             }, error: function (res) {
                 console.log(res);
@@ -439,10 +446,14 @@ function handleHolidayUpdate() {
 function handleHolidayChanged(fromDate, toDate) {
     if ($('[name=pickup_date]').val()) {
         let checkDate = dayjs($('[name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
-        if (checkDate <= toDate || checkDate >= fromDate) {
-            console.log('Check date is in changed list');
+        if (checkDate <= toDate && checkDate >= fromDate) {
+            if (!isHoliday) {
+                loadRouteHours();
+            }
         } else {
-            console.log('Check date is not in changed list')
+            if (isHoliday) {
+                loadRouteHours();
+            }
         }
     }
 }
