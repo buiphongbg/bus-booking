@@ -25,7 +25,7 @@
         <form action="" method="post" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
             <input type="hidden" name="agent_code"/>
-            <h4 class="form-box-header">Booking Form</h4>
+            <h4 class="form-box-header">Booking Form <small>v2.0.0</small></h4>
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
@@ -205,5 +205,5 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.0.5') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.0.6') }}"></script>
 @endpush
