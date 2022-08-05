@@ -340,9 +340,11 @@ function checkSeatInfo(bookingCode) {
             }
         }
         if (res.bus_info) {
+            const routeName = $('#from-select-chosen option:selected').text() + ' - '
+                + $('#to-select-chosen option:selected').text();
             $('#bus-order-start-date').html(res.bus_info.start_date);
-            $('#bus-order-route').html(res.bus_info.route);
-            $('#bus-order-start-time').html(res.bus_info.start_time);
+            $('#bus-order-route').html(routeName);
+            $('#bus-order-start-time').html($('#hour-select-choosen option:selected').text());
             $('#bus-order-seat-complete').html(res.bus_info.seat_statistic.complete);
             $('#bus-order-seat-confirm').html(res.bus_info.seat_statistic.confirm);
             $('#bus-order-seat-remaining').html(res.bus_info.seat_statistic.remaining);

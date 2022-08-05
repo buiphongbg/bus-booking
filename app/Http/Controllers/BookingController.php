@@ -87,7 +87,7 @@ class BookingController extends Controller
                 if (empty($bus_orders) || $bus_orders->count() == 0) {
                     return [
                         'success' => false,
-                        'message' => __('Không tìm thấy xe')
+                        'message' => __('Không có xe nào cho chuyến này')
                     ];
                 }
 
