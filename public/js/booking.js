@@ -87,6 +87,8 @@ $(document).ready(function() {
         $(this).addClass('active');
         loadSeatLayout($(this).data('code'), $(this).data('route-hour-id'));
     });
+    dayjs.extend(window.dayjs_plugin_customParseFormat);
+    handleHolidayUpdate();
 });
 
 $(window).scroll(function(e){
@@ -421,5 +423,27 @@ function loadCustomerInfo(customerInfo) {
     $('.customer-booking-form [name=name]').val(customerInfo.name);
     $('.customer-booking-form [name=alt_phone]').val(customerInfo.alt_phone);
     $('.customer-booking-form [name=vip_number]').val(customerInfo.vip_number);
+}
+
+function handleHolidayUpdate() {
+    Echo.channel('holiday_config')
+        .listen('.holiday.updated', (data) => {
+            console.log('holiday updated.', data);
+            handleHolidayChanged(data.holiday.start_date, data.holiday.end_date);
+        })
+        .listen('.holiday.deleted', (data) => {
+            console.log('holiday deleted.', data);
+        });
+}
+
+function handleHolidayChanged(fromDate, toDate) {
+    if ($('[name=pickup_date]').val()) {
+        let checkDate = dayjs($('[name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
+        if (checkDate <= toDate || checkDate >= fromDate) {
+            console.log('Check date is in changed list');
+        } else {
+            console.log('Check date is not in changed list')
+        }
+    }
 }
 

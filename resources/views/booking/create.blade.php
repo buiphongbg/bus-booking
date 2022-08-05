@@ -25,7 +25,7 @@
         <form action="" method="post" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
             <input type="hidden" name="agent_code"/>
-            <h4 class="form-box-header">Booking Form <small>v2.0.0</small></h4>
+            <h4 class="form-box-header">Booking Form <small>v2.0.1</small></h4>
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
@@ -204,6 +204,8 @@
 @stop
 
 @push('scripts')
+    <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
+    <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.0.6') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.0.7') }}"></script>
 @endpush

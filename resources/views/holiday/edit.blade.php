@@ -47,6 +47,15 @@
 
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="holiday-end-date">{{ __('Description') }} (*)</label>
+                    <div class="col-md-3">
+                        <textarea name="description" class="form-control">{{ $holiday->description }}</textarea>
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
                 <div class="form-group form-actions">
                     <div class="col-md-10 col-md-offset-2">
                         <input type="submit" class="btn btn-success" value="{{ __('Save changes') }}">
