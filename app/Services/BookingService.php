@@ -565,17 +565,14 @@ class BookingService
         /** @var RouteHour $parent_route_hour */
         $parent_route_hour = $this->getParentRouteHour($route_hour);
         $list_bus = [];
-        if (!empty($parent_route_hour)) {
-            $list_bus[] = $parent_route_hour;
+        if (!empty($parent_route_hour) && $parent_route_hour->quantity > 0) {
+            $remaining = $parent_route_hour->quantity;
+            while ($remaining > 0) {
+                $list_bus[] = $parent_route_hour;
+                $remaining--;
+            }
         }
         if ($route_hour->quantity > 0) {
-            if (!empty($parent_route_hour) && $parent_route_hour->quantity > 0) {
-                $remaining = $parent_route_hour->quantity;
-                while ($remaining > 0) {
-                    $list_bus[] = $parent_route_hour;
-                    $remaining--;
-                }
-            }
             // Add bus of sub-route
             $remaining = $route_hour->quantity;
             while ($remaining > 0) {

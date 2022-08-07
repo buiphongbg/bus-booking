@@ -35,7 +35,8 @@ createApp({
             const routeId = wrapperElm.find('[name=route_id]').val();
             $.post('/route-hours', formData, function (res) {
                 if (res.success) {
-                    wrapperElm.find('input.form-control, [type=checkbox]').val('');
+                    wrapperElm.find('input.form-control').val('');
+                    wrapperElm.find('[type=checkbox]').prop('checked', false);
                     currApp.loadRouteHours(routeId);
                 }
             });

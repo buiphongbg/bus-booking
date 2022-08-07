@@ -21,6 +21,7 @@
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th><i class="fa fa-calendar"></i> {{ __('Start date') }}</th>
                     <th><i class="fa fa-calendar"></i> {{ __('End date') }}</th>
+                    <th>{{ __('Description') }}</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
@@ -30,6 +31,7 @@
                         <td class="text-center hidden-xs hidden-sm">{{ $holiday->id }}</td>
                         <td>{{ $holiday->start_date }}</td>
                         <td>{{ $holiday->end_date }}</td>
+                        <td>{{ $holiday->description }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('holidays.edit', $holiday) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

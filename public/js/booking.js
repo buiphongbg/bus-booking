@@ -1,3 +1,5 @@
+let isHoliday = false;
+
 $(document).ready(function() {
     $('#from-select-chosen').change(function() {
         loadToLocations();
@@ -87,6 +89,8 @@ $(document).ready(function() {
         $(this).addClass('active');
         loadSeatLayout($(this).data('code'), $(this).data('route-hour-id'));
     });
+    dayjs.extend(window.dayjs_plugin_customParseFormat);
+    handleHolidayUpdate();
 });
 
 $(window).scroll(function(e){
@@ -336,9 +340,11 @@ function checkSeatInfo(bookingCode) {
             }
         }
         if (res.bus_info) {
+            const routeName = $('#from-select-chosen option:selected').text() + ' - '
+                + $('#to-select-chosen option:selected').text();
             $('#bus-order-start-date').html(res.bus_info.start_date);
-            $('#bus-order-route').html(res.bus_info.route);
-            $('#bus-order-start-time').html(res.bus_info.start_time);
+            $('#bus-order-route').html(routeName);
+            $('#bus-order-start-time').html($('#hour-select-choosen option:selected').text());
             $('#bus-order-seat-complete').html(res.bus_info.seat_statistic.complete);
             $('#bus-order-seat-confirm').html(res.bus_info.seat_statistic.confirm);
             $('#bus-order-seat-remaining').html(res.bus_info.seat_statistic.remaining);
@@ -388,9 +394,9 @@ function loadRouteHours() {
             type : 'POST',
             dataType : 'json',
             success : function(result) {
-                if (null != result && !$.isEmptyObject(result)) {
+                if (null != result.route_hours && !$.isEmptyObject(result.route_hours)) {
                     $('#hour-select-choosen').empty();
-                    for (const [hour, value] of Object.entries(result)) {
+                    for (const [hour, value] of Object.entries(result.route_hours)) {
                         $('#hour-select-choosen').append($('<option>', {
                             value: value,
                             text : hour
@@ -399,6 +405,11 @@ function loadRouteHours() {
                     $('#hour-select-choosen').trigger('change');
                 } else {
                     $('#hour-select-choosen').html('<option value="">Không có chuyến xe nào</option>');
+                }
+                if (result.is_holiday) {
+                    isHoliday = true;
+                } else {
+                    isHoliday = false;
                 }
             }, error: function (res) {
                 console.log(res);
@@ -421,5 +432,31 @@ function loadCustomerInfo(customerInfo) {
     $('.customer-booking-form [name=name]').val(customerInfo.name);
     $('.customer-booking-form [name=alt_phone]').val(customerInfo.alt_phone);
     $('.customer-booking-form [name=vip_number]').val(customerInfo.vip_number);
+}
+
+function handleHolidayUpdate() {
+    Echo.channel('holiday_config')
+        .listen('.holiday.updated', (data) => {
+            console.log('holiday updated.', data);
+            handleHolidayChanged(data.holiday.start_date, data.holiday.end_date);
+        })
+        .listen('.holiday.deleted', (data) => {
+            console.log('holiday deleted.', data);
+        });
+}
+
+function handleHolidayChanged(fromDate, toDate) {
+    if ($('[name=pickup_date]').val()) {
+        let checkDate = dayjs($('[name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
+        if (checkDate <= toDate && checkDate >= fromDate) {
+            if (!isHoliday) {
+                loadRouteHours();
+            }
+        } else {
+            if (isHoliday) {
+                loadRouteHours();
+            }
+        }
+    }
 }
 
