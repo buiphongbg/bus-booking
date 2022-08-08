@@ -35,7 +35,8 @@ class CustomerController extends Controller
             ];
         }
         $customers = Customer::where($filter)->with(['statistic', 'statistic.last_book_detail',
-            'statistic.last_book_detail.bus_order', 'statistic.last_book_detail.available_order_details',
+            'statistic.last_book_detail.bus_order', 'statistic.last_book_detail.order_details',
+            'statistic.last_book_detail.available_order_details',
             'statistic.last_book_detail.available_order_details.route'])
             ->paginate($limit);
         return view('customer.listing', compact('customers', 'limit'));
