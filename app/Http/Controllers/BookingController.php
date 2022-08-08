@@ -35,9 +35,17 @@ class BookingController extends Controller
         $this->bookingService = $bookingService;
     }
 
-    public function index()
+    public function viewBusForm(Request $request)
     {
+        $user = Auth::user();
+        $busTypes = BusType::all();
+        $from_locations = $this->bookingService->getFromLocations();
 
+        if (!empty($request->input())) {
+            dump($request->input());
+        }
+
+        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations'));
     }
 
     /**
