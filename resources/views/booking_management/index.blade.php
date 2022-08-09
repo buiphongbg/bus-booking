@@ -301,5 +301,5 @@
 @stop
 @push('scripts')
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.1') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.0.2') }}"></script>
 @endpush

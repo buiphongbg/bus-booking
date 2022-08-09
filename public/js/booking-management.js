@@ -135,9 +135,14 @@ createApp({
                 type : 'POST',
                 dataType : 'json',
                 success : function(result) {
-                    if (result) {
-                        currentApp.routeHours = result;
+                    if (result.route_hours) {
+                        currentApp.routeHours = result.route_hours;
+                    } else {
+                        currentApp.routeHours = {};
                     }
+                }, error: function (e) {
+                    console.log(e);
+                    currentApp.routeHours = {};
                 }
             });
         },

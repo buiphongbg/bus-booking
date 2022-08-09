@@ -111,7 +111,7 @@ class BookingService
 
     public function checkHoliday(string $check_date)
     {
-        return Cache::remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {
+        return Cache::tags('check_holiday')->remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {
             return Holiday::where('start_date', '<=', $check_date)
                 ->where('end_date', '>=', $check_date)->first();
         });
@@ -144,6 +144,10 @@ class BookingService
             $booked_seats = BusOrderDetail::where($condition)->count();
 
             if ($booked_seats > 0) {
+                Log::debug('[BookSeat] Seat booked', [
+                    'request' => $request->input(),
+                    'filter_condition' => $condition
+                ]);
                 return [
                     'success' => false,
                     'message' => __('Seat have been booked')
@@ -429,6 +433,8 @@ class BookingService
                 'price' => $route_hour->price
             ]);
 
+            event(new BookingUpdated($current_order_detail, $last_status));
+
             switch ($last_status) {
                 case 'confirm':
                 case 'complete':
@@ -553,9 +559,13 @@ class BookingService
                         'hour' => $parent_hour
                     ])->first();
                 }
+            } else {
+                return RouteHour::where([
+                    'route_id' => $parent_route->id,
+                    'bus_type_id' => $route_hour->bus_type_id,
+                    'hour' => $route_hour->hour
+                ])->first();
             }
-
-
         }
         return null;
     }

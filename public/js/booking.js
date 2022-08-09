@@ -447,6 +447,7 @@ function handleHolidayUpdate() {
 
 function handleHolidayChanged(fromDate, toDate) {
     if ($('[name=pickup_date]').val()) {
+        console.log(isHoliday);
         let checkDate = dayjs($('[name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
         if (checkDate <= toDate && checkDate >= fromDate) {
             if (!isHoliday) {
