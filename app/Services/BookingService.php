@@ -185,6 +185,13 @@ class BookingService
 
     public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
+        $agent = Agent::where('code', $request->agent_code)->first();
+        if (empty($agent)) {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+            ];
+        }
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
@@ -213,8 +220,6 @@ class BookingService
                     $order_detail->save();
 
                     event(new BookingCancelled($order_detail, $last_status));
-
-                    $agent = Agent::where('code', $request->agent_code)->first();
 
                     CustomerLog::create([
                         'customer_id' => $customer->id,
