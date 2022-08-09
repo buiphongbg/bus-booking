@@ -63,7 +63,7 @@
                         <td>{{ $customer->vip_number }}</td>
                         <td>{{ $customer->statistic->total_booked_count ?? 0 }}</td>
                         <td>{{ $customer->booked_count }}</td>
-                        <td></td>
+                        <td>{{ $customer->statistic->number_of_offers ?? 0 }}</td>
                         <td>{{ $customer->statistic->last_order_time ?? '' }}</td>
                         <td>{{ !empty($customer->statistic->last_book_detail) ? $customer->statistic->last_book_detail->order_details->count() : 0 }}</td>
                         <td>

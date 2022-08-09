@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $name
  * @property string $phone
  * @property string $vip_number
+ * @property int $booked_count
  * @property CustomerStatistic $statistic
  */
 class Customer extends Model

@@ -17,6 +17,7 @@ class CreateTableCustomerStatistics extends Migration
             $table->id();
             $table->bigInteger('customer_id', false, true)->default(0)->index();
             $table->unsignedInteger('total_booked_count')->default(0);
+            $table->unsignedInteger('number_of_offers')->default(0);
             $table->unsignedInteger('booking_count')->default(0);
             $table->dateTime('last_order_time')->nullable();
             $table->unsignedBigInteger('last_book_detail_id')->default(0);
