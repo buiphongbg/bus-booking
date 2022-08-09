@@ -21,7 +21,9 @@ class Customer extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'phone', 'personal_id', 'vip_number', 'email', 'dob', 'alt_phone', 'booked_count', 'identity_number'
+        'name', 'phone', 'personal_id',
+        'vip_number', 'email', 'dob',
+        'alt_phone', 'booked_count', 'identity_number'
     ];
 
     public function statistic(): HasOne

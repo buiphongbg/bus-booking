@@ -62,7 +62,7 @@
             'title' => __('Routing & Location'),
             'route' => '#',
             'icon' => 'fa fa-road',
-            'section' => ['booking'],
+            'section' => ['route_hours','locations','routes'],
             'child_items' => [
                 [
                     'title' => __('Route hours'),
@@ -90,19 +90,19 @@
             'title' => __('Holiday management'),
             'route' => '#',
             'icon' => 'fa fa-gamepad',
-            'section' => ['booking'],
+            'section' => ['holidays'],
             'child_items' => [
                 [
                     'title' => __('Listing'),
                     'route' => route('holidays.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'customers'
+                    'routeName' => 'holidays'
                 ], 
                 [
                     'title' => __('Create holiday'),
                     'route' => route('holidays.create'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'customers'
+                    'routeName' => 'holidays'
                 ]
             ],
         ], 
@@ -111,7 +111,7 @@
             'title' => __('Customer management'),
             'route' => '#',
             'icon' => 'fa fa-user',
-            'section' => ['booking'],
+            'section' => ['customers'],
             'child_items' => [
                 [
                     'title' => __('Listing'),
@@ -132,7 +132,7 @@
             'title' => __('User management'),
             'route' => '#',
             'icon' => 'gi gi-old_man',
-            'section' => ['booking'],
+            'section' => ['users'],
             'child_items' => [
                 [
                     'title'     => __('Listing'),
@@ -184,7 +184,7 @@
 
     <!-- Demo Theme Options -->
     <div id="theme-options" class="text-left visible-md visible-lg">
-        <a href="javascript:void(0)" class="btn btn-theme-options"><i class="fa fa-cog"></i> Theme Options {{ $currentRoute[0] }}</a>
+        <a href="javascript:void(0)" class="btn btn-theme-options"><i class="fa fa-cog"></i> Theme Options</a>
         <div id="theme-options-content">
             <h5>Color Themes</h5>
             <ul class="theme-colors clearfix">
