@@ -167,4 +167,26 @@ class BookingManagementController extends Controller
             ];
         }
     }
+
+    public function verifyAgentCode(Request $request)
+    {
+        if (!empty($request->input('code'))) {
+            /** @var Agent $agent */
+            $agent = Agent::where('code', $request->code)->first();
+            if (empty($agent)) {
+                return [
+                    'success' => false,
+                    'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                ];
+            }
+            return [
+                'success' => true
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Thiếu tham số, vui lòng kiểm tra lại')
+            ];
+        }
+    }
 }
