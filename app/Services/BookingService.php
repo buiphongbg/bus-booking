@@ -442,13 +442,20 @@ class BookingService
 
             switch ($last_status) {
                 case 'confirm':
-                case 'complete':
                     if ($old_bus_order->reserved_seats > 0) {
                         $old_bus_order->decrement('reserved_seats');
                     } else {
                         Log::error('[BookingChangeDate] old reserved_seats is zero');
                     }
                     $bus_order->increment('reserved_seats');
+                    break;
+                case 'complete':
+                    if ($old_bus_order->booked_seats > 0) {
+                        $old_bus_order->decrement('booked_seats');
+                    } else {
+                        Log::error('[BookingChangeDate] old booked_seats is zero');
+                    }
+                    $bus_order->increment('booked_seats');
                     break;
             }
 
