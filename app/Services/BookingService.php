@@ -72,6 +72,7 @@ class BookingService
                         'date_to_start' => $pickup_date,
                     ], [
                         'route_id' => $bus_route_hour->route_id,
+                        'route_hour_id' => $bus_route_hour->id,
                         'date_to_start' => $pickup_date,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
@@ -184,6 +185,13 @@ class BookingService
 
     public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
+        $agent = Agent::where('code', $request->agent_code)->first();
+        if (empty($agent)) {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+            ];
+        }
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
@@ -212,8 +220,6 @@ class BookingService
                     $order_detail->save();
 
                     event(new BookingCancelled($order_detail, $last_status));
-
-                    $agent = Agent::where('code', $request->agent_code)->first();
 
                     CustomerLog::create([
                         'customer_id' => $customer->id,
@@ -415,8 +421,7 @@ class BookingService
         $current_order_detail = BusOrderDetail::find($request->current_order_detail_id);
         /** @var RouteHour $route_hour */
         $route_hour = RouteHour::find($request->route_hour_id);
-        /** @var ListBusOrder $bus_order */
-        $bus_order = ListBusOrder::where('code', $request->bus_order_code)->first();
+
         /** @var Agent $agent */
         $agent = Agent::where('code', $request->agent_code)->first();
 
@@ -425,6 +430,11 @@ class BookingService
 
         DB::beginTransaction();
         try {
+            /** @var ListBusOrder $bus_order */
+            $bus_order = ListBusOrder::where('code', $request->bus_order_code)->lockForUpdate()->first();
+            /** @var ListBusOrder $old_bus_order */
+            $old_bus_order = ListBusOrder::where('id', $old_bus_order_id)->lockForUpdate()->first();
+
             $current_order_detail->update([
                 'bus_order_id' => $bus_order->id,
                 'route_id' => $route_hour->route_id,
@@ -437,9 +447,20 @@ class BookingService
 
             switch ($last_status) {
                 case 'confirm':
-                case 'complete':
-                    ListBusOrder::where('id', $old_bus_order_id)->update(['reserved_seats' => DB::raw('reserved_seats - 1')]);
+                    if ($old_bus_order->reserved_seats > 0) {
+                        $old_bus_order->decrement('reserved_seats');
+                    } else {
+                        Log::error('[BookingChangeDate] old reserved_seats is zero');
+                    }
                     $bus_order->increment('reserved_seats');
+                    break;
+                case 'complete':
+                    if ($old_bus_order->booked_seats > 0) {
+                        $old_bus_order->decrement('booked_seats');
+                    } else {
+                        Log::error('[BookingChangeDate] old booked_seats is zero');
+                    }
+                    $bus_order->increment('booked_seats');
                     break;
             }
 

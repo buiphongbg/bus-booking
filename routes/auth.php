@@ -120,6 +120,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/buses-for-change', [BookingManagementController::class, 'getDataForChangeDate'])->name('booking_management.list_bus_for_change');
         Route::get('/available-seats', [BookingManagementController::class, 'getAvailableSeats'])->name('booking_management.list_available_seats');
         Route::post('/change-date', [BookingManagementController::class, 'changeDate'])->name('booking_management.change_date');
+        Route::post('/verify-agent-code', [BookingManagementController::class, 'verifyAgentCode'])->name('booking_management.verify_agent_code');
     });
 
     Route::group(['prefix' => 'reports'], function () {

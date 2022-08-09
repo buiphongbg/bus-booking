@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property string $code
  * @property int $route_id
+ * @property int $route_hour_id
  * @property int $bus_type_id
  * @property string $date_to_start
  * @property string $booking_code
@@ -34,7 +35,7 @@ class ListBusOrder extends Model
     use HasFactory;
 
     protected $fillable = [
-        'code', 'route_id', 'bus_type_id', 'date_to_start', 'pos_midpoint', 'quantity',
+        'code', 'route_id', 'route_hour_id', 'bus_type_id', 'date_to_start', 'pos_midpoint', 'quantity',
         'created_by', 'status', 'booked_seats', 'reserved_seats'
     ];
 

@@ -84,6 +84,12 @@ class BookingManagementController extends Controller
     public function confirmPayment(ConfirmPaymentBookingRequest $request, BusOrderDetail $order_detail): array
     {
         $agent = Agent::where('code', $request->agent_code)->first();
+        if (empty($agent)) {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+            ];
+        }
         $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request->payment_method);
         if ($result['success']) {
             return [
@@ -164,6 +170,28 @@ class BookingManagementController extends Controller
             return [
                 'success' => false,
                 'message' => $result['message']
+            ];
+        }
+    }
+
+    public function verifyAgentCode(Request $request)
+    {
+        if (!empty($request->input('code'))) {
+            /** @var Agent $agent */
+            $agent = Agent::where('code', $request->code)->first();
+            if (empty($agent)) {
+                return [
+                    'success' => false,
+                    'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                ];
+            }
+            return [
+                'success' => true
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Thiếu tham số, vui lòng kiểm tra lại')
             ];
         }
     }
