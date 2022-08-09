@@ -116,11 +116,17 @@ createApp({
         loadModalChangeDate(event) {
             let agentCode = prompt('Mã nhân viên đặt vé:');
             if (agentCode) {
-                this.agentCode = agentCode;
-                const orderDetailId = $(event.target).data('id');
-                const modalItem = $('#modal-change-date-booking');
-                this.loadOrderDetailInfo(orderDetailId);
-                modalItem.modal('show');
+                $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
+                    if (res.success) {
+                        this.agentCode = agentCode;
+                        const orderDetailId = $(event.target).data('id');
+                        const modalItem = $('#modal-change-date-booking');
+                        this.loadOrderDetailInfo(orderDetailId);
+                        modalItem.modal('show');
+                    } else {
+                        alert(res.message);
+                    }
+                });
             }
         },
         getListRouteHours() {
@@ -135,9 +141,14 @@ createApp({
                 type : 'POST',
                 dataType : 'json',
                 success : function(result) {
-                    if (result) {
-                        currentApp.routeHours = result;
+                    if (result.route_hours) {
+                        currentApp.routeHours = result.route_hours;
+                    } else {
+                        currentApp.routeHours = {};
                     }
+                }, error: function (e) {
+                    console.log(e);
+                    currentApp.routeHours = {};
                 }
             });
         },

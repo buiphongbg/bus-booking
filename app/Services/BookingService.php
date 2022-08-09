@@ -36,10 +36,12 @@ use Illuminate\Support\Collection;
 class BookingService
 {
     protected $routeService;
+    protected $customerService;
 
-    public function __construct(RouteService $routeService)
+    public function __construct(RouteService $routeService, CustomerService $customerService)
     {
         $this->routeService = $routeService;
+        $this->customerService = $customerService;
     }
 
     public function getOrder(GetBookingOrderRequest $request, int $agent_id): array
@@ -72,6 +74,7 @@ class BookingService
                         'date_to_start' => $pickup_date,
                     ], [
                         'route_id' => $bus_route_hour->route_id,
+                        'route_hour_id' => $bus_route_hour->id,
                         'date_to_start' => $pickup_date,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
@@ -111,7 +114,7 @@ class BookingService
 
     public function checkHoliday(string $check_date)
     {
-        return Cache::remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {
+        return Cache::tags('check_holiday')->remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {
             return Holiday::where('start_date', '<=', $check_date)
                 ->where('end_date', '>=', $check_date)->first();
         });
@@ -144,6 +147,10 @@ class BookingService
             $booked_seats = BusOrderDetail::where($condition)->count();
 
             if ($booked_seats > 0) {
+                Log::debug('[BookSeat] Seat booked', [
+                    'request' => $request->input(),
+                    'filter_condition' => $condition
+                ]);
                 return [
                     'success' => false,
                     'message' => __('Seat have been booked')
@@ -180,6 +187,13 @@ class BookingService
 
     public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
+        $agent = Agent::where('code', $request->agent_code)->first();
+        if (empty($agent)) {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+            ];
+        }
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
@@ -200,16 +214,12 @@ class BookingService
                 } else {
                     $customer = $order_detail->customer_book->customer;
                     if ($order_detail->seat_status == 'complete') {
-                        if ($customer) {
-                            $customer->decrement('booked_count');
-                        }
+                        $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
                     }
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->save();
 
                     event(new BookingCancelled($order_detail, $last_status));
-
-                    $agent = Agent::where('code', $request->agent_code)->first();
 
                     CustomerLog::create([
                         'customer_id' => $customer->id,
@@ -272,6 +282,7 @@ class BookingService
             if (empty($customer)) {
                 $customer = new Customer($request->customer_info);
                 $customer->save();
+                $this->customerService->updateCustomerVipNumber($customer);
             }
         } elseif (!empty($request->booking_id)) {
             /** @var CustomerBookDetail $customer_book */
@@ -324,7 +335,7 @@ class BookingService
             }
 
             if ($seat_status == 'complete') {
-                $customer->increment('booked_count', $order_details->count());
+                $this->customerService->updateStatisticForBookingComplete($customer_book);
             }
             DB::commit();
         } catch (\Exception $exception) {
@@ -411,8 +422,7 @@ class BookingService
         $current_order_detail = BusOrderDetail::find($request->current_order_detail_id);
         /** @var RouteHour $route_hour */
         $route_hour = RouteHour::find($request->route_hour_id);
-        /** @var ListBusOrder $bus_order */
-        $bus_order = ListBusOrder::where('code', $request->bus_order_code)->first();
+
         /** @var Agent $agent */
         $agent = Agent::where('code', $request->agent_code)->first();
 
@@ -421,6 +431,11 @@ class BookingService
 
         DB::beginTransaction();
         try {
+            /** @var ListBusOrder $bus_order */
+            $bus_order = ListBusOrder::where('code', $request->bus_order_code)->lockForUpdate()->first();
+            /** @var ListBusOrder $old_bus_order */
+            $old_bus_order = ListBusOrder::where('id', $old_bus_order_id)->lockForUpdate()->first();
+
             $current_order_detail->update([
                 'bus_order_id' => $bus_order->id,
                 'route_id' => $route_hour->route_id,
@@ -429,11 +444,24 @@ class BookingService
                 'price' => $route_hour->price
             ]);
 
+            event(new BookingUpdated($current_order_detail, $last_status));
+
             switch ($last_status) {
                 case 'confirm':
-                case 'complete':
-                    ListBusOrder::where('id', $old_bus_order_id)->update(['reserved_seats' => DB::raw('reserved_seats - 1')]);
+                    if ($old_bus_order->reserved_seats > 0) {
+                        $old_bus_order->decrement('reserved_seats');
+                    } else {
+                        Log::error('[BookingChangeDate] old reserved_seats is zero');
+                    }
                     $bus_order->increment('reserved_seats');
+                    break;
+                case 'complete':
+                    if ($old_bus_order->booked_seats > 0) {
+                        $old_bus_order->decrement('booked_seats');
+                    } else {
+                        Log::error('[BookingChangeDate] old booked_seats is zero');
+                    }
+                    $bus_order->increment('booked_seats');
                     break;
             }
 
@@ -553,9 +581,13 @@ class BookingService
                         'hour' => $parent_hour
                     ])->first();
                 }
+            } else {
+                return RouteHour::where([
+                    'route_id' => $parent_route->id,
+                    'bus_type_id' => $route_hour->bus_type_id,
+                    'hour' => $route_hour->hour
+                ])->first();
             }
-
-
         }
         return null;
     }
