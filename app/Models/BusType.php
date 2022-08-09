@@ -20,4 +20,12 @@ class BusType extends Model
     protected $fillable = [
         'name', 'seat_quantity', 'status'
     ];
+
+    public function getCode(){
+        if($this->id == 1){
+            return "STANDARD";
+        }else{
+            return "VIP";
+        }
+    }
 }

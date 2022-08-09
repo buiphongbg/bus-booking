@@ -31,6 +31,14 @@ class RouteHour extends Model
         return $this->belongsTo(Route::class);
     }
 
+    public function busType(){
+        return $this->belongsTo(BusType::class);
+    }
+
+    public function listBusOrder(){
+        return $this->hasMany(ListBusOrder::class, 'route_id');
+    }
+
     public function getOriginRouteIdAttribute(): int
     {
         return !empty($this->route->parent) ? $this->route->parent : $this->route->id;

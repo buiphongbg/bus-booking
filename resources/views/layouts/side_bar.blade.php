@@ -36,6 +36,7 @@
             'icon' => 'gi gi-old_man',
             'section' => ['bus-driver', 'bus', 'bus-types'],
             'child_items' => [
+               
                 [
                     'title' => __('Bus Driver Listing'),
                     'route' => route('bus-driver.index'),
