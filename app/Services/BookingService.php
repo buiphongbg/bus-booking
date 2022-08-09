@@ -74,6 +74,7 @@ class BookingService
                         'date_to_start' => $pickup_date,
                     ], [
                         'route_id' => $bus_route_hour->route_id,
+                        'route_hour_id' => $bus_route_hour->id,
                         'date_to_start' => $pickup_date,
                         'pos_midpoint' => 0,
                         'status' => 'pending',
