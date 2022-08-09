@@ -36,10 +36,12 @@ use Illuminate\Support\Collection;
 class BookingService
 {
     protected $routeService;
+    protected $customerService;
 
-    public function __construct(RouteService $routeService)
+    public function __construct(RouteService $routeService, CustomerService $customerService)
     {
         $this->routeService = $routeService;
+        $this->customerService = $customerService;
     }
 
     public function getOrder(GetBookingOrderRequest $request, int $agent_id): array
@@ -212,9 +214,7 @@ class BookingService
                 } else {
                     $customer = $order_detail->customer_book->customer;
                     if ($order_detail->seat_status == 'complete') {
-                        if ($customer) {
-                            $customer->decrement('booked_count');
-                        }
+                        $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
                     }
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->save();
@@ -282,6 +282,7 @@ class BookingService
             if (empty($customer)) {
                 $customer = new Customer($request->customer_info);
                 $customer->save();
+                $this->customerService->updateCustomerVipNumber($customer);
             }
         } elseif (!empty($request->booking_id)) {
             /** @var CustomerBookDetail $customer_book */
@@ -334,7 +335,7 @@ class BookingService
             }
 
             if ($seat_status == 'complete') {
-                $customer->increment('booked_count', $order_details->count());
+                $this->customerService->updateStatisticForBookingComplete($customer_book);
             }
             DB::commit();
         } catch (\Exception $exception) {

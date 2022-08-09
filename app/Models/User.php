@@ -10,6 +10,11 @@ use Laravel\Sanctum\HasApiTokens;
 
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * Class User
+ * @package App\Models
+ * @property Location $location
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;

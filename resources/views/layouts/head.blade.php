@@ -1,7 +1,7 @@
 <head>
     <meta charset="utf-8">
 
-    <title>Booking System</title>
+    <title>Booking System - @yield('title')</title>
 
     <meta name="description" content="Booking System">
     <meta name="author" content="pixelcave">
