@@ -12,33 +12,40 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
 use App\Models\ListBusOrder;
+use App\Models\Route;
 use App\Services\BookingService;
+use App\Services\RouteService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class BookingManagementController extends Controller
 {
+    protected $routeService;
     protected $bookingService;
 
-    public function __construct(BookingService $bookingService)
+    public function __construct(RouteService $routeService, BookingService $bookingService)
     {
+        $this->routeService = $routeService;
         $this->bookingService = $bookingService;
     }
 
     public function index(BookingManagementRequest $request)
     {
         $page_size = 15;
+        $current_route = '';
+
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
         $query->whereHas('bus_order', function ($query) use ($request) {
-            if (!empty($request->route_id)) {
-                $query->where('route_id', $request->route_id);
-            }
             if (!empty($request->start_date)) {
                 $query->where('date_to_start', $request->start_date);
             } else {
                 $query->where('date_to_start', '>=', Carbon::now()->toDateString());
             }
         });
+        if (!empty($request->route_id)) {
+            $query->where('route_id', $request->route_id);
+            $current_route = Route::find($request->route_id)->name;
+        }
         if (!empty($request->customer_phone) || !empty($request->customer_name)) {
             $query->whereHas('customer_book.customer', function ($query) use ($request) {
                 if (!empty($request->customer_phone)) {
@@ -50,9 +57,9 @@ class BookingManagementController extends Controller
             });
         }
 
-        $order_details = $query->with(['bus_order', 'route', 'customer_book.customer'])
+        $order_details = $query->with(['bus_order', 'bus_order.bus_type', 'route', 'customer_book.customer'])
             ->paginate($page_size);
-        return view('booking_management.index', compact('order_details', 'page_size'));
+        return view('booking_management.index', compact('order_details', 'page_size', 'current_route'));
     }
 
     public function getOrderDetailInfo(BusOrderDetail $order_detail)
@@ -84,6 +91,12 @@ class BookingManagementController extends Controller
     public function confirmPayment(ConfirmPaymentBookingRequest $request, BusOrderDetail $order_detail): array
     {
         $agent = Agent::where('code', $request->agent_code)->first();
+        if (empty($agent)) {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+            ];
+        }
         $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request->payment_method);
         if ($result['success']) {
             return [
@@ -166,5 +179,35 @@ class BookingManagementController extends Controller
                 'message' => $result['message']
             ];
         }
+    }
+
+    public function verifyAgentCode(Request $request)
+    {
+        if (!empty($request->input('code'))) {
+            /** @var Agent $agent */
+            $agent = Agent::where('code', $request->code)->first();
+            if (empty($agent)) {
+                return [
+                    'success' => false,
+                    'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                ];
+            }
+            return [
+                'success' => true
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Thiếu tham số, vui lòng kiểm tra lại')
+            ];
+        }
+    }
+
+    public function getRoutes(Request $request)
+    {
+        $routes = $this->routeService->getListRouteForSelect($request->input('q'));
+        return [
+            'items' => $routes
+        ];
     }
 }

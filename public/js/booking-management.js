@@ -10,6 +10,24 @@ createApp({
             selectedBusOrder: {}
         }
     },
+    mounted() {
+        $('#select-route-id').select2({
+            ajax: {
+                url: '/booking-management/routes',
+                dataType: 'json',
+                data: function (term, page) {
+                    return {
+                        q: term,
+                        page_limit: 30,
+                        page: page
+                    };
+                },
+                results: function (data, page) {
+                    return {results: data.items, more: page};
+                }
+            }
+        });
+    },
     methods: {
         resetCurrentOrderDetail() {
             this.currentOrderDetail = {
@@ -116,11 +134,17 @@ createApp({
         loadModalChangeDate(event) {
             let agentCode = prompt('Mã nhân viên đặt vé:');
             if (agentCode) {
-                this.agentCode = agentCode;
-                const orderDetailId = $(event.target).data('id');
-                const modalItem = $('#modal-change-date-booking');
-                this.loadOrderDetailInfo(orderDetailId);
-                modalItem.modal('show');
+                $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
+                    if (res.success) {
+                        this.agentCode = agentCode;
+                        const orderDetailId = $(event.target).data('id');
+                        const modalItem = $('#modal-change-date-booking');
+                        this.loadOrderDetailInfo(orderDetailId);
+                        modalItem.modal('show');
+                    } else {
+                        alert(res.message);
+                    }
+                });
             }
         },
         getListRouteHours() {

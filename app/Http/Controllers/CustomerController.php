@@ -3,20 +3,43 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Services\CustomerService;
+use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
-    public function __construct()
+    protected $customerService;
+
+    public function __construct(CustomerService $customerService)
     {
         //$this->middleware('role_or_permission:admin|customers.index');
+        $this->customerService = $customerService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $customers = Customer::paginate(15);
-        return view('customer.listing', compact('customers'));
+        $limit = $request->input('limit', 15);
+        $filter = [];
+        if (!empty($request->input('search_key'))) {
+            $search_key = '%' . $request->input('search_key') . '%';
+            $filter = [
+                [function ($query) use ($search_key) {
+                    $query->where('name', 'LIKE', $search_key)
+                        ->orWhere('phone', 'LIKE', $search_key)
+                        ->orWhere('identity_number', 'LIKE', $search_key);
+                }]
+            ];
+        }
+        $customers = Customer::where($filter)->with(['statistic', 'statistic.last_book_detail',
+            'statistic.last_book_detail.bus_order', 'statistic.last_book_detail.order_details',
+            'statistic.last_book_detail.available_order_details',
+            'statistic.last_book_detail.available_order_details.route'])
+            ->paginate($limit);
+        return view('customer.listing', compact('customers', 'limit'));
     }
 
     public function create()
@@ -28,8 +51,9 @@ class CustomerController extends Controller
     {
         $rules = array(
             'name' => 'required',
-            'email' => 'required|email',
-            'phone' => 'required',
+            'email' => 'sometimes|nullable|email|unique:customers,email',
+            'vip_number' => 'sometimes|unique:customers,vip_number',
+            'phone' => 'required|unique:customers,phone',
         );
         $validator = Validator::make($request->input(), $rules);
 
@@ -37,9 +61,18 @@ class CustomerController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $customer_data = $request->only(['name', 'email', 'phone']);
+            $customer_data = $request->only(['name', 'email', 'phone', 'vip_number', 'booked_count', 'identity_number']);
+            try {
+                if (!empty($request->input('dob'))) {
+                    $customer_data['dob'] = Carbon::createFromFormat('d-m-Y', $request->input('dob'))->toDateString();
+                }
+            } catch (InvalidFormatException $exception) {
+                return redirect()->back()->withInput()->withErrors(['dob' => __('Ngày sinh không đúng định dạng')]);
+            }
+
             $customer = new Customer($customer_data);
             $customer->save();
+            $this->customerService->updateCustomerVipNumber($customer);
             return redirect()->route('customers.index')->withSuccess(__('Create customer successfully.'));
         }
     }
@@ -53,8 +86,20 @@ class CustomerController extends Controller
     {
         $rules = array(
             'name' => 'required',
-            'email' => 'required|email',
-            'phone' => 'required',
+            'email' => [
+                'sometimes',
+                'nullable',
+                'email',
+                Rule::unique('customers')->ignore($customer->id)
+            ],
+            'vip_number' => [
+                'sometimes',
+                Rule::unique('customers')->ignore($customer->id)
+            ],
+            'phone' => [
+                'required',
+                Rule::unique('customers')->ignore($customer->id)
+            ]
         );
         $validator = Validator::make($request->input(), $rules);
 
@@ -62,7 +107,14 @@ class CustomerController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $update_data = $request->only(['name', 'email', 'phone']);
+            $update_data = $request->only(['name', 'email', 'phone', 'vip_number', 'booked_count', 'identity_number']);
+            try {
+                if (!empty($request->input('dob'))) {
+                    $update_data['dob'] = Carbon::createFromFormat('d-m-Y', $request->input('dob'))->toDateString();
+                }
+            } catch (InvalidFormatException $exception) {
+                return redirect()->back()->withInput()->withErrors(['dob' => __('Ngày sinh không đúng định dạng')]);
+            }
             $customer->update($update_data);
             return redirect(route('customers.index'));
         }

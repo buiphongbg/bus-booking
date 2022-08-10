@@ -114,12 +114,14 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => 'booking-management'], function () {
         Route::get('/', [BookingManagementController::class, 'index'])->name('booking_management.index');
+        Route::get('/routes', [BookingManagementController::class, 'getRoutes'])->name('booking_management.routes');
         Route::put('/bus-orders/confirm/{order_detail}', [BookingManagementController::class, 'confirmPayment'])->name('booking_management.bus_orders.confirm_payment');
         Route::get('/bus-orders/{order_detail}', [BookingManagementController::class, 'getOrderDetailInfo'])->name('booking_management.bus_orders.detail');
         Route::delete('/bus-orders/{order_detail}', [BookingManagementController::class, 'cancelBooking'])->name('booking_management.bus_orders.cancel');
         Route::get('/buses-for-change', [BookingManagementController::class, 'getDataForChangeDate'])->name('booking_management.list_bus_for_change');
         Route::get('/available-seats', [BookingManagementController::class, 'getAvailableSeats'])->name('booking_management.list_available_seats');
         Route::post('/change-date', [BookingManagementController::class, 'changeDate'])->name('booking_management.change_date');
+        Route::post('/verify-agent-code', [BookingManagementController::class, 'verifyAgentCode'])->name('booking_management.verify_agent_code');
     });
 
     Route::group(['prefix' => 'reports'], function () {
