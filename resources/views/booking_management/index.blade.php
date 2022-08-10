@@ -21,11 +21,14 @@
                 <div class="row">
                     <div class="col-md-2 form-group">
                         <label class="control-label">{{ __('Chọn ngày') }}</label>
-                        <input type="text" class="form-control" name="start_date">
+                        <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
+                            <input type="text" name="start_date" class="form-control can-check-price-input" value="{{ request('start_date') }}">
+                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                        </div>
                     </div>
                     <div class="col-md-3">
                         <label class="control-label">{{ __('Tuyến') }}</label>
-                        <input type="text" class="form-control" name="route_id" value="{{ request('route_id') }}">
+                        <input type="hidden" name="route_id" id="select-route-id" style="width: 100%" placeholder="{{ $current_route }}"/>
                     </div>
                     <div class="col-md-3">
                         <label class="control-label">{{ __('Tên khách hàng') }}</label>
@@ -54,6 +57,7 @@
                     <th>{{ __('Số phone') }}</th>
                     <th>{{ __('Số ghế') }}</th>
                     <th>{{ __('Tình trạng') }}</th>
+                    <th>{{ __('Loại xe') }}</th>
                     <th>{{ __('Xe số') }}</th>
                     <th width="230"></th>
                 </tr>
@@ -64,12 +68,13 @@
                     <tr>
                         <td>{{ $index }}</td>
                         <td>{{ $order_detail->route->name ?? '' }}</td>
-                        <td>{{ $order_detail->bus_order->date_to_start }}</td>
+                        <td>{{ format_date('d-m-Y', $order_detail->bus_order->date_to_start) }}</td>
                         <td>{{ $order_detail->time_to_start }}</td>
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                         <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
                         <td>{{ $order_detail->seat_id }}</td>
                         <td>{{ $order_detail->seat_status }}</td>
+                        <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>
                         <td class="text-left">
                             <div class="btn-group">
@@ -301,5 +306,5 @@
 @stop
 @push('scripts')
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.3') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.0.4') }}"></script>
 @endpush
