@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $bus_index
  * @property int $booked_seats
  * @property int $reserved_seats
+ * @property int $sold_seats
  * @property int $remaining_seats
  * @property Route $route
  * @property BusType $bus_type
@@ -76,6 +77,11 @@ class ListBusOrder extends Model
             return $time;
         }
         return 0;
+    }
+
+    public function getSoldSeatsAttribute()
+    {
+        return $this->booked_seats + $this->reserved_seats;
     }
 
     public function getRemainingSeatsAttribute(): int

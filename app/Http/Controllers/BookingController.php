@@ -41,11 +41,19 @@ class BookingController extends Controller
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
 
+        $bus_orders = [];
         if (!empty($request->input())) {
-            dump($request->input());
+            $route_hour_ids = explode('|', $request->input('route_hour_id'));
+            $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+            $bus_orders = ListBusOrder::with(['bus_type', 'order_details', 'order_details.customer_book',
+                    'order_details.customer_book.customer', 'order_details.route', 'order_details.route.from_location',
+                    'order_details.route.to_location'
+                ])
+                ->whereIn('route_hour_id', $route_hour_ids)
+                ->where('date_to_start', $start_date)->get();
         }
 
-        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations'));
+        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations', 'bus_orders'));
     }
 
     /**
@@ -272,6 +280,23 @@ class BookingController extends Controller
     public function getToLocations(Request $request)
     {
         return $this->bookingService->getToLocations($request->input('from_location_id', 0));
+    }
+
+    public function printBusOrder(int $bus_order)
+    {
+        $bus_order = ListBusOrder::with(['order_details', 'order_details.route', 'order_details.route.from_location',
+            'order_details.route.to_location'])
+            ->where('id', $bus_order)->first();
+        $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
+        return view('booking.bus_order', compact('bus_order', 'seats_layout'));
+    }
+
+    public function printBusLayout(BusType $bus_type)
+    {
+        $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
+
+        return view('booking.bus_seats_layout', compact(
+            'seats_layout'));
     }
 
     private function _getCurrentBookingId($bus_order_id)
