@@ -25,7 +25,7 @@
         <form action="" method="post" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
             <input type="hidden" name="agent_code"/>
-            <h4 class="form-box-header">Booking Form <small>v2.0.3</small></h4>
+            <h4 class="form-box-header">Booking Form <small>v2.0.4</small></h4>
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
