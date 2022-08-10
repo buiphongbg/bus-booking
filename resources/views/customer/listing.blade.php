@@ -1,6 +1,6 @@
 
 @extends('layouts.master')
-
+@section('title', 'Customer management')
 @section('content')
     <!-- Page Content -->
     <div id="page-content">
@@ -11,31 +11,67 @@
         </ul>
         <!-- END Navigation info -->
         <div class="page-header page-header-top">
-            <div class="text-right">
-                <a href="{{ route('customers.create') }}" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> {{ __('Add customer') }}</a>
+            <div class="row">
+                <div class="col-md-5 col-md-offset-3">
+                    <form method="get">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <input type="text" id="customer-search-box" class="form-control customer-search-box" placeholder="{{ __('Tìm kiếm ...') }}" name="search_key" value="{{ request('search_key') }}">
+                                <span class="input-group-btn">
+                                <button class="btn btn-default" type="submit"><i class="fa fa-search"></i></button>
+                            </span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-md-4 text-right">
+                    <a href="{{ route('customers.create') }}" class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> {{ __('Add customer') }}</a>
+                </div>
             </div>
+
         </div>
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
-                    <th class="cell-small text-center hidden-xs hidden-sm">#</th>
-                    <th><i class="fa fa-user"></i> {{ __('Name') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Phone') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Email') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Vip number') }}</th>
-                    <th><i class="fa fa-envelope-o"></i> {{ __('Booked count') }}</th>
+                    <th class="text-center" style="width: 50px">{{ __('STT') }}</th>
+                    <th class="cell-small text-center">{{ __('Customer ID') }}</th>
+                    <th>{{ __('Họ Tên') }}</th>
+                    <th>{{ __('Ngày sinh') }}</th>
+                    <th>{{ __('ID') }}</th>
+                    <th>{{ __('Số ĐT') }}</th>
+                    <th>{{ __('VIP code') }}</th>
+                    <th>{{ __('Total VIP Score') }}</th>
+                    <th>{{ __('Current VIP Score') }}</th>
+                    <th>{{ __('Number of Offers') }}</th>
+                    <th>{{ __('Recent order date') }}</th>
+                    <th>{{ __('Recent # of booked') }}</th>
+                    <th>{{ __('Recent Trip') }}</th>
+                    <th>{{ __('Recent Act') }}</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach($customers as $customer)
+                @foreach($customers as $index => $customer)
+                    @php($index = (request('page', 1) - 1) * $limit + 1 + $index)
                     <tr>
-                        <td class="text-center hidden-xs hidden-sm">{{ $customer->id }}</td>
+                        <td class="text-center">{{ $index }}</td>
+                        <td>{{ $customer->id }}</td>
                         <td>{{ $customer->name }}</td>
+                        <td>{{ \Illuminate\Support\Carbon::parse($customer->dob)->format('d-m-Y') }}</td>
+                        <td>{{ $customer->identity_number }}</td>
                         <td>{{ $customer->phone }}</td>
-                        <td>{{ $customer->email }}</td>
                         <td>{{ $customer->vip_number }}</td>
+                        <td>{{ $customer->statistic->total_booked_count ?? 0 }}</td>
                         <td>{{ $customer->booked_count }}</td>
+                        <td>{{ $customer->statistic->number_of_offers ?? 0 }}</td>
+                        <td>{{ $customer->statistic->last_order_time ?? '' }}</td>
+                        <td>{{ !empty($customer->statistic->last_book_detail) ? $customer->statistic->last_book_detail->order_details->count() : 0 }}</td>
+                        <td>
+                            @if(!empty($customer->statistic->last_book_detail->available_order_details))
+                                {{ $customer->statistic->last_book_detail->available_order_details->first()->route->name }}
+                            @endif
+                        </td>
+                        <td>{{ $customer->statistic->last_act ?? '' }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('customers.edit', $customer) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

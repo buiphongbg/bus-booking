@@ -52,6 +52,11 @@ class BusOrderDetail extends Model
         return $this->belongsTo(Location::class, 'start_location_id');
     }
 
+    public function canConfirm(): bool
+    {
+        return $this->seat_status == 'hold' && $this->is_owner;
+    }
+
     public function canCancel(): bool
     {
         return $this->seat_status != 'complete' && $this->is_owner;
