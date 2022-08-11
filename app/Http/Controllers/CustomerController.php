@@ -52,7 +52,7 @@ class CustomerController extends Controller
         $rules = array(
             'name' => 'required',
             'email' => 'sometimes|nullable|email|unique:customers,email',
-            'vip_number' => 'sometimes|unique:customers,vip_number',
+            'vip_number' => 'sometimes|nullable|unique:customers,vip_number',
             'phone' => 'required|unique:customers,phone',
         );
         $validator = Validator::make($request->input(), $rules);
@@ -73,6 +73,7 @@ class CustomerController extends Controller
             $customer = new Customer($customer_data);
             $customer->save();
             $this->customerService->updateCustomerVipNumber($customer);
+            $this->customerService->updateStatisticForCreated($customer);
             return redirect()->route('customers.index')->withSuccess(__('Create customer successfully.'));
         }
     }
