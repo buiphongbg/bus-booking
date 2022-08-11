@@ -4,6 +4,7 @@
 namespace App\Services;
 
 
+use App\Models\Location;
 use App\Models\Route;
 
 class RouteService
@@ -27,5 +28,49 @@ class RouteService
             $lastLocation = $location;
         }
         return $locations;
+    }
+
+    public function getListRouteForSelect($searchKey): array
+    {
+        if (!empty($searchKey)) {
+            $locationIds = Location::where('name', 'LIKE', '%' . $searchKey . '%')->pluck('id')->toArray();
+        }
+        if (!empty($locationIds)) {
+            $routes = Route::with(['from_location', 'to_location'])
+                ->whereIn('from', $locationIds)->orWhereIn('to', $locationIds)->get();
+            $groupByParent = $routes->groupBy('parent');
+            $missingParentIds = [];
+            foreach ($groupByParent as $parentId => $listRoute) {
+                if ($routes->where('id', $parentId)->count() == 0) {
+                    $missingParentIds[] = $parentId;
+                }
+            }
+            if (!empty($missingParentIds)) {
+                $parentRoutes = Route::with(['from_location', 'to_location'])->whereIn('id', $missingParentIds)->get();
+                $routes = $routes->merge($parentRoutes);
+            }
+        } else {
+            $routes = Route::with(['from_location', 'to_location'])->get();
+        }
+        $returnData = [];
+        $parentRoutes = $routes->where('parent', 0);
+        /** @var Route $parentRoute */
+        foreach ($parentRoutes as $parentRoute) {
+            $returnData[] = [
+                'id' => $parentRoute->id,
+                'text' => $parentRoute->name
+            ];
+            $childRoutes = $routes->where('parent', $parentRoute->id);
+            if (!empty($childRoutes)) {
+                /** @var Route $childRoute */
+                foreach ($childRoutes as $childRoute) {
+                    $returnData[] = [
+                        'id' => $childRoute->id,
+                        'text' => '--- ' . $childRoute->name
+                    ];
+                }
+            }
+        }
+        return $returnData;
     }
 }
