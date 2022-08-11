@@ -28,13 +28,9 @@ Route::get('/', function () {
 
 Route::get('test/route', function(){
     $routeFrom = 1;
-
-    // $listBuses = ListBusOrder::with(['route'])
-    //                             ->where('date_to_start', '>=' , Carbon::now()->format('Y-m-d'))
-    //                             ->orderBy('route_id', 'desc')
-    //                             ->orderBy('bus_type_id', 'asc')
-    //                             ->get();
-
+    // $list = ListBusOrder::whereDate('date_to_start' , Carbon::now()->format('Y-m-d'))
+    //                     ->get();
+    // dd($list, Carbon::now()->format('Y-m-d'));
     $routeHour = RouteHour::with(['route','listBusOrder', 'busType'])
                             ->whereHour('08:00:00')
                             ->whereStatus(true)
@@ -42,19 +38,18 @@ Route::get('test/route', function(){
                                 $q->whereFrom($routeFrom);
                             })
                             ->whereHas('listBusOrder', function($q){
-                                $q->whereDate('date_to_start', '>=' , Carbon::now()->format('Y-m-d'));
+                                $q->whereDate('date_to_start' , Carbon::now()->format('Y-m-d'));
                             })
                             ->orderBy('route_id', 'desc')
                             ->orderBy('bus_type_id', 'asc')
                             ->get();
-    
+    dd($routeHour);
     foreach($routeHour as $routeItem){
         echo $routeItem->route->getCodeAttribute() . '-' . $routeItem->busType->getCode(). '-' .strtotime("now");
         echo '<div>'.$routeItem->route->getNameAttribute() . ' (' .$routeItem->busType->name. ')</div>';
         echo '<div>Start: '.$routeItem->hour.'</div>';
-
+    
         if(count($routeItem->listBusOrder) > 0){
-            dd($routeItem->listBusOrder);
             echo '<div>Dang co '.count($routeItem->listBusOrder). ' tuyen chuan bi xuat phat:</div>';
             
             echo '<div style="margin-left: 50px;">';

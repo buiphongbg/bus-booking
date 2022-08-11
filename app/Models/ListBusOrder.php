@@ -44,6 +44,10 @@ class ListBusOrder extends Model
         return $this->belongsTo(Route::class);
     }
 
+    public function routeHour(){
+        return $this->belongsTo(RouteHour::class);
+    }
+
     public function busType(){
         return $this->belongsTo(BusType::class);
     }
