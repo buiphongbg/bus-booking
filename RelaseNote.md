@@ -5,3 +5,5 @@
 
 ####v2.0.4
 - Update booking management
+####v2.0.5
+- Fixbug Book-27
