@@ -26,25 +26,7 @@
         <!-- RSS Widget -->
         <!-- Add .dropdown-left-responsive class to align the dropdown menu left (so its visible on mobile) -->
         <li id="rss-widget" class="dropdown dropdown-left-responsive">
-            <a href="javascript:void(0)" class="dropdown-toggle" data-toggle="dropdown">
-                <i class="fa fa-rss"></i>
-                <span class="badge badge-warning display-none"></span>
-            </a>
-            <!-- By adding the class .widget-fluid, dropdown width will be set to auto with min value 180px and max value 250px -->
-            <ul class="dropdown-menu dropdown-menu-right widget widget-fluid">
-                <li class="widget-heading text-center">Web Design</li>
-                <li class="li-hover"><a href="javascript:void(0)" class="widget-link"><i class="fa fa-umbrella"></i>This is a headline</a></li>
-                <li class="divider"></li>
-                <li class="li-hover"><a href="javascript:void(0)" class="widget-link"><i class="fa fa-trophy"></i>Another headline</a></li>
-                <li class="divider"></li>
-                <li class="li-hover"><a href="javascript:void(0)" class="widget-link"><i class="fa fa-suitcase"></i>Headlines keep coming!</a></li>
-                <li class="widget-heading text-center">Web Developent</li>
-                <li class="li-hover"><a href="javascript:void(0)" class="widget-link"><i class="fa fa-phone"></i>New headline</a></li>
-                <li class="divider"></li>
-                <li class="li-hover"><a href="javascript:void(0)" class="widget-link"><i class="fa fa-pencil"></i>Another one</a></li>
-                <li class="divider"></li>
-                <li><a href="javascript:void(0)" class="text-center">All News</a></li>
-            </ul>
+            <a href="javascript:">v2.0.4</a>
         </li>
         <!-- END RSS Widget -->
 
@@ -234,13 +216,13 @@
                     <!-- Modal div is at the bottom of the page before including javascript code -->
                     <a href="#modal-user-settings" role="button" data-toggle="modal"><i class="fa fa-user"></i> {{ Auth::user()->email }}</a>
                 </li>
-                
+
                 <li class="divider"></li>
                 <li>
                     <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"><i class="fa fa-lock"></i> Log out</a>
                 </li>
                 <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                      @csrf 
+                      @csrf
                 </form>
             </ul>
         </li>

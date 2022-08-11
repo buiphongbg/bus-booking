@@ -10,6 +10,24 @@ createApp({
             selectedBusOrder: {}
         }
     },
+    mounted() {
+        $('#select-route-id').select2({
+            ajax: {
+                url: '/booking-management/routes',
+                dataType: 'json',
+                data: function (term, page) {
+                    return {
+                        q: term,
+                        page_limit: 30,
+                        page: page
+                    };
+                },
+                results: function (data, page) {
+                    return {results: data.items, more: page};
+                }
+            }
+        });
+    },
     methods: {
         resetCurrentOrderDetail() {
             this.currentOrderDetail = {

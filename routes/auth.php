@@ -114,6 +114,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => 'booking-management'], function () {
         Route::get('/', [BookingManagementController::class, 'index'])->name('booking_management.index');
+        Route::get('/routes', [BookingManagementController::class, 'getRoutes'])->name('booking_management.routes');
         Route::put('/bus-orders/confirm/{order_detail}', [BookingManagementController::class, 'confirmPayment'])->name('booking_management.bus_orders.confirm_payment');
         Route::get('/bus-orders/{order_detail}', [BookingManagementController::class, 'getOrderDetailInfo'])->name('booking_management.bus_orders.detail');
         Route::delete('/bus-orders/{order_detail}', [BookingManagementController::class, 'cancelBooking'])->name('booking_management.bus_orders.cancel');
