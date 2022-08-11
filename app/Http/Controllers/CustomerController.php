@@ -133,9 +133,9 @@ class CustomerController extends Controller
 
     public function getDataForAutoComplete(Request $request): array
     {
-        if ($request->input('phone_number')) {
-            $customers = Customer::where('phone', 'like', '%' . $request->input('phone') . '%')
-                ->select('id', 'name', 'phone', 'email')->get();
+        if (!is_null($request->input('phone_number'))) {
+            $customers = Customer::where('phone', 'like', '%' . $request->input('phone_number') . '%')
+                ->select('id', 'name', 'phone', 'email')->limit(15)->get();
             return [
                 'success' => true,
                 'suggestions' => $customers->map(function ($customer) {
@@ -152,6 +152,7 @@ class CustomerController extends Controller
         }
         return [
             'success' => false,
+            'suggestions' => new \stdClass(),
             'message' => ''
         ];
     }
