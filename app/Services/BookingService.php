@@ -198,6 +198,13 @@ class BookingService
         try {
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
+            if ($order_detail->canCancel()) {
+                DB::rollBack();
+                return [
+                    'success' => false,
+                    'message' => __('Không thể hủy ghế, vui lòng kiểm tra lại')
+                ];
+            }
             if (!empty($order_detail)) {
                 $last_status = $order_detail->seat_status;
                 if (!$request) {
@@ -212,21 +219,23 @@ class BookingService
                         ];
                     }
                 } else {
-                    $customer = $order_detail->customer_book->customer;
-                    if ($order_detail->seat_status == 'complete') {
-                        $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
-                    }
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->save();
 
-                    event(new BookingCancelled($order_detail, $last_status));
+                    if (!empty($order_detail->customer_book->customer)) {
+                        $customer = $order_detail->customer_book->customer;
+                        if ($order_detail->seat_status == 'complete') {
+                            $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
+                        }
+                        CustomerLog::create([
+                            'customer_id' => $customer->id,
+                            'action' => 'cancel',
+                            'reason' => $request->reason,
+                            'created_by' => $agent->id
+                        ]);
+                    }
 
-                    CustomerLog::create([
-                        'customer_id' => $customer->id,
-                        'action' => 'cancel',
-                        'reason' => $request->reason,
-                        'created_by' => $agent->id
-                    ]);
+                    event(new BookingCancelled($order_detail, $last_status));
 
                     if ($agent) {
                         AgentActionLog::create([

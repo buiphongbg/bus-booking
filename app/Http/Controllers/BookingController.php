@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 
 use App\Http\Requests\BookSeatRequest;
+use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
@@ -75,6 +76,7 @@ class BookingController extends Controller
                     ];
                 }
                 session(['booking_agent_id' => $agent->id]);
+                session(['booking_agent_code' => $agent->code]);
 
                 [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($request, $agent->id);
                 if (!empty($error)) {
@@ -123,16 +125,13 @@ class BookingController extends Controller
             ->with('route', 'route.from_location', 'route.to_location')->first();
         $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
         $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
+        $agent_id = session('booking_agent_id');
         $view = View::make('booking.bus_seats_form', compact(
-            'seats_layout', 'bus_order', 'booked_seats'));
+            'seats_layout', 'bus_order', 'booked_seats', 'agent_id'));
 
         $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
 
         $customer = null;
-        /*$customer_book = CustomerBookDetail::where('code', $current_booking_code)->first();
-        if (!empty($customer_book)) {
-            $customer = $customer_book->customer;
-        }*/
 
         return [
             'html' => $view->render(),
@@ -161,7 +160,10 @@ class BookingController extends Controller
     public function cancelBooking($id): array
     {
         if (!empty($id)) {
-            $result = $this->bookingService->cancelBooking($id);
+            $request = new CancelConfirmedBookingRequest([
+                'agent_code' => session('booking_agent_code')
+            ]);
+            $result = $this->bookingService->cancelBooking($id, $request);
             if ($result['success']) {
                 return [
                     'success' => true,

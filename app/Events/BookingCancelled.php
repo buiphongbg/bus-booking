@@ -22,6 +22,7 @@ class BookingCancelled implements ShouldBroadcast
     public $order_id;
     public $last_status;
     public $reason;
+    public $created_by;
     protected $booking_code;
 
     /**
@@ -37,6 +38,7 @@ class BookingCancelled implements ShouldBroadcast
         $this->order_id = $bus_order_detail->bus_order_id;
         $this->last_status = $last_status;
         $this->reason = $reason;
+        $this->created_by = $bus_order_detail->created_by;
         $this->booking_code = $bus_order_detail->bus_order->booking_code;
     }
 

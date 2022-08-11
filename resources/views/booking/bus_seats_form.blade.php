@@ -29,7 +29,7 @@
                 </div>
             </div>
         </div>
-        <div class="order-item" id="booking-order-{{ $bus_order->code }}" data-midpoint-count="{{ $bus_order->route->midpoint_count }}">
+        <div class="order-item" id="booking-order-{{ $bus_order->code }}" data-midpoint-count="{{ $bus_order->route->midpoint_count }}" data-create-id="{{ $agent_id }}">
             <h3>Xe ({{ $bus_order->route->from_location->name ?? '' }} - {{ $bus_order->route->to_location->name ?? '' }})</h3>
             <input type="hidden" name="bus_order_code" value="{{ $bus_order->code }}">
             @foreach($seats_layout as $floor => $seat_layouts)
