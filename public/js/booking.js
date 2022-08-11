@@ -205,6 +205,7 @@ function confirmBooking() {
                 alert('Xác nhận đặt chỗ thành công!');
                 $('#modal-confirm-booking').modal('hide');
                 $('#current-booking-id').val('');
+                form.get(0).reset();
                 if (res.summary_url) {
                     window.location.href = res.summary_url;
                 } else {
@@ -332,7 +333,7 @@ function checkSeatInfo(bookingCode) {
                         case 'confirm':
                             listReservedRoute = listLocation.map((element) => {
                                 return element.from_name + ' - ' + element.to_name;
-                            }).join('; ');
+                            }).join('<br>+ ');
                             break;
                     }
                 }

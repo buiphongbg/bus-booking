@@ -80,7 +80,8 @@ class BookingService
                         'status' => 'pending',
                         'created_by' => $agent_id,
                     ]);
-                    $order_route_hours[$booking_code] = $bus_route_hour->id;
+                    $order_route_hours[$booking_code] = !empty($bus_route_hour->pick_up_route_hour_id) ?
+                        $bus_route_hour->pick_up_route_hour_id : $bus_route_hour->id;
                 } catch (\Exception $exception) {
                     Log::error('[BookingGetOrder] Failed: ' . $exception->getMessage(), $exception->getTrace());
                     return [
@@ -198,7 +199,7 @@ class BookingService
         try {
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
-            if ($order_detail->canCancel()) {
+            if (!$order_detail->canCancel()) {
                 DB::rollBack();
                 return [
                     'success' => false,
@@ -246,6 +247,7 @@ class BookingService
                         ]);
                     }
                 }
+                $this->updateBusOrderStatistic($order_detail->bus_order_id);
                 DB::commit();
                 return [
                     'success' => true
@@ -346,6 +348,7 @@ class BookingService
             if ($seat_status == 'complete') {
                 $this->customerService->updateStatisticForBookingComplete($customer_book);
             }
+            $this->updateBusOrderStatistic($order_details->first()->bus_order_id);
             DB::commit();
         } catch (\Exception $exception) {
             DB::rollBack();
@@ -395,6 +398,7 @@ class BookingService
                 if ($customer) {
                     $customer->increment('booked_count');
                 }
+                $this->updateBusOrderStatistic($order_detail->bus_order_id);
 
                 AgentActionLog::create([
                     'agent_id' => $agent->id,
@@ -607,6 +611,7 @@ class BookingService
         $parent_route_hour = $this->getParentRouteHour($route_hour);
         $list_bus = [];
         if (!empty($parent_route_hour) && $parent_route_hour->quantity > 0) {
+            $parent_route_hour->pick_up_route_hour_id = $route_hour->id;
             $remaining = $parent_route_hour->quantity;
             while ($remaining > 0) {
                 $list_bus[] = $parent_route_hour;
@@ -614,6 +619,7 @@ class BookingService
             }
         }
         if ($route_hour->quantity > 0) {
+            $route_hour->pick_up_route_hour_id = $route_hour->id;
             // Add bus of sub-route
             $remaining = $route_hour->quantity;
             while ($remaining > 0) {
@@ -658,7 +664,7 @@ class BookingService
         }
 
         $booked_seats = BusOrderDetail::where('bus_order_id', $bus_order->id)
-            //->whereIn('seat_id', $seat_ids)
+            ->whereIn('seat_status', ['confirm', 'complete'])
             ->with('route', 'route.from_location', 'route.to_location')->get()->groupBy('seat_id');
 
         $available_routes = [];
@@ -714,6 +720,20 @@ class BookingService
             }),
             'available_routes' => $available_routes
         ];
+    }
+
+    public function updateBusOrderStatistic(int $bus_order_id): bool
+    {
+        $statistic_data = BusOrderDetail::select('seat_status', 'seat_id', DB::raw('count(*) as total'))
+            ->where('bus_order_id', $bus_order_id)->whereIn('seat_status', ['complete', 'confirm'])
+            ->groupBy('seat_status')->groupBy('seat_id')->get()->groupBy('seat_status');
+
+        ListBusOrder::where('id', $bus_order_id)->update([
+            'reserved_seats' => !empty($statistic_data['confirm']) ? $statistic_data['confirm']->count() : 0,
+            'booked_seats' => !empty($statistic_data['complete']) ? $statistic_data['complete']->count() : 0
+        ]);
+
+        return true;
     }
 
     public function getFromLocations()

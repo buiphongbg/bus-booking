@@ -8,3 +8,6 @@
 ####v2.0.5
 - Fixbug Book-27
 - Fixbug Book-28: error sync seat's status, notify booking-timeout
+- Fixbug Book-30: route-taken
+- Fixbug Book-31: number of seats info
+- Fixbug Book-32: Booking form - Form Xac Nhan issue
