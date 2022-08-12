@@ -161,7 +161,8 @@ class BookingController extends Controller
     {
         if (!empty($id)) {
             $request = new CancelConfirmedBookingRequest([
-                'agent_code' => session('booking_agent_code')
+                'agent_code' => session('booking_agent_code'),
+                'validate_owner' => true
             ]);
             $result = $this->bookingService->cancelBooking($id, $request);
             if ($result['success']) {

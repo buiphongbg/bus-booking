@@ -112,12 +112,9 @@
                     <div class="modal-body">
                         <form class="form-cancel-booking">
                             <input type="hidden" name="bus_order_detail_id" v-model="currentOrderDetail.id">
+                            <input type="hidden" name="agent_code" :value="agentCode">
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Mã nhân viên (<b style="color:red">*</b>)</label>
-                                        <input type="text" class="form-control" name="agent_code" required/>
-                                    </div>
                                     <div class="form-group">
                                         <label class="control-label">Lý do</label>
                                         <textarea class="form-control" id="note-textarea" rows="3" name="reason"></textarea>
@@ -150,6 +147,7 @@
                     <div class="modal-body">
                         <form class="form-payment-booking">
                             <input type="hidden" name="bus_order_detail_id" v-model="currentOrderDetail.id">
+                            <input type="hidden" name="agent_code" :value="agentCode">
                             <div class="row">
                                 <div class="col-md-12">
                                     <strong>Thông tin đặt chỗ:</strong>
@@ -162,12 +160,6 @@
                                 <div class="price col-md-10">@{{ currentOrderDetail.price }}</div>
                             </div>
                             <div class="row mt-10">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label"><strong>Mã nhân viên (<b style="color:red">*</b>)</strong></label>
-                                        <input type="text" class="form-control" name="agent_code" required/>
-                                    </div>
-                                </div>
                                 <div class="col-md-12">
                                     <div class="form-group">
                                         <label class="control-label"><strong>{{ __('Phương thức thanh toán') }}</strong></label>
@@ -306,5 +298,7 @@
 @stop
 @push('scripts')
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.5') }}"></script>
+    <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
+    <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.0.6') }}"></script>
 @endpush
