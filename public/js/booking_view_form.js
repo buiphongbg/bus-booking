@@ -11,6 +11,12 @@ $(document).ready(function() {
 
     $('#from-select-chosen').trigger('change');
 
+    $('.btn-toggle-booking-info').click(function () {
+        $(this).find('.fa').toggleClass('fa-plus').toggleClass('fa-minus');
+        $('.booking-items-' + $(this).data('code')).toggleClass('hidden');
+        return false;
+    })
+
     dayjs.extend(window.dayjs_plugin_customParseFormat);
 });
 

@@ -41,20 +41,22 @@ class BookingController extends Controller
         $user = Auth::user();
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
+        $seats_layout = $this->_getBusSeatsLayout();
 
         $bus_orders = [];
         if (!empty($request->input())) {
             $route_hour_ids = explode('|', $request->input('route_hour_id'));
             $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
-            $bus_orders = ListBusOrder::with(['bus_type', 'order_details', 'order_details.customer_book',
-                    'order_details.customer_book.customer', 'order_details.route', 'order_details.route.from_location',
-                    'order_details.route.to_location'
+            $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
+                    'available_order_details.customer_book.customer', 'available_order_details.route',
+                    'available_order_details.route.from_location', 'available_order_details.route.to_location'
                 ])
                 ->whereIn('route_hour_id', $route_hour_ids)
                 ->where('date_to_start', $start_date)->get();
         }
 
-        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations', 'bus_orders'));
+        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations',
+            'bus_orders', 'seats_layout'));
     }
 
     /**
@@ -309,5 +311,17 @@ class BookingController extends Controller
             session(['booking_codes' => $list_booking_codes]);
         }
         return $list_booking_codes[$bus_order_id];
+    }
+
+    private function _getBusSeatsLayout()
+    {
+        $bus_types = BusType::all();
+        $seats_layout = [];
+        foreach ($bus_types as $bus_type) {
+            $layout = $this->bookingService->getSeatsLayout($bus_type);
+            ksort($layout);
+            $seats_layout[$bus_type->id] = $layout;
+        }
+        return $seats_layout;
     }
 }

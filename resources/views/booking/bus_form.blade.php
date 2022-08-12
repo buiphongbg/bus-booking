@@ -70,39 +70,60 @@
                     @if(!empty($bus_orders))
                         @foreach($bus_orders as $bus_order)
                             <tr>
-                                <td>+</td>
-                                <td>{{ $bus_order->bus_type->name }}</td>
-                                <td colspan="4">{{ __('Đã bán:') }} {{ $bus_order->sold_seats }}</td>
-                                <td colspan="2">{{ __('Còn trống:') }} {{ $bus_order->remaining_seats }}</td>
+                                <td>
+                                    <a href="#" class="btn btn-sm btn-default btn-toggle-booking-info" data-code="{{ $bus_order->code }}">
+                                        <i class="fa fa-plus"></i>
+                                    </a>
+                                </td>
+                                <td><strong>{{ $bus_order->bus_type->name }}</strong></td>
+                                <td colspan="4"><strong>{{ __('Đã bán:') }} {{ $bus_order->sold_seats }}</strong></td>
+                                <td colspan="2"><strong>{{ __('Còn trống:') }} <span class="text-danger">{{ $bus_order->remaining_seats }}</span></strong></td>
                                 <td><a href="{{ route('booking.print_bus_order', $bus_order->id) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In danh sách') }}</a></td>
                                 <td><a href="{{ route('booking.print_bus_layout', $bus_order->bus_type_id) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In form trống') }}</a></td>
                             </tr>
-                            @if(!empty($bus_order->order_details))
-                                <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td>{{ __('Tầng') }}</td>
-                                    <td>{{ __('Ghế') }}</td>
-                                    <td>{{ __('Tên') }}</td>
-                                    <td>{{ __('Số ĐT') }}</td>
-                                    <td>{{ __('Chặng') }}</td>
-                                    <td>{{ __('Ghi chú') }}</td>
-                                    <td></td>
-                                    <td></td>
-                                </tr>
-                                @foreach($bus_order->order_details as $order_detail)
-                                    <tr>
+                            @if(!empty($bus_order->available_order_details) && $bus_order->available_order_details->count() > 0 && !empty($seats_layout[$bus_order->bus_type_id]))
+                                @php($booked_seats = $bus_order->available_order_details->groupBy('seat_id'))
+                                @foreach($seats_layout[$bus_order->bus_type_id] as $floor_index => $floor_info)
+                                    <tr class="bus-booking-items hidden booking-items-{{ $bus_order->code }}">
                                         <td></td>
                                         <td></td>
-                                        <td></td>
-                                        <td>{{ $order_detail->seat_id }}</td>
-                                        <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
-                                        <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                                        <td>{{ $order_detail->route->name }}</td>
-                                        <td>{{ $order_detail->customer_book->note }}</td>
+                                        <td colspan="6">
+                                            <strong>{{ $floor_info['floor_index'] == 'up' ? __('Tầng trên') : __('Tầng dưới') }}</strong>
+                                        </td>
                                         <td></td>
                                         <td></td>
                                     </tr>
+                                    <tr class="bus-booking-items hidden booking-items-{{ $bus_order->code }}">
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><strong>{{ __('Ghế') }} {{ $floor_index }}</strong></td>
+                                        <td><strong>{{ __('Tên') }}</strong></td>
+                                        <td><strong>{{ __('Số ĐT') }}</strong></td>
+                                        <td><strong>{{ __('Chặng') }}</strong></td>
+                                        <td><strong>{{ __('Ghi chú') }}</strong></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    @for($i = 1; $i <= $floor_info['total']; $i++)
+                                        @php($seat_id = $floor_index . $i)
+                                        @if(isset($booked_seats[$seat_id]))
+                                            @foreach($booked_seats[$seat_id] as $index => $order_detail)
+                                                <tr data-id="{{ $order_detail->id }}" class="bus-booking-items hidden booking-items-{{ $bus_order->code }}">
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td></td>
+                                                    <td class="text-center">{{ $index == 0 ? $i : '' }}</td>
+                                                    <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
+                                                    <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
+                                                    <td>{{ $order_detail->route->name ?? '' }}</td>
+                                                    <td>{{ $order_detail->customer_book->note ?? '' }}</td>
+                                                    <td></td>
+                                                    <td></td>
+                                                </tr>
+                                            @endforeach
+                                        @endif
+                                    @endfor
                                 @endforeach
                             @endif
                         @endforeach
@@ -111,9 +132,6 @@
             </table>
         </div>
     </div>
-    <!-- END Page Content -->
-
-    <!-- END Inner Container -->
 @stop
 
 @push('scripts')
