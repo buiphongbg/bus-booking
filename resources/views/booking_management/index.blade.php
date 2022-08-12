@@ -68,7 +68,7 @@
                     <tr>
                         <td>{{ $index }}</td>
                         <td>{{ $order_detail->route->name ?? '' }}</td>
-                        <td>{{ format_date('d-m-Y', $order_detail->bus_order->date_to_start) }}</td>
+                        <td>{{ \Carbon\Carbon::parse($order_detail->bus_order->date_to_start)->format('d-m-Y') }}</td>
                         <td>{{ $order_detail->time_to_start }}</td>
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                         <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
@@ -306,5 +306,5 @@
 @stop
 @push('scripts')
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.4') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.0.5') }}"></script>
 @endpush

@@ -75,6 +75,10 @@ class Route extends Model
         return $this->from_location->name . ' - ' . $this->to_location->name;
     }
 
+    public function getCodeAttribute(){
+        return $this->from_location->code.'-'.$this->to_location->code;
+    }
+
     public function getMidpointCountAttribute()
     {
         return abs($this->from_location->loc_id - $this->to_location->loc_id);

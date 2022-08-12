@@ -132,14 +132,15 @@ createApp({
             });
         },
         loadModalChangeDate(event) {
+            const currentApp = this;
             let agentCode = prompt('Mã nhân viên đặt vé:');
             if (agentCode) {
                 $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
                     if (res.success) {
-                        this.agentCode = agentCode;
+                        currentApp.agentCode = agentCode;
                         const orderDetailId = $(event.target).data('id');
                         const modalItem = $('#modal-change-date-booking');
-                        this.loadOrderDetailInfo(orderDetailId);
+                        currentApp.loadOrderDetailInfo(orderDetailId);
                         modalItem.modal('show');
                     } else {
                         alert(res.message);
