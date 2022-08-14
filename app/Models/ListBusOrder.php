@@ -25,10 +25,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $bus_index
  * @property int $booked_seats
  * @property int $reserved_seats
+ * @property int $sold_seats
  * @property int $remaining_seats
  * @property Route $route
  * @property BusType $bus_type
  * @property BusOrderDetail[] $order_details
+ * @property BusOrderDetail[] $available_order_details
  */
 class ListBusOrder extends Model
 {
@@ -62,6 +64,11 @@ class ListBusOrder extends Model
         return $this->hasMany(BusOrderDetail::class, 'bus_order_id');
     }
 
+    public function available_order_details()
+    {
+        return $this->order_details()->where('seat_status', '<>', 'cancelled');
+    }
+
     public function getBookingSeatsInfoAttribute()
     {
         return $this->order_details->keyBy('seat_id')->toArray();
@@ -84,6 +91,11 @@ class ListBusOrder extends Model
             return $time;
         }
         return 0;
+    }
+
+    public function getSoldSeatsAttribute()
+    {
+        return $this->booked_seats + $this->reserved_seats;
     }
 
     public function getRemainingSeatsAttribute(): int

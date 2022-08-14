@@ -22,6 +22,9 @@ class BookingUpdated implements ShouldBroadcast
     public $order_id;
     public $order_code;
     public $last_status;
+    public $created_by;
+    public $start_time;
+    public $end_time;
     protected $booking_code;
 
     /**
@@ -37,7 +40,10 @@ class BookingUpdated implements ShouldBroadcast
         $this->order_id = $bus_order_detail->bus_order_id;
         $this->order_code = $bus_order_detail->bus_order->code;
         $this->last_status = $last_status;
+        $this->start_time = $bus_order_detail->time_to_start;
+        $this->end_time = $bus_order_detail->time_to_end;
         $this->booking_code = $bus_order_detail->bus_order->booking_code;
+        $this->created_by = $bus_order_detail->created_by;
     }
 
     public function broadcastAs(): string

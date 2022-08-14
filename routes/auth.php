@@ -98,7 +98,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => 'booking'], function () {
-        Route::get('/', [BookingController::class, 'index'])->name('booking');
+        Route::get('/', [BookingController::class, 'viewBusForm'])->name('booking');
         Route::get('/create', [BookingController::class, 'create'])->name('booking.create');
         Route::post('/create', [BookingController::class, 'createStep1Post'])->name('booking.submit_step1');
         Route::post('/book-seat', [BookingController::class, 'bookSeat'])->name('booking.book_seat');
@@ -111,6 +111,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/to-locations', [BookingController::class, 'getToLocations'])->name('booking.to_locations');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
         Route::get('/assign', [BookingController::class, 'assignBus'])->name('booking.assign');
+        Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
+        Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
     });
 
     Route::group(['prefix' => 'booking-management'], function () {

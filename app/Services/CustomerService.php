@@ -84,4 +84,13 @@ class CustomerService
             $customer->save();
         }
     }
+
+    public function updateStatisticForCreated(Customer $customer)
+    {
+        CustomerStatistic::create([
+            'customer_id' => $customer->id,
+            'total_booked_count' => $customer->booked_count,
+            'booking_count' => 0
+        ]);
+    }
 }

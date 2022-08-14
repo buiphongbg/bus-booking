@@ -57,7 +57,7 @@
                         <td class="text-center">{{ $index }}</td>
                         <td>{{ $customer->id }}</td>
                         <td>{{ $customer->name }}</td>
-                        <td>{{ \Illuminate\Support\Carbon::parse($customer->dob)->format('d-m-Y') }}</td>
+                        <td>{{ format_date('d-m-Y', $customer->dob) }}</td>
                         <td>{{ $customer->identity_number }}</td>
                         <td>{{ $customer->phone }}</td>
                         <td>{{ $customer->vip_number }}</td>

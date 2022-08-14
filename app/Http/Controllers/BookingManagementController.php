@@ -16,6 +16,7 @@ use App\Models\Route;
 use App\Services\BookingService;
 use App\Services\RouteService;
 use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 
 class BookingManagementController extends Controller
@@ -35,13 +36,18 @@ class BookingManagementController extends Controller
         $current_route = '';
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
-        $query->whereHas('bus_order', function ($query) use ($request) {
-            if (!empty($request->start_date)) {
-                $query->where('date_to_start', $request->start_date);
-            } else {
-                $query->where('date_to_start', '>=', Carbon::now()->toDateString());
-            }
-        });
+        try {
+            $query->whereHas('bus_order', function ($query) use ($request) {
+                if (!empty($request->start_date)) {
+                    $query->where('date_to_start', Carbon::createFromFormat('d-m-Y', $request->start_date)->toDateString());
+                } else {
+                    $query->where('date_to_start', '>=', Carbon::now()->toDateString());
+                }
+            });
+        } catch (InvalidFormatException $exception) {
+            return redirect()->back()->withErrors('Invalid date format');
+        }
+
         if (!empty($request->route_id)) {
             $query->where('route_id', $request->route_id);
             $current_route = Route::find($request->route_id)->name;
@@ -112,6 +118,20 @@ class BookingManagementController extends Controller
 
     public function getDataForChangeDate(Request $request): array
     {
+        try {
+            $pickup_date = Carbon::createFromFormat('d-m-Y', $request->input('pickup_date'))->toDateString();
+            if ($pickup_date < Carbon::now()->toDateString()) {
+                return [
+                    'success' => false,
+                    'message' => __('Không thể chọn ngày trong quá khứ')
+                ];
+            }
+        } catch (InvalidFormatException $exception) {
+            return [
+                'success' => false,
+                'message' => __('Thời gian không đúng định dạng')
+            ];
+        }
         $agent = Agent::where('code', $request->input('agent_code'))->first();
         if (!empty($agent)) {
             $booking_order_request = new GetBookingOrderRequest([
