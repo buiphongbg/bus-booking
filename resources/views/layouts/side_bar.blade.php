@@ -1,5 +1,5 @@
 @php
-    $menu_items = 
+    $menu_items =
     [
         [
             'title' => __('Dashboard'),
@@ -7,7 +7,7 @@
             'icon' => 'fa fa-fire',
             'section' => ['booking'],
             'child_items' => [],
-        ], 
+        ],
 
         [
             'title' => __('Booking'),
@@ -20,7 +20,13 @@
                     'route' => route('booking.create'),
                     'icon' => 'fa fa-glass',
                     'routeName' => 'booking'
-                ], 
+                ],
+                [
+                    'title' => __('View/Print Form'),
+                    'route' => route('booking'),
+                    'icon' => 'fa fa-glass',
+                    'routeName' => 'booking'
+                ],
                 [
                     'title' => __('Booking listing'),
                     'route' => route('booking_management.index'),
@@ -28,7 +34,7 @@
                     'routeName' => 'booking'
                 ]
             ],
-        ], 
+        ],
 
         [
             'title' => __('Bus Management'),
@@ -42,7 +48,7 @@
                     'route' => route('bus-driver.index'),
                     'icon' => 'fa fa-glass',
                     'routeName' => 'bus-driver'
-                ], 
+                ],
                 [
                     'title' => __('Bus Listing'),
                     'route' => route('bus.index'),
@@ -55,9 +61,9 @@
                     'icon' => 'fa fa-glass',
                     'routeName' => 'bus-types'
                 ],
-               
+
             ],
-        ], 
+        ],
 
         [
             'title' => __('Routing & Location'),
@@ -76,16 +82,16 @@
                     'route' => route('locations.index'),
                     'icon' => 'fa fa-location-arrow',
                     'routeName' => 'customers'
-                ], 
+                ],
                 [
                     'title' => __('Route Listing'),
                     'route' => route('routes.index'),
                     'icon' => 'fa fa-glass',
                     'routeName' => 'customers'
                 ]
-                
+
             ],
-        ], 
+        ],
 
         [
             'title' => __('Holiday management'),
@@ -98,7 +104,7 @@
                     'route' => route('holidays.index'),
                     'icon' => 'fa fa-glass',
                     'routeName' => 'holidays'
-                ], 
+                ],
                 [
                     'title' => __('Create holiday'),
                     'route' => route('holidays.create'),
@@ -106,8 +112,8 @@
                     'routeName' => 'holidays'
                 ]
             ],
-        ], 
-        
+        ],
+
         [
             'title' => __('Customer management'),
             'route' => '#',
@@ -119,7 +125,7 @@
                     'route' => route('customers.index'),
                     'icon' => 'fa fa-file-text',
                     'routeName' => 'customers'
-                ], 
+                ],
                 [
                     'title' => __('Create customer'),
                     'route' => route('customers.create'),
@@ -127,8 +133,8 @@
                     'routeName' => 'customers'
                 ]
             ],
-        ], 
-        
+        ],
+
         [
             'title' => __('User management'),
             'route' => '#',

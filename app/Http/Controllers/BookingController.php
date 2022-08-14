@@ -36,9 +36,27 @@ class BookingController extends Controller
         $this->bookingService = $bookingService;
     }
 
-    public function index()
+    public function viewBusForm(Request $request)
     {
+        $user = Auth::user();
+        $busTypes = BusType::all();
+        $from_locations = $this->bookingService->getFromLocations();
+        $seats_layout = $this->_getBusSeatsLayout();
 
+        $bus_orders = [];
+        if (!empty($request->input())) {
+            $route_hour_ids = explode('|', $request->input('route_hour_id'));
+            $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+            $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
+                    'available_order_details.customer_book.customer', 'available_order_details.route',
+                    'available_order_details.route.from_location', 'available_order_details.route.to_location'
+                ])
+                ->whereIn('route_hour_id', $route_hour_ids)
+                ->where('date_to_start', $start_date)->get();
+        }
+
+        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations',
+            'bus_orders', 'seats_layout'));
     }
 
     /**
@@ -269,6 +287,23 @@ class BookingController extends Controller
         return $this->bookingService->getToLocations($request->input('from_location_id', 0));
     }
 
+    public function printBusOrder(int $bus_order)
+    {
+        $bus_order = ListBusOrder::with(['order_details', 'order_details.route', 'order_details.route.from_location',
+            'order_details.route.to_location'])
+            ->where('id', $bus_order)->first();
+        $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
+        return view('booking.bus_order', compact('bus_order', 'seats_layout'));
+    }
+
+    public function printBusLayout(BusType $bus_type)
+    {
+        $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
+
+        return view('booking.bus_seats_layout', compact(
+            'seats_layout'));
+    }
+
     private function _getCurrentBookingId($bus_order_id)
     {
         $list_booking_codes = session('booking_codes');
@@ -277,5 +312,17 @@ class BookingController extends Controller
             session(['booking_codes' => $list_booking_codes]);
         }
         return $list_booking_codes[$bus_order_id];
+    }
+
+    private function _getBusSeatsLayout()
+    {
+        $bus_types = BusType::all();
+        $seats_layout = [];
+        foreach ($bus_types as $bus_type) {
+            $layout = $this->bookingService->getSeatsLayout($bus_type);
+            ksort($layout);
+            $seats_layout[$bus_type->id] = $layout;
+        }
+        return $seats_layout;
     }
 }
