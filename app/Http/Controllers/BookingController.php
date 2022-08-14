@@ -14,6 +14,7 @@ use App\Models\BusOrderDetail;
 use App\Models\BusType;
 use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
+use App\Models\Location;
 use App\Models\RouteHour;
 use App\Services\BookingService;
 use App\Services\RouteService;
@@ -291,23 +292,23 @@ class BookingController extends Controller
         $fromLocations = $this->bookingService->getFromLocations();
         $user = Auth::user();
         $routeFrom = $user->location_id;
-        //dd(Carbon::now()->format('Y-m-d'));
-        $routeHour = RouteHour::with(['route','listBusOrder', 'busType'])
-                                ->whereHas('route', function($q) use ($routeFrom){
-                                    $q->whereFrom($routeFrom);
-                                })
-                                ->whereHas('listBusOrder', function($q){
-                                    $q->where('date_to_start', "2022-08-14");
-                                })
-                                ->whereStatus(true)
-                                ->orderByDesc('route_id', 'bus_type_id')
+        $from = Location::whereId($routeFrom)->first();
+        $listBuses = ListBusOrder::with(['route', 'busType', 'routeHour'])
+                                ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
+                                ->whereRouteId($routeFrom)
+                                ->whereStatus('pending')
                                 ->get();
-
-        foreach($routeHour as $item){
-            dd($item->listBusOrder);
-        }
         
-        return view('booking.assign', compact('user', 'from_locations'));
+        $listHour = [];
+        $listTo = [];
+        foreach($listBuses as $bus){
+            $to = $bus->route->to_location->toArray();
+            $listTo[$to['id']] = $to['name'];
+            $routeHour = $bus->routeHour->toArray();
+            array_push($listHour, $routeHour['hour']);
+        }
+        $listHour = array_unique($listHour);
+        return view('booking.assign', compact('user', 'from', 'fromLocations', 'listBuses', 'listTo', 'listHour'));
     }
 
     public function printBusOrder(int $bus_order)
