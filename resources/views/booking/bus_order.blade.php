@@ -84,10 +84,10 @@
         <table>
             <thead>
                 <tr>
-                    <th>Ghế {{ $index }}</th>
-                    <th>Tên</th>
-                    <th>Số ĐT</th>
-                    <th>Code chặng</th>
+                    <th style="width: 100px">Ghế {{ $index }}</th>
+                    <th style="width: 300px">Tên</th>
+                    <th style="width: 150px">Số ĐT</th>
+                    <th style="width: 300px">Code chặng</th>
                     <th>Ghi chú</th>
                 </tr>
             </thead>
@@ -101,7 +101,7 @@
                                 <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                                 <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
                                 <td>{{ $order_detail->route->name }}</td>
-                                <td>{{ $order_detail->customer_book->note }}</td>
+                                <td>{{ $order_detail->customer_book->note ?? '' }}</td>
                             </tr>
                         @endforeach
                     @endif

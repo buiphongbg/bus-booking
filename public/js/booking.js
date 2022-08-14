@@ -1,4 +1,5 @@
 let isHoliday = false;
+let currentStartTime = null;
 
 $(document).ready(function() {
     $('#from-select-chosen').change(function() {
@@ -17,6 +18,7 @@ $(document).ready(function() {
             $.post('/booking/create', $(this).serialize(), function (res) {
                 $('#filter-booking-form').waitMe('hide');
                 if (res.list_bus) {
+                    currentStartTime = $('#hour-select-choosen option:selected').text();
                     initSubscriber(res.booking_code);
                     $('#booking-seats-form').html(res.list_bus);
                     $('#booking-seats-form .bus-order-item:first-child').trigger('click');
@@ -43,11 +45,13 @@ $(document).ready(function() {
     });
 
     $('#booking-seats-form').on('click', '.seat-item.booked-item.hold', function () {
-        if (confirm('Xác nhận hủy chọn ghế?')) {
-            let orderCode = $(this).closest('.order-item').find('[name=bus_order_code]').val();
-            let bookId = $(this).attr('data-book-id');
-            if (bookId) {
-                cancelBooking(bookId, orderCode);
+        if ($(this).find('input').length > 0) {
+            if (confirm('Xác nhận hủy chọn ghế?')) {
+                let orderCode = $(this).closest('.order-item').find('[name=bus_order_code]').val();
+                let bookId = $(this).attr('data-book-id');
+                if (bookId) {
+                    cancelBooking(bookId, orderCode);
+                }
             }
         }
     });
@@ -144,7 +148,7 @@ function makeBooking(seatId, orderCode) {
     }, function (res) {
         formWrapper.waitMe('hide');
         if (res.success) {
-            updateSeatStatus(seatId, 'hold', res.id, orderCode);
+            updateSeatStatus(seatId, 'hold', res.id, orderCode, true);
             checkCanMakeConfirm();
         } else {
             alert(res.message);
@@ -203,6 +207,7 @@ function confirmBooking() {
                 alert('Xác nhận đặt chỗ thành công!');
                 $('#modal-confirm-booking').modal('hide');
                 $('#current-booking-id').val('');
+                form.get(0).reset();
                 if (res.summary_url) {
                     window.location.href = res.summary_url;
                 } else {
@@ -217,7 +222,7 @@ function confirmBooking() {
     }
 }
 
-function updateSeatStatus(seatId, status, bookId, orderCode) {
+function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
     let seatItem = $('#booking-order-' + orderCode + ' .seat-item[data-id="' + seatId + '"]');
     switch (status) {
         case 'complete':
@@ -234,8 +239,10 @@ function updateSeatStatus(seatId, status, bookId, orderCode) {
             seatItem.attr('data-status', 'hold').attr('data-book-id', bookId);
             seatItem.addClass('booked-item hold');
             seatItem.removeClass('available');
-            if (seatItem.find('input').length === 0) {
-                seatItem.append('<input type="hidden" name="book_ids[]" value="' + bookId + '"/>');
+            if (isOwner === true) {
+                if (seatItem.find('input').length === 0) {
+                    seatItem.append('<input type="hidden" name="book_ids[]" value="' + bookId + '"/>');
+                }
             }
             break;
     }
@@ -257,12 +264,16 @@ function initSubscriber(bookingCode) {
     Echo.channel('booking.' + bookingCode)
         .listen('.booking.updated', (data) => {
             console.log('Booking updated.', data);
-            updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code);
+            if (data.start_time <= currentStartTime && (!data.end_time || data.end_time > currentStartTime)) {
+                updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code, false);
+            }
         })
         .listen('.booking.cancelled', (data) => {
             console.log('Booking cancelled.', data);
             if (data.reason && data.reason === 'hold_timeout') {
-                alert('The seat ' + data.seat_id + ' selected too long');
+                if ($('.seat-item[data-book-id="' + data.book_detail_id + '"] input').length > 0) {
+                    alert('The seat ' + data.seat_id + ' selected too long');
+                }
             }
             removeBookedSeat(data.book_detail_id);
         });
@@ -326,7 +337,7 @@ function checkSeatInfo(bookingCode) {
                         case 'confirm':
                             listReservedRoute = listLocation.map((element) => {
                                 return element.from_name + ' - ' + element.to_name;
-                            }).join('; ');
+                            }).join('<br>+ ');
                             break;
                     }
                 }
@@ -349,8 +360,6 @@ function checkSeatInfo(bookingCode) {
             $('#bus-order-seat-complete').html(res.bus_info.seat_statistic.complete);
             $('#bus-order-seat-confirm').html(res.bus_info.seat_statistic.confirm);
             $('#bus-order-seat-remaining').html(res.bus_info.seat_statistic.remaining);
-        } else {
-            $('.bus-order-info').html('');
         }
     });
 }
@@ -448,7 +457,6 @@ function handleHolidayUpdate() {
 
 function handleHolidayChanged(fromDate, toDate) {
     if ($('[name=pickup_date]').val()) {
-        console.log(isHoliday);
         let checkDate = dayjs($('[name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
         if (checkDate <= toDate && checkDate >= fromDate) {
             if (!isHoliday) {

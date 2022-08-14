@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Route $route
  * @property BusType $bus_type
  * @property BusOrderDetail[] $order_details
+ * @property BusOrderDetail[] $available_order_details
  */
 class ListBusOrder extends Model
 {
@@ -45,6 +46,14 @@ class ListBusOrder extends Model
         return $this->belongsTo(Route::class);
     }
 
+    public function routeHour(){
+        return $this->belongsTo(RouteHour::class);
+    }
+
+    public function busType(){
+        return $this->belongsTo(BusType::class);
+    }
+
     public function bus_type(): BelongsTo
     {
         return $this->belongsTo(BusType::class);
@@ -53,6 +62,11 @@ class ListBusOrder extends Model
     public function order_details(): HasMany
     {
         return $this->hasMany(BusOrderDetail::class, 'bus_order_id');
+    }
+
+    public function available_order_details()
+    {
+        return $this->order_details()->where('seat_status', '<>', 'cancelled');
     }
 
     public function getBookingSeatsInfoAttribute()

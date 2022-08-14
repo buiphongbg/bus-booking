@@ -110,6 +110,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/seat-info', [BookingController::class, 'getSeatInfo'])->name('booking.seat_info');
         Route::get('/to-locations', [BookingController::class, 'getToLocations'])->name('booking.to_locations');
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
+        Route::get('/assign', [BookingController::class, 'assignBus'])->name('booking.assign');
         Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
     });
