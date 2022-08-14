@@ -36,7 +36,12 @@
             'icon' => 'gi gi-old_man',
             'section' => ['bus-driver', 'bus', 'bus-types'],
             'child_items' => [
-               
+                [
+                    'title' => __('Bus Assign Management'),
+                    'route' => route('booking.assign'),
+                    'icon' => 'fa fa-first-order',
+                    'routeName' => 'bus-driver'
+                ], 
                 [
                     'title' => __('Bus Driver Listing'),
                     'route' => route('bus-driver.index'),

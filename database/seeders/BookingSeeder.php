@@ -24,15 +24,25 @@ class BookingSeeder extends Seeder
     {
         $routeFrom = 1;
         $routeStart = '08:00:00';
+        $bus = [
+            '1' => [
+                'A' => [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
+                'B' => [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]
+            ],
+            '2' => [
+                'A' => [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18],
+                'B' => [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]
+            ]
+        ];
         $routeHour = RouteHour::with(['route','listBusOrder', 'busType'])
                                 ->whereHas('route', function($q) use ($routeFrom){
                                     $q->whereFrom($routeFrom);
                                 })
-                               
                                 ->whereHour($routeStart)
                                 ->whereStatus(true)
                                 ->orderByDesc('route_id', 'bus_type_id')
                                 ->get();
+ 
         foreach($routeHour as $routeItem){
             $busQty = $routeItem->quantity;
             
@@ -43,22 +53,22 @@ class BookingSeeder extends Seeder
                     'bus_type_id' => $routeItem->busType->id,
                     'pos_midpoint' => $routeItem->route->getMidpointCountAttribute(),
                     'date_to_start' => Carbon::now()->format('Y-m-d'),
+                    'route_hour_id' => $routeItem->id,
                     'created_by' => 1,
                     'status' => 'pending'
                 ]);
 
-                $routeSer = new RouteService();
-                $bookingSer = new BookingService($routeSer);
-                $seats = $bookingSer->getSeatsLayout($routeItem->busType);
-                
+                // init bus order detail
                 $qty = 0;
+                $seats = $bus[$busOrder->bus_type_id];
+                $count = 0;
                 foreach($seats as $key => $item){
-                    for($j=1; $j<=$item['total']; $j++){
+                    foreach($item as $key2 => $item2){
                         $data = [
                             'bus_order_id' => $busOrder->id,
                             'route_id' => $routeItem->route->id,
                             'start_location_id' => $routeFrom,
-                            'seat_id' => $key.$j,
+                            'seat_id' => $item2.$key,
                             'customer_book_id' => rand(1, Customer::count()),
                             'time_to_start' => $routeStart,
                             'price' => $routeItem->price,
@@ -66,21 +76,13 @@ class BookingSeeder extends Seeder
                             'created_by' => 1
                         ];
                         $busDetail = BusOrderDetail::create($data);
-                        if(isset($busDetail)){
-                            $qty++;
-                            unset($busDetail);
-                        }
+                        $count++;
                     }
                 }
-
-                if($qty == $busQty){
-                    $busOrder->status = "finish";
-                }else{
-                    $busOrder->status = "pending";
-                }
-                $busOrder->quantity = $qty;
-                $busOrder->reserved_seats = $qty;
-                $busOrder->booked_seats = $qty;
+                
+                $busOrder->quantity = $count;
+                $busOrder->reserved_seats = $count;
+                $busOrder->booked_seats = $count;
                 $busOrder->save();
             }
            

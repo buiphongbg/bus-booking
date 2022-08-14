@@ -266,6 +266,29 @@ class BookingController extends Controller
         return $this->bookingService->getToLocations($request->input('from_location_id', 0));
     }
 
+    public function assignBus(Request $request){
+        $fromLocations = $this->bookingService->getFromLocations();
+        $user = Auth::user();
+        $routeFrom = $user->location_id;
+        //dd(Carbon::now()->format('Y-m-d'));
+        $routeHour = RouteHour::with(['route','listBusOrder', 'busType'])
+                                ->whereHas('route', function($q) use ($routeFrom){
+                                    $q->whereFrom($routeFrom);
+                                })
+                                ->whereHas('listBusOrder', function($q){
+                                    $q->where('date_to_start', "2022-08-14");
+                                })
+                                ->whereStatus(true)
+                                ->orderByDesc('route_id', 'bus_type_id')
+                                ->get();
+
+        foreach($routeHour as $item){
+            dd($item->listBusOrder);
+        }
+        
+        return view('booking.assign', compact('user', 'from_locations'));
+    }
+
     private function _getCurrentBookingId($bus_order_id)
     {
         $list_booking_codes = session('booking_codes');
