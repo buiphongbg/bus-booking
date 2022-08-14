@@ -41,7 +41,7 @@
                             @for($row = 1; $row <= $column[1]; $row++)
                                 <div class="row">
                                     @if($column[0] == 3)
-                                        @php $wrapper = '<div class="col-md-4">'; $end_wrapper = '</div>'; @endphp
+                                        @php $wrapper = '<div class="col-md-4 col-sm-4">'; $end_wrapper = '</div>'; @endphp
                                     @else
                                         @php $wrapper = ''; $end_wrapper = '' @endphp
                                         <div class="col-md-12">

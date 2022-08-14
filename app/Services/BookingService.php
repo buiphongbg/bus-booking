@@ -187,12 +187,14 @@ class BookingService
 
     public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
-        $agent = Agent::where('code', $request->agent_code)->first();
-        if (empty($agent)) {
-            return [
-                'success' => false,
-                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
-            ];
+        if (!empty($request->agent_code)) {
+            $agent = Agent::where('code', $request->agent_code)->first();
+            if (empty($agent)) {
+                return [
+                    'success' => false,
+                    'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                ];
+            }
         }
         DB::beginTransaction();
         try {
