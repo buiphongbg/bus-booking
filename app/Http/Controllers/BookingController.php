@@ -65,6 +65,7 @@ class BookingController extends Controller
      */
     public function create()
     {
+        $this->bookingService->updateBusOrderStatistic(84);
         $user = Auth::user();
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
@@ -298,7 +299,7 @@ class BookingController extends Controller
                                 ->whereRouteId($routeFrom)
                                 ->whereStatus('pending')
                                 ->get();
-        
+
         $listHour = [];
         $listTo = [];
         foreach($listBuses as $bus){
