@@ -27,6 +27,7 @@ createApp({
                 }
             }
         });
+        dayjs.extend(window.dayjs_plugin_customParseFormat);
     },
     methods: {
         resetCurrentOrderDetail() {
@@ -39,35 +40,56 @@ createApp({
         },
         loadModalCancelBooking(event) {
             const currentApp = this;
-            const orderDetailId = $(event.target).data('id');
-            const modalItem = $('#modal-cancel-booking');
+            let agentCode = prompt('Mã nhân viên đặt vé:');
+            if (agentCode) {
+                $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
+                    if (res.success) {
+                        currentApp.agentCode = agentCode;
+                        const orderDetailId = $(event.target).data('id');
+                        const modalItem = $('#modal-cancel-booking');
 
-            currentApp.resetCurrentOrderDetail();
+                        currentApp.resetCurrentOrderDetail();
 
-            modalItem.modal('show');
-            modalItem.waitMe();
-            $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
-                modalItem.waitMe('hide');
-                if (res.success) {
-                    currentApp.currentOrderDetail = res.order_detail;
-                }
-            });
+                        modalItem.modal('show');
+                        modalItem.waitMe();
+                        $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
+                            modalItem.waitMe('hide');
+                            if (res.success) {
+                                currentApp.currentOrderDetail = res.order_detail;
+                            }
+                        });
+                    } else {
+                        alert(res.message);
+                    }
+                });
+            }
         },
         loadModalConfirmPaymentBooking(event) {
             const currentApp = this;
-            const orderDetailId = $(event.target).data('id');
-            const modalItem = $('#modal-confirm-payment-booking');
 
-            currentApp.resetCurrentOrderDetail();
+            let agentCode = prompt('Mã nhân viên đặt vé:');
+            if (agentCode) {
+                $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
+                    if (res.success) {
+                        currentApp.agentCode = agentCode;
+                        const orderDetailId = $(event.target).data('id');
+                        const modalItem = $('#modal-confirm-payment-booking');
 
-            modalItem.modal('show');
-            modalItem.waitMe();
-            $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
-                modalItem.waitMe('hide');
-                if (res.success) {
-                    currentApp.currentOrderDetail = res.order_detail;
-                }
-            });
+                        currentApp.resetCurrentOrderDetail();
+
+                        modalItem.modal('show');
+                        modalItem.waitMe();
+                        $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
+                            modalItem.waitMe('hide');
+                            if (res.success) {
+                                currentApp.currentOrderDetail = res.order_detail;
+                            }
+                        });
+                    } else {
+                        alert(res.message);
+                    }
+                });
+            }
         },
         confirmCancelBooking() {
             const modal = $('#modal-cancel-booking');
@@ -150,26 +172,31 @@ createApp({
         },
         getListRouteHours() {
             const currentApp = this;
-            $.ajax({
-                url : "/route-hour/ajax/getAll",
-                data : {
-                    from_id: this.currentOrderDetail.from_id,
-                    to_id: this.currentOrderDetail.to_id,
-                    pickup_date: $('#modal-change-date-booking [name=pickup_date]').val()
-                },
-                type : 'POST',
-                dataType : 'json',
-                success : function(result) {
-                    if (result.route_hours) {
-                        currentApp.routeHours = result.route_hours;
-                    } else {
+            let pickupDate = dayjs($('#modal-change-date-booking [name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
+            if (pickupDate < dayjs().format('YYYY-MM-DD')) {
+                alert('Không thể chọn lại ngày trong quá khứ.');
+            } else {
+                $.ajax({
+                    url : "/route-hour/ajax/getAll",
+                    data : {
+                        from_id: this.currentOrderDetail.from_id,
+                        to_id: this.currentOrderDetail.to_id,
+                        pickup_date: $('#modal-change-date-booking [name=pickup_date]').val()
+                    },
+                    type : 'POST',
+                    dataType : 'json',
+                    success : function(result) {
+                        if (result.route_hours) {
+                            currentApp.routeHours = result.route_hours;
+                        } else {
+                            currentApp.routeHours = {};
+                        }
+                    }, error: function (e) {
+                        console.log(e);
                         currentApp.routeHours = {};
                     }
-                }, error: function (e) {
-                    console.log(e);
-                    currentApp.routeHours = {};
-                }
-            });
+                });
+            }
         },
         getListBusForChange() {
             const currentApp = this;
@@ -178,6 +205,8 @@ createApp({
                     if (res.bus_orders) {
                         currentApp.listBusOrders = res.bus_orders;
                     }
+                } else {
+                    alert(res.message);
                 }
             })
         },

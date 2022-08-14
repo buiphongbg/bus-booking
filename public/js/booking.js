@@ -1,4 +1,5 @@
 let isHoliday = false;
+let currentStartTime = null;
 
 $(document).ready(function() {
     $('#from-select-chosen').change(function() {
@@ -17,6 +18,7 @@ $(document).ready(function() {
             $.post('/booking/create', $(this).serialize(), function (res) {
                 $('#filter-booking-form').waitMe('hide');
                 if (res.list_bus) {
+                    currentStartTime = $('#hour-select-choosen option:selected').text();
                     initSubscriber(res.booking_code);
                     $('#booking-seats-form').html(res.list_bus);
                     $('#booking-seats-form .bus-order-item:first-child').trigger('click');
@@ -262,7 +264,9 @@ function initSubscriber(bookingCode) {
     Echo.channel('booking.' + bookingCode)
         .listen('.booking.updated', (data) => {
             console.log('Booking updated.', data);
-            updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code, false);
+            if (data.start_time <= currentStartTime && (!data.end_time || data.end_time > currentStartTime)) {
+                updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code, false);
+            }
         })
         .listen('.booking.cancelled', (data) => {
             console.log('Booking cancelled.', data);
@@ -356,8 +360,6 @@ function checkSeatInfo(bookingCode) {
             $('#bus-order-seat-complete').html(res.bus_info.seat_statistic.complete);
             $('#bus-order-seat-confirm').html(res.bus_info.seat_statistic.confirm);
             $('#bus-order-seat-remaining').html(res.bus_info.seat_statistic.remaining);
-        } else {
-            $('.bus-order-info').html('');
         }
     });
 }
@@ -455,7 +457,6 @@ function handleHolidayUpdate() {
 
 function handleHolidayChanged(fromDate, toDate) {
     if ($('[name=pickup_date]').val()) {
-        console.log(isHoliday);
         let checkDate = dayjs($('[name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
         if (checkDate <= toDate && checkDate >= fromDate) {
             if (!isHoliday) {

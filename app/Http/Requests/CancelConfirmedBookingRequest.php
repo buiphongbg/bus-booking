@@ -8,6 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * Class CancelConfirmedBookingRequest
  * @package App\Http\Requests
  * @property string $agent_code
+ * @property bool $validate_owner
  * @property string $reason
  */
 class CancelConfirmedBookingRequest extends FormRequest

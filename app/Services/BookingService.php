@@ -199,13 +199,21 @@ class BookingService
         try {
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
-            if (!$order_detail->canCancel()) {
-                DB::rollBack();
-                return [
-                    'success' => false,
-                    'message' => __('Không thể hủy ghế, vui lòng kiểm tra lại')
-                ];
+            if ($request->validate_owner == true) {
+                if (!$order_detail->canCancel()) {
+                    Log::error('[CancelBooking] Permission check failed.', [
+                        'seat_status' => $order_detail->seat_status,
+                        'is_owner' => $order_detail->is_owner,
+                        'agent_code' => $request->agent_code
+                    ]);
+                    DB::rollBack();
+                    return [
+                        'success' => false,
+                        'message' => __('Không thể hủy ghế, vui lòng kiểm tra lại')
+                    ];
+                }
             }
+
             if (!empty($order_detail)) {
                 $last_status = $order_detail->seat_status;
                 if (!$request) {
