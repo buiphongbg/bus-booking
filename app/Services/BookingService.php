@@ -452,12 +452,20 @@ class BookingService
         $old_bus_order_id = $current_order_detail->bus_order_id;
         $last_status = $current_order_detail->seat_status;
 
+        Log::debug('[BookingChangeDate]', [
+            'request' => $request->input()
+        ]);
+
         DB::beginTransaction();
         try {
             /** @var ListBusOrder $bus_order */
             $bus_order = ListBusOrder::where('code', $request->bus_order_code)->lockForUpdate()->first();
             /** @var ListBusOrder $old_bus_order */
             $old_bus_order = ListBusOrder::where('id', $old_bus_order_id)->lockForUpdate()->first();
+
+            $old_order_detail = clone $current_order_detail;
+            $old_status = $old_order_detail->seat_status;
+            $old_order_detail->seat_status = 'cancelled';
 
             $current_order_detail->update([
                 'bus_order_id' => $bus_order->id,
@@ -468,6 +476,7 @@ class BookingService
             ]);
 
             event(new BookingUpdated($current_order_detail, $last_status));
+            event(new BookingCancelled($old_order_detail, $old_status));
 
             switch ($last_status) {
                 case 'confirm':
