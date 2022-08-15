@@ -64,6 +64,7 @@ class BookingManagementController extends Controller
         }
 
         $order_details = $query->with(['bus_order', 'bus_order.bus_type', 'route', 'customer_book.customer'])
+            ->orderBy('created_at', 'DESC')
             ->paginate($page_size);
         return view('booking_management.index', compact('order_details', 'page_size', 'current_route'));
     }
