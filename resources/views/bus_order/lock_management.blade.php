@@ -1,297 +1,82 @@
 @extends('layouts.master')
-@section('title', 'Look bus order')
+@section('title', 'Lock/Unlock Bus')
 @section('content')
-    <div id="page-booking-management">
+    <div id="page-lock-bus-management">
         <!-- Page Content -->
         <div id="page-content">
             <!-- Navigation info -->
             <ul id="nav-info" class="clearfix">
                 <li><a href="{{ route('dashboard') }}"><i class="fa fa-home"></i></a></li>
-                <li class="active"><a href="">{{ __('Quản lý đặt chỗ') }}</a></li>
+                <li class="active"><a href="">{{ __('Lock/Unlock Bus') }}</a></li>
             </ul>
             <!-- END Navigation info -->
             <div class="page-header page-header-top">
                 <div class="text-right">
-                    <a href="{{ route('booking.create') }}" class="btn btn-sm btn-default"><i class="fa fa-plus"></i> {{ __('Đặt chỗ') }}</a>
+
                 </div>
             </div>
-            <form method="get">
+            <form method="get" class="form-filter">
                 @csrf
                 <div class="row">
                     <div class="col-md-2 form-group">
                         <label class="control-label">{{ __('Chọn ngày') }}</label>
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                            <input type="text" name="start_date" class="form-control can-check-price-input" value="{{ request('start_date') }}">
+                            <input type="text" name="start_date" class="form-control" v-model="startDate">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <label class="control-label">{{ __('Tuyến') }}</label>
-                        <input type="hidden" name="route_id" id="select-route-id" style="width: 100%" placeholder="{{ $current_route }}"/>
+                    <div class="col-md-3 form-group">
+                        <label class="control-label" for="from-select-chosen">Chọn nơi đi</label>
+                        <select id="from-select-chosen" name="from_id" class="form-control" v-on:change="loadToLocations" v-model="fromLocationId">
+                            <option value="0">{{ __('Chọn nơi đi') }}</option>
+                            @foreach($from_locations as $from_location)
+                                <option value="{{ $from_location->id }}">{{ $from_location->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                    <div class="col-md-3">
-                        <label class="control-label">{{ __('Tên khách hàng') }}</label>
-                        <input type="text" class="form-control" name="customer_name" value="{{ request('customer_name') }}">
+                    <div class="col-md-3 form-group">
+                        <label class="control-label" for="to-select-chosen">Chọn nơi đến</label>
+                        <select id="to-select-chosen" name="to_id" class="form-control" v-model="toLocationId">
+                            <option value="0">{{ __('Chọn nơi đến') }}</option>
+                            <option v-for="location in toLocations" :value="location.id">@{{ location.name }}</option>
+                        </select>
                     </div>
-                    <div class="col-md-2">
-                        <label class="control-label">{{ __('Phone') }}</label>
-                        <input type="text" class="form-control" name="customer_phone" value="{{ request('customer_phone') }}">
+                    <div class="col-md-2 form-group">
+                        <label class="control-label" for="hour-select-choosen">Chọn giờ đi</label>
+                        <select id="hour-select-choosen" name="route_hour_id" class="form-control">
+                            <option v-for="(route, time) in routeHours" :value="route">@{{ time }}</option>
+                        </select>
                     </div>
                     <div class="col-md-1">
                         <label class="control-label">&nbsp;</label>
                         <div>
-                            <button type="submit" class="btn btn-primary">{{ __('Search') }}</button>
+                            <button type="button" class="btn btn-primary" @click="getListBusOrder">{{ __('Load') }}</button>
                         </div>
                     </div>
                 </div>
             </form>
             <table id="example-datatables" class="table table-striped table-bordered table-hover">
                 <thead>
-                <tr>
-                    <th>STT</th>
-                    <th>{{ __('Tuyến') }}</th>
-                    <th>{{ __('Ngày K/H') }}</th>
-                    <th>{{ __('Giờ K/H') }}</th>
-                    <th>{{ __('Tên khách hàng') }}</th>
-                    <th>{{ __('Số phone') }}</th>
-                    <th>{{ __('Số ghế') }}</th>
-                    <th>{{ __('Tình trạng') }}</th>
-                    <th>{{ __('Loại xe') }}</th>
-                    <th>{{ __('Xe số') }}</th>
-                    <th width="230"></th>
-                </tr>
+                    <tr>
+                        <th>STT</th>
+                        <th>{{ __('Xe số') }}</th>
+                        <th>{{ __('Bus type') }}</th>
+                        <th>{{ __('Lock') }}</th>
+                        <th>{{ __('Unlock') }}</th>
+                        <th width="100"></th>
+                    </tr>
                 </thead>
                 <tbody>
-                @foreach($order_details as $index => $order_detail)
-                    @php($index = (request('page', 1) - 1) * $page_size + ($index +1))
-                    <tr>
-                        <td>{{ $index }}</td>
-                        <td>{{ $order_detail->route->name ?? '' }}</td>
-                        <td>{{ \Carbon\Carbon::parse($order_detail->bus_order->date_to_start)->format('d-m-Y') }}</td>
-                        <td>{{ $order_detail->time_to_start }}</td>
-                        <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
-                        <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                        <td>{{ $order_detail->seat_id }}</td>
-                        <td>{{ $order_detail->seat_status }}</td>
-                        <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
-                        <td>{{ $order_detail->bus_order->bus_index }}</td>
-                        <td class="text-left">
-                            <div class="btn-group">
-                                <a href="javascript:void(0)"
-                                   data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Cancel"
-                                   class="btn btn-xs btn-danger"
-                                   @click="loadModalCancelBooking"
-                                >{{ __('Hủy chỗ') }}</a>
-                                @if($order_detail->seat_status != 'complete')
-                                    <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success"
-                                       data-id="{{ $order_detail->id }}"
-                                       @click="loadModalConfirmPaymentBooking"
-                                    >{{ __('Thanh toán') }}</a>
-                                @endif
-                                <a href="javascript:void(0)" data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Change date"
-                                   class="btn btn-xs btn-warning"
-                                   @click="loadModalChangeDate"
-                                >{{ __('Đổi ngày') }}</a>
-                            </div>
-                        </td>
+                    <tr v-for="busOrder in listBusOrders">
+                        <td></td>
+                        <td></td>
+                        <td>@{{ busOrder.bus_type.name }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
                     </tr>
-                @endforeach
                 </tbody>
             </table>
-            <div class="d-flex justify-content-center">
-                {!! $order_details->links() !!}
-            </div>
-        </div>
-        <div id="modal-cancel-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-cancel-booking" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Hủy đặt chỗ') }}</h5>
-                    </div>
-                    <div class="modal-body">
-                        <form class="form-cancel-booking">
-                            <input type="hidden" name="bus_order_detail_id" v-model="currentOrderDetail.id">
-                            <input type="hidden" name="agent_code" :value="agentCode">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="control-label">Lý do</label>
-                                        <textarea class="form-control" id="note-textarea" rows="3" name="reason"></textarea>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div><strong>Thông tin đặt chỗ:</strong></div>
-                                    <div>Tuyến xe: <span class="route-name">@{{ currentOrderDetail.route_name }}</span></div>
-                                    <div>Số ghế: <span class="seat-id">@{{ currentOrderDetail.seat_id }}</span></div>
-                                    <div>Giá vé: <span class="price">@{{ currentOrderDetail.price }}</span></div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-danger waves-effect waves-light" @click="confirmCancelBooking">
-                            {{ __('Xác nhận hủy') }}
-                        </button>
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">{{ __('Đóng') }}</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="modal-confirm-payment-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-payment-booking" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Xác nhận thanh toán đặt chỗ') }}</h5>
-                    </div>
-                    <div class="modal-body">
-                        <form class="form-payment-booking">
-                            <input type="hidden" name="bus_order_detail_id" v-model="currentOrderDetail.id">
-                            <input type="hidden" name="agent_code" :value="agentCode">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <strong>Thông tin đặt chỗ:</strong>
-                                </div>
-                                <div class="col-md-2">Tuyến xe:</div>
-                                <div class="route-name col-md-10">@{{ currentOrderDetail.route_name }}</div>
-                                <div class="col-md-2">Số ghế:</div>
-                                <div class="seat-id col-md-10">@{{ currentOrderDetail.seat_id }}</div>
-                                <div class="col-md-2">Giá vé:</div>
-                                <div class="price col-md-10">@{{ currentOrderDetail.price }}</div>
-                            </div>
-                            <div class="row mt-10">
-                                <div class="col-md-12">
-                                    <div class="form-group">
-                                        <label class="control-label"><strong>{{ __('Phương thức thanh toán') }}</strong></label>
-                                        <div>
-                                            <label class="radio-inline" for="radio-payment-method-cash">
-                                                <input type="radio" name="payment_method" value="cash" id="radio-payment-method-cash" required/>
-                                                {{ __('Tiền mặt') }}
-                                            </label>
-                                            <label class="radio-inline" for="radio-payment-method-transfer">
-                                                <input type="radio" name="payment_method" value="transfer" id="radio-payment-method-transfer"/>
-                                                {{ __('Chuyển khoản') }}
-                                            </label>
-                                            <label class="radio-inline" for="radio-payment-method-agency">
-                                                <input type="radio" name="payment_method" value="agency" id="radio-payment-method-agency"/>
-                                                {{ __('Thu đại lý') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-primary waves-effect waves-light" @click="confirmPaymentBooking">
-                            {{ __('Xác nhận thanh toán') }}
-                        </button>
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">{{ __('Đóng') }}</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="modal-change-date-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-change-date-booking" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Đổi ngày') }}</h5>
-                    </div>
-                    <div class="modal-body">
-                        <form>
-                            <input type="hidden" name="bus_order_detail_id" :value="currentOrderDetail.id">
-                            <input type="hidden" name="route_id">
-                            <input type="hidden" name="from_id" :value="currentOrderDetail.from_id">
-                            <input type="hidden" name="to_id" :value="currentOrderDetail.to_id">
-                            <input type="hidden" name="agent_code" :value="agentCode">
-                            <div class="form-horizontal">
-                                <div class="form-group">
-                                    <label class="control-label col-md-2">{{ __('Chọn lại ngày') }}</label>
-                                    <div class="col-md-3">
-                                        <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control"
-                                                   @change="getListRouteHours"
-                                            >
-                                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-                                        </div>
-                                    </div>
-                                    <label class="control-label col-md-2">{{ __('Chọn lại giờ') }}</label>
-                                    <div class="col-md-2">
-                                        <select class="form-control" name="route_hour_id">
-                                            <option v-for="(route, time) in routeHours" :value="route">@{{ time }}</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <button type="button" class="btn btn-sm btn-primary" @click="getListBusForChange">{{ __('Kiểm tra') }}</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row mt-10">
-                                <div class="col-md-12">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                        <tr>
-                                            <th>{{ __('Loại xe') }}</th>
-                                            <th>{{ __('Xe số') }}</th>
-                                            <th>{{ __('Số lượng ghế booked') }}</th>
-                                            <th>{{ __('Số lượng ghế reserved') }}</th>
-                                            <th>{{ __('Số lượng ghế trống') }}</th>
-                                            <th></th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr v-for="busOrder in listBusOrders">
-                                                <td>@{{ busOrder.bus_type.name }}</td>
-                                                <td>@{{ busOrder.bus_index }}</td>
-                                                <td>@{{ busOrder.booked_seats }}</td>
-                                                <td>@{{ busOrder.reserved_seats }}</td>
-                                                <td>@{{ busOrder.bus_type.seat_quantity - (busOrder.booked_seats + busOrder.reserved_seats) }}</td>
-                                                <td><button type="button" class="btn btn-sm btn-primary" @click="selectBusOrder(busOrder)">{{ __('Select') }}</button></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">{{ __('Đóng') }}</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div id="modal-select-seat" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-select-seat" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Chọn ghế') }}</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>{{ __('Loại xe') }}</th>
-                                            <th>{{ __('Xe số') }}</th>
-                                            <th>{{ __('Số ghế') }}</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="seatId in availableSeats">
-                                            <td>@{{ selectedBusOrder.bus_type.name }}</td>
-                                            <td>@{{ selectedBusOrder.bus_index }}</td>
-                                            <td>@{{ seatId }}</td>
-                                            <td><button type="button" class="btn btn-sm btn-primary" @click="confirmChangeDate(seatId, selectedBusOrder.code, selectedBusOrder.route_hour_id)">{{ __('Select') }}</button></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 @stop
@@ -299,5 +84,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.6') }}"></script>
+    <script src="{{ asset('js/lock-bus-order.js?v=1.0.0') }}"></script>
 @endpush
