@@ -1,6 +1,5 @@
-
 @extends('layouts.master')
-
+@section('title', 'Booking form')
 @section('content')
     <!-- Page Content -->
     <div id="page-content">
@@ -29,8 +28,8 @@
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
-                    <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đi</label>
-                    <div class="col-md-2">
+                    <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn nơi đi</label>
+                    <div class="col-md-2 col-sm-4">
                         <select id="from-select-chosen" name="from_id" class="form-control can-check-price-input">
                             <option value="0">{{ __('Chọn nơi đi') }}</option>
                             @foreach($from_locations as $from_location)
@@ -40,14 +39,14 @@
                         </select>
 
                     </div>
-                    <label class="control-label col-md-1" for="example-select-chosen">Chọn nơi đến</label>
-                    <div class="col-md-2">
+                    <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn nơi đến</label>
+                    <div class="col-md-2 col-sm-4">
                         <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input">
                             <option value="0">{{ __('Chọn nơi đến') }}</option>
                         </select>
                     </div>
-                    <label class="control-label col-md-1" for="bus-select-chosen">Chọn loại xe</label>
-                    <div class="col-md-2">
+                    <label class="control-label col-md-1 col-sm-2" for="bus-select-chosen">Chọn loại xe</label>
+                    <div class="col-md-2 col-sm-4">
                         <select id="bus-select-chosen" name="bus_type_id" class="form-control can-check-price-input">
                             @foreach($busTypes as $busItem)
                                 <option value="{{ $busItem->id }}">{{ $busItem->name }}</option>
@@ -58,16 +57,16 @@
                     <div class="col-md-3"></div>
                 </div>
                 <div class="form-group">
-                    <label class="control-label col-md-1" for="example-select-chosen">Chọn ngày đi</label>
-                    <div class="col-md-2">
+                    <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn ngày đi</label>
+                    <div class="col-md-2 col-sm-4">
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
                             <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control can-check-price-input">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
 
-                    <label class="control-label col-md-1" for="example-input-timepicker">Chọn giờ đi</label>
-                    <div class="col-md-2">
+                    <label class="control-label col-md-1 col-sm-2" for="example-input-timepicker">Chọn giờ đi</label>
+                    <div class="col-md-2 col-sm-4">
                         <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input">
                         </select>
                     </div>
