@@ -16,6 +16,7 @@ class CreateTableLockBusOrders extends Migration
         Schema::create('lock_bus_orders', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('route_hour_id')->index();
+            $table->unsignedBigInteger('bus_route_id')->index();
             $table->date('date_to_start')->index();
             $table->unsignedInteger('bus_type_id');
             $table->unsignedTinyInteger('bus_index');

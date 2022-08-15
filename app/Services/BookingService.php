@@ -580,7 +580,7 @@ class BookingService
         return $query->get();
     }
 
-    public function getParentRouteHour(RouteHour $route_hour)
+    public function getParentRouteHour(RouteHour $route_hour, $check_bus_type = true)
     {
         if (!empty($route_hour->origin_route_id) && $route_hour->origin_route_id != $route_hour->route_id) {
             /** @var Route $parent_route */
@@ -605,38 +605,44 @@ class BookingService
                     ->subSeconds($seconds)->toTimeString();
 
                 if (!empty($parent_hour)) {
-                    return RouteHour::where([
+                    $conditions = [
                         'route_id' => $parent_route_id,
-                        'bus_type_id' => $route_hour->bus_type_id,
                         'hour' => $parent_hour
-                    ])->with('busType')->first();
+                    ];
                 }
             } else {
-                return RouteHour::where([
+                $conditions = [
                     'route_id' => $parent_route->id,
-                    'bus_type_id' => $route_hour->bus_type_id,
                     'hour' => $route_hour->hour
-                ])->with('busType')->first();
+                ];
+            }
+            if (!empty($conditions)) {
+                if ($check_bus_type) {
+                    $conditions['bus_type_id'] = $route_hour->bus_type_id;
+                }
+                return RouteHour::where($conditions)->with('busType')->get();
             }
         }
         return null;
     }
 
-    public function getListBusForRoute(RouteHour $route_hour, string $pickup_date): Collection
+    public function getListBusForRoute(RouteHour $route_hour, string $pickup_date, $check_bus_type = true): Collection
     {
-        /** @var RouteHour $parent_route_hour */
-        $parent_route_hour = $this->getParentRouteHour($route_hour);
+        /** @var RouteHour[] $parent_route_hours */
+        $parent_route_hours = $this->getParentRouteHour($route_hour, $check_bus_type);
         $list_bus = collect([]);
-        if (!empty($parent_route_hour) && $parent_route_hour->quantity > 0) {
-            $parent_route_hour->pick_up_route_hour_id = $route_hour->id;
-            $remaining = $parent_route_hour->quantity;
-            while ($remaining > 0) {
-                $list_bus = $list_bus->merge([$parent_route_hour]);
-                $remaining--;
+        if (!empty($parent_route_hours) && $parent_route_hours->count() > 0) {
+            foreach ($parent_route_hours as $parent_route_hour) {
+                if ($parent_route_hour->quantity > 0) {
+                    $remaining = $parent_route_hour->quantity;
+                    while ($remaining > 0) {
+                        $list_bus = $list_bus->merge([$parent_route_hour]);
+                        $remaining--;
+                    }
+                }
             }
         }
         if ($route_hour->quantity > 0) {
-            $route_hour->pick_up_route_hour_id = $route_hour->id;
             // Add bus of sub-route
             $remaining = $route_hour->quantity;
             while ($remaining > 0) {
@@ -645,29 +651,29 @@ class BookingService
             }
         }
 
-        $pickup_route_hour_ids = $list_bus->pluck('pick_up_route_hour_id')->toArray();
-        $locked_buses = LockBusOrder::whereIn('route_hour_id', $pickup_route_hour_ids)
+        $locked_buses = LockBusOrder::where('route_hour_id', $route_hour->id)
             ->where('date_to_start', $pickup_date)->get();
 
         $bus_index = [];
-        $list_bus = $list_bus->map(function ($item) use ($locked_buses, $pickup_date, $bus_index, $route_hour) {
+        return $list_bus->map(function ($item) use ($locked_buses, $pickup_date, &$bus_index, $route_hour) {
             /** @var RouteHour $item */
-            $locked = $locked_buses->where('route_hour_id', $item->pick_up_route_hour_id)
+            $locked = $locked_buses->where('route_hour_id', $route_hour->id)
+                ->where('bus_route_id', $item->route_id)
                 ->where('bus_type_id', $item->bus_type_id)->count();
 
-            if (!isset($bus_index[$item->bus_type_id])) {
-                $bus_index[$item->bus_type_id] = 1;
+            if (!isset($bus_index[$item->bus_type_id][$item->route->id])) {
+                $bus_index[$item->bus_type_id][$item->route->id] = 1;
             } else {
-                $bus_index[$item->bus_type_id] += 1;
+                $bus_index[$item->bus_type_id][$item->route->id] += 1;
             }
 
             return BusOrderItemData::from([
                 'booking_code' => $item->route->from_location->code . $item->route->to_location->code .
                     Carbon::parse($pickup_date . ' ' . $item->hour)->timestamp .
                     Str::padLeft($item->bus_type_id, 3, '0') .
-                    Str::padLeft($bus_index[$item->bus_type_id], 2, '0'),
+                    Str::padLeft($bus_index[$item->bus_type_id][$item->route->id], 2, '0'),
                 'locked' => $locked > 0,
-                'index' => $bus_index[$item->bus_type_id],
+                'index' => $bus_index[$item->bus_type_id][$item->route->id],
                 'is_holiday' => $item->is_holiday,
                 'pick_up_route_hour_id' => $route_hour->id,
                 'hour' => $item->hour,
@@ -676,8 +682,6 @@ class BookingService
                 'bus_type' => $item->busType
             ]);
         });
-
-        return $list_bus;
     }
 
     public function checkSeatInfo(ListBusOrder $bus_order, array $seat_ids = []): array

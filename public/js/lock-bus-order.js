@@ -7,13 +7,24 @@ createApp({
             routeHours: {},
             startDate: '',
             fromLocationId: 0,
-            toLocationId: 0
+            toLocationId: 0,
+            routeHourId: '',
+            urlParams: {}
         }
     },
     mounted() {
         $('.input-datepicker').datepicker().on(
             'changeDate', () => { this.startDate = $('[name=start_date]').val() }
         );
+        const urlParams = new URLSearchParams(window.location.search);
+        this.urlParams = urlParams;
+        if (urlParams.has('start_date')) {
+            this.startDate = urlParams.get('start_date');
+        }
+        if (urlParams.has('from_id')) {
+            this.fromLocationId = urlParams.get('from_id');
+            this.loadToLocations();
+        }
         dayjs.extend(window.dayjs_plugin_customParseFormat);
     },
     watch: {
@@ -29,11 +40,14 @@ createApp({
     },
     methods: {
         loadToLocations() {
-            const currObj = this;
+            const currentApp = this;
             $.get('/booking/to-locations', {
-                from_location_id: $('[name=from_id]').val()
+                from_location_id: currentApp.fromLocationId
             }, function (result) {
-                currObj.toLocations = result;
+                currentApp.toLocations = result;
+                if (currentApp.urlParams.has('to_id')) {
+                    currentApp.toLocationId = currentApp.urlParams.get('to_id');
+                }
             });
         },
         getListRouteHours() {
@@ -57,6 +71,9 @@ createApp({
                         success : function(result) {
                             if (result.route_hours) {
                                 currentApp.routeHours = result.route_hours;
+                                if (currentApp.urlParams.has('route_hour_id')) {
+                                    currentApp.routeHourId = currentApp.urlParams.get('route_hour_id');
+                                }
                             } else {
                                 currentApp.routeHours = {};
                             }
@@ -70,14 +87,32 @@ createApp({
         },
         getListBusOrder() {
             const currentObject = this;
-            $.get('/bus-orders/lock-management/list-bus', $('#page-lock-bus-management .form-filter').serialize(), function (res) {
+            const form = $('#page-lock-bus-management .form-filter');
+            if (history.pushState) {
+                const formData = new FormData(form.get(0));
+                const queryString = new URLSearchParams(formData).toString();
+                const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?' + queryString;
+                window.history.pushState({path: newUrl},'', newUrl);
+            }
+
+            $.get('/bus-orders/lock-management/list-bus', form.serialize(), function (res) {
                 if (res.list_bus) {
                     currentObject.listBusOrders = res.list_bus;
                 }
             })
         },
-        updateConfig(busOrder) {
-            console.log(busOrder)
+        updateConfig(busOrder, event) {
+            const currentApp = this;
+            $.post('/bus-orders/lock-management/lock-bus', {
+                bus_route_id: busOrder.route.id,
+                route_hour_id: busOrder.pick_up_route_hour_id,
+                bus_index: busOrder.index,
+                bus_type_id: busOrder.bus_type.id,
+                date_to_start: currentApp.startDate,
+                lock: $(event.target).closest('tr').find("[name='lock_bus_order[" + busOrder.booking_code + "]']:checked").val()
+            }, function (res) {
+
+            });
         }
     }
 }).mount('#page-lock-bus-management');

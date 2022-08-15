@@ -40,19 +40,25 @@
             'title' => __('Bus Management'),
             'route' => '#',
             'icon' => 'gi gi-old_man',
-            'section' => ['bus-driver', 'bus', 'bus-types'],
+            'section' => ['bus-driver', 'bus', 'bus-types', 'bus-orders'],
             'child_items' => [
                 [
                     'title' => __('Bus Assign Management'),
                     'route' => route('booking.assign'),
                     'icon' => 'fa fa-first-order',
                     'routeName' => 'bus-driver'
-                ], 
+                ],
                 [
                     'title' => __('Bus Driver Listing'),
                     'route' => route('bus-driver.index'),
                     'icon' => 'fa fa-glass',
                     'routeName' => 'bus-driver'
+                ],
+                [
+                    'title' => __('Lock/Unlock Bus'),
+                    'route' => route('bus_orders.index'),
+                    'icon' => 'fa fa-glass',
+                    'routeName' => 'bus-orders'
                 ],
                 [
                     'title' => __('Bus Listing'),

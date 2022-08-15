@@ -16,7 +16,6 @@
                 </div>
             </div>
             <form method="get" class="form-filter">
-                @csrf
                 <div class="row">
                     <div class="col-md-2 form-group">
                         <label class="control-label">{{ __('Chọn ngày') }}</label>
@@ -43,7 +42,7 @@
                     </div>
                     <div class="col-md-2 form-group">
                         <label class="control-label" for="hour-select-choosen">Chọn giờ đi</label>
-                        <select id="hour-select-choosen" name="route_hour_id" class="form-control">
+                        <select id="hour-select-choosen" name="route_hour_id" class="form-control" v-model="routeHourId">
                             <option v-for="(route, time) in routeHours" :value="route">@{{ time }}</option>
                         </select>
                     </div>
@@ -58,9 +57,10 @@
             <table id="example-datatables" class="table table-striped table-bordered table-hover">
                 <thead>
                     <tr>
-                        <th>STT</th>
+                        <th style="width: 50px">STT</th>
                         <th>{{ __('Xe số') }}</th>
                         <th>{{ __('Bus type') }}</th>
+                        <th>{{ __('Route') }}</th>
                         <th>{{ __('Lock') }}</th>
                         <th>{{ __('Unlock') }}</th>
                         <th width="100"></th>
@@ -71,9 +71,10 @@
                         <td></td>
                         <td>Xe số @{{ busOrder.index }}</td>
                         <td>@{{ busOrder.bus_type.name }}</td>
-                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="busOrder.locked"></td>
-                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="!busOrder.locked"></td>
-                        <td><button type="button" class="btn btn-sm btn-primary" @click="updateConfig(busOrder.booking_code)">Save</button></td>
+                        <td>@{{ busOrder.route.name }}</td>
+                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="busOrder.locked" value="1"></td>
+                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="!busOrder.locked" value="0"></td>
+                        <td><button type="button" class="btn btn-sm btn-primary" @click="updateConfig(busOrder, $event)">Save</button></td>
                     </tr>
                 </tbody>
             </table>

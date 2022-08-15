@@ -131,6 +131,7 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => 'bus-orders'], function () {
         Route::get('/lock-management', [BusOrderController::class, 'lockManagement'])->name('bus_orders.index');
         Route::get('/lock-management/list-bus', [BusOrderController::class, 'getListBusForLock'])->name('bus_orders.list_bus_for_lock');
+        Route::post('/lock-management/lock-bus', [BusOrderController::class, 'lockBusOrder'])->name('bus_orders.lock_bus');
 
     });
 

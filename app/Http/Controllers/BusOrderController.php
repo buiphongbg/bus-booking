@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ListBusForLockRequest;
+use App\Http\Requests\LockBusOrderRequest;
 use App\Models\BusType;
+use App\Models\LockBusOrder;
 use App\Models\RouteHour;
 use App\Services\BookingService;
 use Carbon\Carbon;
@@ -25,6 +27,41 @@ class BusOrderController extends Controller
         $from_locations = $this->bookingService->getFromLocations();
 
         return view('bus_order.lock_management', compact('busTypes', 'from_locations'));
+    }
+
+    public function lockBusOrder(LockBusOrderRequest $request)
+    {
+        try {
+            switch ($request->lock) {
+                case 1:
+                    LockBusOrder::firstOrCreate([
+                        'route_hour_id' => $request->route_hour_id,
+                        'bus_route_id' => $request->bus_route_id,
+                        'date_to_start' => Carbon::createFromFormat('d-m-Y', $request->date_to_start)->toDateString(),
+                        'bus_type_id' => $request->bus_type_id,
+                        'bus_index' => $request->bus_index
+                    ]);
+                    break;
+                default:
+                    LockBusOrder::where([
+                        'route_hour_id' => $request->route_hour_id,
+                        'bus_route_id' => $request->bus_route_id,
+                        'date_to_start' => Carbon::createFromFormat('d-m-Y', $request->date_to_start)->toDateString(),
+                        'bus_type_id' => $request->bus_type_id,
+                        'bus_index' => $request->bus_index
+                    ])->delete();
+                    break;
+            }
+            return [
+                'success' => true,
+                'message' => ''
+            ];
+        } catch (\Exception $exception) {
+            return [
+                'success' => false,
+                'message' => $exception->getMessage()
+            ];
+        }
     }
 
     public function getListBusForLock(ListBusForLockRequest $request)
@@ -50,7 +87,7 @@ class BusOrderController extends Controller
             $list_bus = collect([]);
             /** @var RouteHour $route_hour */
             foreach ($route_hours as $route_hour) {
-                $list_bus = $list_bus->merge($this->bookingService->getListBusForRoute($route_hour, $pickup_date));
+                $list_bus = $list_bus->merge($this->bookingService->getListBusForRoute($route_hour, $pickup_date, false));
             }
 
             return [
