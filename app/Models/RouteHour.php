@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property boolean $is_holiday
  * @property int $origin_route_id
  * @property Route $route
+ * @property BusType $busType
  */
 class RouteHour extends Model
 {
@@ -31,7 +32,8 @@ class RouteHour extends Model
         return $this->belongsTo(Route::class, 'route_id');
     }
 
-    public function busType(){
+    public function busType(): BelongsTo
+    {
         return $this->belongsTo(BusType::class);
     }
 

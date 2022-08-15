@@ -69,11 +69,11 @@
                 <tbody>
                     <tr v-for="busOrder in listBusOrders">
                         <td></td>
-                        <td></td>
+                        <td>Xe số @{{ busOrder.index }}</td>
                         <td>@{{ busOrder.bus_type.name }}</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="busOrder.locked"></td>
+                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="!busOrder.locked"></td>
+                        <td><button type="button" class="btn btn-sm btn-primary" @click="updateConfig(busOrder.booking_code)">Save</button></td>
                     </tr>
                 </tbody>
             </table>

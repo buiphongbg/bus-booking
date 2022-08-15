@@ -20,6 +20,9 @@ createApp({
         startDate() {
             this.getListRouteHours();
         },
+        fromLocationId() {
+            this.getListRouteHours();
+        },
         toLocationId() {
             this.getListRouteHours();
         }
@@ -34,8 +37,8 @@ createApp({
             });
         },
         getListRouteHours() {
-            if (!this.startDate || this.toLocations === 0) {
-                alert('Vui lòng kiểm tra lại ngày xuất phát và điểm đến');
+            if (!this.startDate || this.toLocationId === 0) {
+                this.routeHours = {};
             } else {
                 const currentApp = this;
                 let pickupDate = dayjs($('[name=pickup_date]').val(), "DD-MM-YYYY").format('YYYY-MM-DD');
@@ -72,6 +75,9 @@ createApp({
                     currentObject.listBusOrders = res.list_bus;
                 }
             })
+        },
+        updateConfig(busOrder) {
+            console.log(busOrder)
         }
     }
 }).mount('#page-lock-bus-management');
