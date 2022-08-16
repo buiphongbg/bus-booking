@@ -12,6 +12,8 @@ use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
 use App\Models\BusType;
+use App\Models\Bus;
+use App\Models\BusDriver;
 use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
@@ -65,7 +67,6 @@ class BookingController extends Controller
      */
     public function create()
     {
-        $this->bookingService->updateBusOrderStatistic(84);
         $user = Auth::user();
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
@@ -294,7 +295,7 @@ class BookingController extends Controller
         $user = Auth::user();
         $routeFrom = $user->location_id;
         $from = Location::whereId($routeFrom)->first();
-        $listBuses = ListBusOrder::with(['route', 'busType', 'routeHour'])
+        $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
                                 ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
                                 ->whereRouteId($routeFrom)
                                 ->whereStatus('pending')
@@ -302,14 +303,21 @@ class BookingController extends Controller
 
         $listHour = [];
         $listTo = [];
-        foreach($listBuses as $bus){
+        foreach($busOrders as $bus){
             $to = $bus->route->to_location->toArray();
             $listTo[$to['id']] = $to['name'];
             $routeHour = $bus->routeHour->toArray();
             array_push($listHour, $routeHour['hour']);
         }
         $listHour = array_unique($listHour);
-        return view('booking.assign', compact('user', 'from', 'fromLocations', 'listBuses', 'listTo', 'listHour'));
+
+        $listDriver = BusDriver::whereStatus(true)
+                                ->whereWorkStatus("free")
+                                ->get();
+        $listBuses = Bus::whereStatus(true)
+                                ->whereWorkStatus("free")
+                                ->get();
+        return view('booking.assign', compact('user', 'from', 'fromLocations', 'listBuses', 'listDriver', 'listTo', 'listHour', 'busOrders'));
     }
 
     public function printBusOrder(int $bus_order)

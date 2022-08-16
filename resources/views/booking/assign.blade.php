@@ -25,7 +25,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2"><button>Load</button></div>
+            <div class="col-md-2"><button class="btn btn-success">Load</button></div>
         </div>
     </div>
 
@@ -34,9 +34,9 @@
     </div>
 
     
-            @if(!empty($listBuses))
-                @foreach($listBuses as $key => $bus_order)
-                <div class="row">
+            @if(!empty($busOrders))
+                @foreach($busOrders as $key => $bus_order)
+                <div class="row" style="margin: 20px;">
                     <div class="col-lg-2 col-md-3">
                         <div class="bus-order-item" data-code="{{ $bus_order->code }}">
                             <img src="{{ asset('/img/bus-logo.png') }}" height="70px"/>
@@ -45,11 +45,32 @@
                         </div>
                     </div>
                     <div class="col-lg-10 col-md-9">
-                        <div id="bus-layout">
-                            {{ $bus_order->code }} - {{ $bus_order->quantity }}
+                        {{ $bus_order->code }} - {{ $bus_order->quantity.' (seats)' }}
+                        <br>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <select class="form-control" id="listHourId">
+                                    @foreach($listDriver as $driver)
+                                        <option value="{{ $driver->id }}">{{ $driver->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-control" id="listHourId">
+                                    @foreach($listBuses as $bus)
+                                        <option value="{{ $bus->id }}">{{ $bus->plate_number }}</option>
+                                    @endforeach
+                                </select> 
+                            </div>
+                            <div class="col-md-4">
+                            <button type="button" class="btn btn-primary">Xac Nhan</button>
+                            &nbsp;&nbsp;
+                            <button type="button" class="btn btn-primary">Khoi Hanh</button>
+                            </div>
                         </div>
                     </div>
                 </div>
+                <hr>
                 @endforeach
             @endif
         
