@@ -747,11 +747,18 @@ class BookingService
             ->where('bus_order_id', $bus_order_id)->whereIn('seat_status', ['complete', 'confirm'])
             ->groupBy('seat_status')->groupBy('seat_id')->get()->groupBy('seat_status');
 
-        $completed_seats = $statistic_data['complete']->pluck('seat_id')->toArray();
+        $completed_seat_ids = !empty($statistic_data['complete']) ? $statistic_data['complete']->pluck('seat_id')->toArray() : [];
+        $reserved_seats = 0;
+        if (!empty($statistic_data['confirm'])) {
+            if (!empty($completed_seats)) {
+                $reserved_seats = $statistic_data['confirm']->whereNotIn('seat_id', $completed_seat_ids)->count();
+            } else {
+                $reserved_seats = $statistic_data['confirm']->count();
+            }
+        }
 
         ListBusOrder::where('id', $bus_order_id)->update([
-            'reserved_seats' => !empty($statistic_data['confirm']) ?
-                $statistic_data['confirm']->whereNotIn('seat_id', $completed_seats)->count() : 0,
+            'reserved_seats' => $reserved_seats,
             'booked_seats' => !empty($statistic_data['complete']) ? $statistic_data['complete']->count() : 0
         ]);
 
