@@ -57,7 +57,6 @@
             <table id="example-datatables" class="table table-striped table-bordered table-hover">
                 <thead>
                     <tr>
-                        <th style="width: 50px">STT</th>
                         <th>{{ __('Xe số') }}</th>
                         <th>{{ __('Bus type') }}</th>
                         <th>{{ __('Route') }}</th>
@@ -68,13 +67,12 @@
                 </thead>
                 <tbody>
                     <tr v-for="busOrder in listBusOrders">
-                        <td></td>
                         <td>Xe số @{{ busOrder.index }}</td>
                         <td>@{{ busOrder.bus_type.name }}</td>
                         <td>@{{ busOrder.route.name }}</td>
-                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="busOrder.locked" value="1"></td>
-                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="!busOrder.locked" value="0"></td>
-                        <td><button type="button" class="btn btn-sm btn-primary" @click="updateConfig(busOrder, $event)">Save</button></td>
+                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="busOrder.locked" value="1" v-on:change="handleChangeOption(busOrder.booking_code)"></td>
+                        <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="!busOrder.locked" value="0" v-on:change="handleChangeOption(busOrder.booking_code)"></td>
+                        <td><button type="button" class="btn btn-sm btn-primary" @click="updateConfig(busOrder, $event)" v-if="changedItems.indexOf(busOrder.booking_code) > -1">Save</button></td>
                     </tr>
                 </tbody>
             </table>

@@ -26,7 +26,7 @@
         <!-- RSS Widget -->
         <!-- Add .dropdown-left-responsive class to align the dropdown menu left (so its visible on mobile) -->
         <li id="rss-widget" class="dropdown dropdown-left-responsive">
-            <a href="javascript:">v2.0.7</a>
+            <a href="javascript:">v2.1.0</a>
         </li>
         <!-- END RSS Widget -->
 

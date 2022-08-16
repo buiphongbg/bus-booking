@@ -11,6 +11,7 @@ use App\Services\BookingService;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class BusOrderController extends Controller
 {
@@ -52,6 +53,7 @@ class BusOrderController extends Controller
                     ])->delete();
                     break;
             }
+            Cache::tags('locked_buses')->flush();
             return [
                 'success' => true,
                 'message' => ''

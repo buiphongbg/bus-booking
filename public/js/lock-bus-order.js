@@ -9,7 +9,8 @@ createApp({
             fromLocationId: 0,
             toLocationId: 0,
             routeHourId: '',
-            urlParams: {}
+            urlParams: {},
+            changedItems: []
         }
     },
     mounted() {
@@ -101,17 +102,32 @@ createApp({
                 }
             })
         },
+        handleChangeOption(bookingCode) {
+            if (this.changedItems.indexOf(bookingCode) === -1) {
+                this.changedItems.push(bookingCode)
+            }
+        },
         updateConfig(busOrder, event) {
             const currentApp = this;
+            const trElm = $(event.target).closest('tr');
+            trElm.waitMe();
             $.post('/bus-orders/lock-management/lock-bus', {
                 bus_route_id: busOrder.route.id,
                 route_hour_id: busOrder.pick_up_route_hour_id,
                 bus_index: busOrder.index,
                 bus_type_id: busOrder.bus_type.id,
                 date_to_start: currentApp.startDate,
-                lock: $(event.target).closest('tr').find("[name='lock_bus_order[" + busOrder.booking_code + "]']:checked").val()
+                lock: trElm.find("[name='lock_bus_order[" + busOrder.booking_code + "]']:checked").val()
             }, function (res) {
-
+                trElm.waitMe('hide');
+                if (res.success) {
+                    const index = currentApp.changedItems.indexOf(busOrder.booking_code);
+                    if (index > -1) {
+                        currentApp.changedItems.splice(index, 1);
+                    }
+                } else {
+                    alert(res.message)
+                }
             });
         }
     }
