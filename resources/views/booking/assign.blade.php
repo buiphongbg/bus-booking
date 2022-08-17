@@ -36,40 +36,59 @@
     
             @if(!empty($busOrders))
                 @foreach($busOrders as $key => $bus_order)
-                <div class="row" style="margin: 20px;">
-                    <div class="col-lg-2 col-md-3">
-                        <div class="bus-order-item" data-code="{{ $bus_order->code }}">
-                            <img src="{{ asset('/img/bus-logo.png') }}" height="70px"/>
-                            <span class="index">{{ $bus_order->id }}</span>
+                <form method="POST" action="{{ route('booking.assign.confirm') }}">
+                    @csrf
+                    <div class="row" style="margin: 20px;">
+                        <div class="col-lg-2 col-md-3">
+                            <div class="bus-order-item" data-code="{{ $bus_order->code }}">
+                                <img src="{{ asset('/img/bus-logo.png') }}" height="70px"/>
+                                <span class="index">{{ $bus_order->id }}</span>
 
-                        </div>
-                    </div>
-                    <div class="col-lg-10 col-md-9">
-                        {{ $bus_order->code }} - {{ $bus_order->quantity.' (seats)' }}
-                        <br>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <select class="form-control" id="listHourId">
-                                    @foreach($listDriver as $driver)
-                                        <option value="{{ $driver->id }}">{{ $driver->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col-md-4">
-                                <select class="form-control" id="listHourId">
-                                    @foreach($listBuses as $bus)
-                                        <option value="{{ $bus->id }}">{{ $bus->plate_number }}</option>
-                                    @endforeach
-                                </select> 
-                            </div>
-                            <div class="col-md-4">
-                            <button type="button" class="btn btn-primary">Xac Nhan</button>
-                            &nbsp;&nbsp;
-                            <button type="button" class="btn btn-primary">Khoi Hanh</button>
                             </div>
                         </div>
+                        <div class="col-lg-10 col-md-9">
+                            {{ $bus_order->code }} - {{ $bus_order->quantity.' (seats)' }} - {{ $bus_order->route->timer }}
+                            <br>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <span>Chon Tai Xe 01:</span><br>
+                                    <select class="form-control" id="listDriverId01" name="bus_driver1">
+                                        @foreach($listDriver as $driver)
+                                            <option value="{{ $driver->id }}">{{ $driver->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <span>Chon Tai Xe 02 (optional):</span><br>
+                                    <select class="form-control" id="listDriverId02" name="bus_driver2">
+                                        @foreach($listDriver as $driver)
+                                            <option value="{{ $driver->id }}">{{ $driver->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <span>Chon Bus:</span><br>
+                                    <select class="form-control" id="listHourId" name="bus_id">
+                                        @foreach($listBuses as $bus)
+                                            <option value="{{ $bus->id }}">{{ $bus->plate_number }}</option>
+                                        @endforeach
+                                    </select> 
+                                </div>
+                                <div class="col-md-3" style="margin-top: 20px;">
+
+                                <input type="hidden" name="bus_order_id" value="{{ $bus_order->id }}">
+                                <input type="hidden" name="timer" value="{{ $bus_order->route->timer }}">
+                                <input type="hidden" name="hour_start" value="{{ $bus_order->routeHour->hour }}">
+                                <input type="hidden" name="last_location" value="{{ $bus_order->route->to_location->id }}">
+
+                                <button type="submit" class="btn btn-primary">Xac Nhan</button>
+                                &nbsp;&nbsp;
+                                <button type="button" class="btn btn-primary">Khoi Hanh</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </form>
                 <hr>
                 @endforeach
             @endif

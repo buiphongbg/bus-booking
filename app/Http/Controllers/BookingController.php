@@ -13,6 +13,7 @@ use App\Models\Agent;
 use App\Models\BusOrderDetail;
 use App\Models\BusType;
 use App\Models\Bus;
+use App\Models\BusAssign;
 use App\Models\BusDriver;
 use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
@@ -318,6 +319,31 @@ class BookingController extends Controller
                                 ->whereWorkStatus("free")
                                 ->get();
         return view('booking.assign', compact('user', 'from', 'fromLocations', 'listBuses', 'listDriver', 'listTo', 'listHour', 'busOrders'));
+    }
+
+    public function assignBusConfirm(Request $request){
+        $user = Auth::user();
+        BusAssign::create([
+            'bus_order_id'      => $request->bus_order_id,
+            'bus_id'            => $request->bus_id,
+            'bus_driver_id_01'  => $request->bus_driver1,
+            'bus_driver_id_02'  => $request->bus_driver2,
+            'timer'             => $request->timer,
+            'hour_start'        => Carbon::parse(Carbon::now()->format('Y-m-d'). ' '.$request->hour_start),
+            'created_by'        => $user->id
+        ]);
+
+        Bus::whereId($request->bus_id)
+            ->update(['last_location' => $request->last_location,
+                        'work_status' => 'busy'
+                    ]);
+        
+        BusDriver::whereId($request->bus_id)
+        ->update(['last_location' => $request->last_location,
+                    'work_status' => 'busy'
+                ]);
+
+        return back()->withInput();
     }
 
     public function printBusOrder(int $bus_order)
