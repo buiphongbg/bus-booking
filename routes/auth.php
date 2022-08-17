@@ -22,6 +22,7 @@ use App\Http\Controllers\RouteController;
 use App\Http\Controllers\RouteHourController;
 use App\Http\Controllers\BookingManagementController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\BusOrderController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -125,6 +126,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/available-seats', [BookingManagementController::class, 'getAvailableSeats'])->name('booking_management.list_available_seats');
         Route::post('/change-date', [BookingManagementController::class, 'changeDate'])->name('booking_management.change_date');
         Route::post('/verify-agent-code', [BookingManagementController::class, 'verifyAgentCode'])->name('booking_management.verify_agent_code');
+    });
+
+    Route::group(['prefix' => 'bus-orders'], function () {
+        Route::get('/lock-management', [BusOrderController::class, 'lockManagement'])->name('bus_orders.index');
+        Route::get('/lock-management/list-bus', [BusOrderController::class, 'getListBusForLock'])->name('bus_orders.list_bus_for_lock');
+        Route::post('/lock-management/lock-bus', [BusOrderController::class, 'lockBusOrder'])->name('bus_orders.lock_bus');
+
     });
 
     Route::group(['prefix' => 'reports'], function () {

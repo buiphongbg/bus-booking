@@ -1,6 +1,5 @@
-
 @extends('layouts.master')
-
+@section('title', 'Route hours')
 @section('content')
     <!-- Page Content -->
     <div id="page-content">

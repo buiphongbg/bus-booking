@@ -142,11 +142,11 @@ class BookingManagementController extends Controller
                 'pickup_date' => $request->input('pickup_date', ''),
                 'route_hour_id' => $request->input('route_hour_id', 0)
             ]);
-            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($booking_order_request, $agent->id);
+            [$order_route_hours, $bus_orders, $error] = $this->bookingService->getOrder($booking_order_request, $agent->id, true);
+
             $bus_orders = $bus_orders->map(function ($bus_order) use ($order_route_hours) {
                 /** @var ListBusOrder $bus_order */
-                // Get data for js
-                $bus_order->bus_index = $bus_order->bus_index;
+                $bus_order->append('bus_index');
                 $bus_order->route_hour_id = $order_route_hours[$bus_order->code] ?? 0;
                 return $bus_order;
             });
