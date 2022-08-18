@@ -676,16 +676,18 @@ class BookingService
 
         $bus_index = [];
         return $list_bus->map(function ($item) use ($locked_buses, $pickup_date, &$bus_index, $route_hour) {
-            /** @var RouteHour $item */
-            $locked = $locked_buses->where('route_hour_id', $route_hour->id)
-                ->where('bus_route_id', $item->route_id)
-                ->where('bus_type_id', $item->bus_type_id)->count();
-
             if (!isset($bus_index[$item->bus_type_id][$item->route->id])) {
                 $bus_index[$item->bus_type_id][$item->route->id] = 1;
             } else {
                 $bus_index[$item->bus_type_id][$item->route->id] += 1;
             }
+
+            /** @var RouteHour $item */
+            $locked = $locked_buses->where('route_hour_id', $route_hour->id)
+                ->where('bus_route_id', $item->route_id)
+                ->where('bus_type_id', $item->bus_type_id)
+                ->where('bus_index', $bus_index[$item->bus_type_id][$item->route->id])
+                ->count();
 
             return BusOrderItemData::from([
                 'booking_code' => $item->route->from_location->code . $item->route->to_location->code .
@@ -824,7 +826,9 @@ class BookingService
         $locked_buses = $this->getLockedBuses($bus_order->date_to_start);
         return $locked_buses->where('route_hour_id', $route_hour->id)
             ->where('bus_route_id', $bus_order->route_id)
-            ->where('bus_type_id', $bus_order->bus_type_id)->count() > 0;
+            ->where('bus_type_id', $bus_order->bus_type_id)
+            ->where('bus_index', $bus_order->bus_index)
+            ->count() > 0;
     }
 
     public function getLockedBuses(string $start_date)
