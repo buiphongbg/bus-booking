@@ -26,6 +26,13 @@ Route::get('/', function () {
     return redirect('/dashboard');
 });
 
+Route::get('getmacshellexec',function()
+    {
+        $shellexec = shell_exec('getmac'); 
+        dd($shellexec);
+    }
+);
+
 Route::post('/location/ajax/getAllTo', [LocationController::class, 'ajaxGetAllTo'])->name('location.ajax.get_all_to');
 Route::post('/route-hour/ajax/getAll', [RouteHourController::class, 'ajaxGetAll'])->name('route_hour.ajax.get_all');
 
