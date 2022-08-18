@@ -73,6 +73,7 @@ class BookingController extends Controller
         $from_locations = $this->bookingService->getFromLocations();
         $agents = Agent::all();
 
+
         return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents'));
     }
 
@@ -337,7 +338,7 @@ class BookingController extends Controller
             ->update(['last_location' => $request->last_location,
                         'work_status' => 'busy'
                     ]);
-        
+
         BusDriver::whereId($request->bus_id)
         ->update(['last_location' => $request->last_location,
                     'work_status' => 'busy'
