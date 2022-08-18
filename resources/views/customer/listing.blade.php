@@ -67,7 +67,7 @@
                         <td>{{ $customer->statistic->last_order_time ?? '' }}</td>
                         <td>{{ !empty($customer->statistic->last_book_detail) ? $customer->statistic->last_book_detail->order_details->count() : 0 }}</td>
                         <td>
-                            @if(!empty($customer->statistic->last_book_detail->available_order_details))
+                            @if(!empty($customer->statistic->last_book_detail->available_order_details) && $customer->statistic->last_book_detail->available_order_details->count() > 0)
                                 {{ $customer->statistic->last_book_detail->available_order_details->first()->route->name }}
                             @endif
                         </td>
