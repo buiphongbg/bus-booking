@@ -76,6 +76,7 @@
                                     </a>
                                 </td>
                                 <td><strong>{{ $bus_order->bus_type->name }}</strong></td>
+                                <td>{{ 'Xe ' . $bus_order->bus_index }}</td>
                                 <td colspan="4"><strong>{{ __('Đã bán:') }} {{ $bus_order->sold_seats }}</strong></td>
                                 <td colspan="2"><strong>{{ __('Còn trống:') }} <span class="text-danger">{{ $bus_order->remaining_seats }}</span></strong></td>
                                 <td><a href="{{ route('booking.print_bus_order', $bus_order->id) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In danh sách') }}</a></td>
@@ -87,13 +88,14 @@
                                     <tr class="bus-booking-items hidden booking-items-{{ $bus_order->code }}">
                                         <td></td>
                                         <td></td>
-                                        <td colspan="6">
+                                        <td colspan="7">
                                             <strong>{{ $floor_info['floor_index'] == 'up' ? __('Tầng trên') : __('Tầng dưới') }}</strong>
                                         </td>
                                         <td></td>
                                         <td></td>
                                     </tr>
                                     <tr class="bus-booking-items hidden booking-items-{{ $bus_order->code }}">
+                                        <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -110,6 +112,7 @@
                                         @if(isset($booked_seats[$seat_id]))
                                             @foreach($booked_seats[$seat_id] as $index => $order_detail)
                                                 <tr data-id="{{ $order_detail->id }}" class="bus-booking-items hidden booking-items-{{ $bus_order->code }}">
+                                                    <td></td>
                                                     <td></td>
                                                     <td></td>
                                                     <td></td>

@@ -71,10 +71,11 @@ class BookingManagementController extends Controller
 
     public function getOrderDetailInfo(BusOrderDetail $order_detail)
     {
-        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price']);
+        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
         $order_detail_info['route_name'] = $order_detail->route->name;
         $order_detail_info['from_id'] = $order_detail->route->from;
         $order_detail_info['to_id'] = $order_detail->route->to;
+        $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
         return [
             'success' => true,
             'order_detail' => $order_detail_info
@@ -107,7 +108,8 @@ class BookingManagementController extends Controller
         $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request->payment_method);
         if ($result['success']) {
             return [
-                'success' => true
+                'success' => true,
+                'summary_url' => route('booking.summary', ['booking_code' => $result['booking_code']])
             ];
         } else {
             return [
@@ -192,7 +194,8 @@ class BookingManagementController extends Controller
         if ($result['success']) {
             return [
                 'success' => true,
-                'message' => ''
+                'message' => '',
+                'summary_url' => $result['status'] == 'complete' ? route('booking.summary', ['booking_code' => $result['booking_code']]) : ''
             ];
         } else {
             return [
