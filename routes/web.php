@@ -11,6 +11,8 @@ use App\Services\RouteService;
 use App\Models\ListBusOrder;
 use Carbon\Carbon;
 
+use Illuminate\Support\Facades\Storage;
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -27,11 +29,32 @@ Route::get('/', function () {
 });
 
 Route::get('getmacshellexec',function()
-    {
-        $shellexec = shell_exec('getmac'); 
-        dd($shellexec);
-    }
-);
+{
+    // $shellexec = shell_exec('getmac'); 
+    // dd($shellexec);
+    // $path = "file:\\\C:\\Users\\Public\\file.txt";
+    // $path = Storage::path($path);
+    // $files  = scandir($path);
+    // print_r($files);
+
+    $path = 'C:\Users\Public\file.txt'; // File or dir path
+    $su = new COM("ADsSecurityUtility"); // Call interface
+    $securityInfo = $su->GetSecurityDescriptor($path, 1, 1); // Call method
+    $pcName = $securityInfo->owner; // Get file owner
+
+    $pcName = explode('\\', $pcName );
+
+    $xml= new COM("Microsoft.XMLDOM");
+    $xml->async=false;
+    $xmlstring = "C:\\Users\\Public\\file.xml";
+    $xml->load($xmlstring);
+    $tagtofind = $xml->getElementsByTagName("code");
+    $items = $tagtofind->item(0)->xml;
+    $items = str_replace(['<code>','</code>'], '', $items);
+    unset($xml);
+    unset($su);
+    dd($pcName[0], $items);
+});
 
 Route::post('/location/ajax/getAllTo', [LocationController::class, 'ajaxGetAllTo'])->name('location.ajax.get_all_to');
 Route::post('/route-hour/ajax/getAll', [RouteHourController::class, 'ajaxGetAll'])->name('route_hour.ajax.get_all');
