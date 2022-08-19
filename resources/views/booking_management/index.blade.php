@@ -1,6 +1,5 @@
-
 @extends('layouts.master')
-
+@section('title', 'Booking Management')
 @section('content')
     <div id="page-booking-management">
         <!-- Page Content -->
@@ -294,11 +293,35 @@
                 </div>
             </div>
         </div>
+
+        <div id="modal-confirm-change-date" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-change-date" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Xác nhận đổi ngày') }}</h5>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div>
+                                    Seat <strong>@{{ currentOrderDetail.seat_id }}</strong> on <strong>@{{ currentOrderDetail.start_date }}</strong> at <strong>@{{ currentOrderDetail.time_to_start }}</strong>
+                                    <span>→</span>
+                                    Seat <strong class="change-to-seat-id">@{{ selectedSeatId }}</strong> on <strong class="change-to-date"></strong> at <strong class="change-to-hour">@{{ selectedHour }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary waves-effect" @click="submitChangeDate(selectedSeatId, selectedBusOrder.code, selectedBusOrder.route_hour_id)">{{ __('Xác nhận đổi') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 @stop
 @push('scripts')
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.6') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.0.7') }}"></script>
 @endpush

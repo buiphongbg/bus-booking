@@ -438,7 +438,8 @@ class BookingService
                 DB::commit();
                 return [
                     'success' => true,
-                    'message' => ''
+                    'message' => '',
+                    'booking_code' => $order_detail->customer_book->code
                 ];
             } else {
                 DB::rollBack();

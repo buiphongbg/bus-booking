@@ -7,7 +7,9 @@ createApp({
             agentCode: '',
             listBusOrders: {},
             availableSeats: {},
-            selectedBusOrder: {}
+            selectedBusOrder: {},
+            selectedHour: '',
+            selectedSeatId: ''
         }
     },
     mounted() {
@@ -131,6 +133,9 @@ createApp({
                     success: function (res) {
                         modal.waitMe('hide');
                         if (res.success) {
+                            if (res.summary_url) {
+                                window.open(res.summary_url, '_blank').focus();
+                            }
                             window.location.reload();
                         } else {
                             alert(res.message);
@@ -200,10 +205,12 @@ createApp({
         },
         getListBusForChange() {
             const currentApp = this;
+            currentApp.selectedHour = '';
             $.get('/booking-management/buses-for-change', $('#modal-change-date-booking form').serialize(), function (res) {
                 if (res.success) {
                     if (res.bus_orders) {
                         currentApp.listBusOrders = res.bus_orders;
+                        currentApp.selectedHour = $('#modal-change-date-booking form [name=route_hour_id] option:selected').text();
                     }
                 } else {
                     alert(res.message);
@@ -231,7 +238,12 @@ createApp({
                 }
             })
         },
-        confirmChangeDate(seatId, busOrderCode, routeHourId) {
+        confirmChangeDate(seatId) {
+            $('#modal-confirm-change-date').modal('show');
+            $('#modal-confirm-change-date .change-to-date').html(this.selectedBusOrder.date_to_start);
+            this.selectedSeatId = seatId;
+        },
+        submitChangeDate(seatId, busOrderCode, routeHourId) {
             $('#modal-select-seat').waitMe();
             $.post('/booking-management/change-date', {
                 start_date: $('#modal-change-date-booking [name=pickup_date]').val(),
