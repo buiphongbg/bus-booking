@@ -254,6 +254,9 @@ createApp({
                 agent_code: this.agentCode
             }, function (res) {
                 if (res.success) {
+                    if (res.summary_url) {
+                        window.open(res.summary_url, '_blank').focus();
+                    }
                     window.location.reload();
                 } else {
                     alert(res.message);

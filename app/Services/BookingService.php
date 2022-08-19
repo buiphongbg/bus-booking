@@ -534,7 +534,9 @@ class BookingService
 
             DB::commit();
             return [
-                'success' => true
+                'success' => true,
+                'status' => $last_status,
+                'booking_code' => $current_order_detail->customer_book->code
             ];
         } catch (\Exception $exception) {
             Log::error('[ChangeDate] failed: ' . $exception->getMessage(), [

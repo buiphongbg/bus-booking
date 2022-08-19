@@ -194,7 +194,8 @@ class BookingManagementController extends Controller
         if ($result['success']) {
             return [
                 'success' => true,
-                'message' => ''
+                'message' => '',
+                'summary_url' => $result['status'] == 'complete' ? route('booking.summary', ['booking_code' => $result['booking_code']]) : ''
             ];
         } else {
             return [
