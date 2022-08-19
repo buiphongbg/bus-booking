@@ -148,7 +148,7 @@
                                     <div class="col-md-8">
                                         <div class="form-group">
                                             <label class="control-label">Ghi chú</label>
-                                            <textarea class="form-control" id="note-textarea" rows="3"></textarea>
+                                            <textarea class="form-control" id="note-textarea" rows="3" name="note"></textarea>
 
                                         </div>
                                     </div>

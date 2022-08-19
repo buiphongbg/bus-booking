@@ -17,7 +17,7 @@ $(document).ready(function() {
             if (agentCode) {
                 $('#filter-booking-form [name=agent_code]').val(agentCode);
                 $('#filter-booking-form').waitMe();
-                $.post('/booking/create', $(this).serialize(), function (error, res) {
+                $.post('/booking/create', $(this).serialize(), function (res) {
                     $('#filter-booking-form').waitMe('hide');
                     if (res.list_bus) {
                         currentStartTime = $('#hour-select-choosen option:selected').text();
