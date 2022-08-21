@@ -330,13 +330,14 @@ function checkSeatInfo(bookingCode) {
     });
     $.get('/booking/seat-info', {
         order_code: bookingCode,
+        route_hour_id: $('.bus-order-item[data-code=' + bookingCode + ']').data('route-hour-id'),
         seat_ids: bookedSeatIds
     }, function (res) {
-        if (res.seat_info && res.seat_info.booked_route) {
+        if (res.booked_routes) {
             let totalMidpointCount = $('.order-item').data('midpoint-count');
             let tableContent = $('.list-booked-seats-info tbody');
             tableContent.html('');
-            for (const [seatId, bookedInfo] of Object.entries(res.seat_info.booked_route)) {
+            for (const [seatId, bookedInfo] of Object.entries(res.booked_routes)) {
                 let listBookedRoute = '';
                 let listReservedRoute = '';
                 for (const [status, listLocation] of Object.entries(bookedInfo)) {
