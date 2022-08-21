@@ -50,12 +50,14 @@ class BookingController extends Controller
         $bus_orders = [];
         if (!empty($request->input())) {
             $route_hour_ids = explode('|', $request->input('route_hour_id'));
+            $parent_hours = $this->bookingService->getParentRouteHourByIds($route_hour_ids);
             $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+
             $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
                     'available_order_details.customer_book.customer', 'available_order_details.route',
                     'available_order_details.route.from_location', 'available_order_details.route.to_location'
                 ])
-                ->whereIn('route_hour_id', $route_hour_ids)
+                ->whereIn('route_hour_id', $parent_hours->pluck('id')->toArray())
                 ->where('date_to_start', $start_date)->get();
         }
 

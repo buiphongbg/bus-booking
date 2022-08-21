@@ -649,6 +649,16 @@ class BookingService
         return null;
     }
 
+    public function getParentRouteHourByIds(array $route_hour_ids): Collection
+    {
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        $parent_hours = collect([]);
+        foreach ($route_hours as $route_hour) {
+            $parent_hours = $parent_hours->merge($this->getParentRouteHour($route_hour, false));
+        }
+        return $parent_hours;
+    }
+
     public function getListBusForRoute(RouteHour $route_hour, string $pickup_date, $check_bus_type = true): Collection
     {
         /** @var RouteHour[] $parent_route_hours */
