@@ -484,20 +484,38 @@ class BookingService
             /** @var ListBusOrder $old_bus_order */
             $old_bus_order = ListBusOrder::where('id', $old_bus_order_id)->lockForUpdate()->first();
 
-            $old_order_detail = clone $current_order_detail;
-            $old_status = $old_order_detail->seat_status;
-            $old_order_detail->seat_status = 'cancelled';
+            $old_status = $current_order_detail->seat_status;
+            $current_order_detail->seat_status = 'cancelled';
 
-            $current_order_detail->update([
+            /** @var CustomerBookDetail $new_customer_book_detail */
+            $new_customer_book_detail = CustomerBookDetail::create([
+                'code' => Str::uuid(),
+                'list_bus_order_id' => $bus_order->id,
+                'customer_id' => $current_order_detail->customer_book->customer_id,
+                'payment_method' => $current_order_detail->customer_book->payment_method,
+                'note' => $current_order_detail->customer_book->note,
+                'created_by' => $agent->id
+            ]);
+
+            $new_order_detail = BusOrderDetail::create([
+                'customer_book_id' => $new_customer_book_detail->id,
                 'bus_order_id' => $bus_order->id,
                 'route_id' => $route_hour->route_id,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
-                'price' => $route_hour->price
+                'price' => $route_hour->price,
+                'start_location_id' => $current_order_detail->start_location_id,
+                'midpoint_count' => $current_order_detail->midpoint_count,
+                'seat_status' => $old_status
             ]);
 
-            event(new BookingUpdated($current_order_detail, $last_status));
-            event(new BookingCancelled($old_order_detail, $old_status));
+            $current_order_detail->update([
+                'seat_status' => 'cancelled',
+                'change_to_id' => $new_order_detail->id
+            ]);
+
+            event(new BookingUpdated($new_order_detail));
+            event(new BookingCancelled($current_order_detail, $old_status));
 
             switch ($last_status) {
                 case 'confirm':

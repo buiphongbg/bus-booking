@@ -238,11 +238,11 @@ function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
     let seatItem = $('#booking-order-' + orderCode + ' .seat-item[data-id="' + seatId + '"]');
     switch (status) {
         case 'complete':
-            seatItem.attr('data-status', 'complete').attr('data-book-id', '');
+            seatItem.attr('data-status', 'complete').attr('data-book-id', bookId);
             seatItem.find('input').remove();
             break;
         case 'confirm':
-            seatItem.attr('data-status', 'confirm').attr('data-book-id', '');
+            seatItem.attr('data-status', 'confirm').attr('data-book-id', bookId);
             seatItem.addClass('booked-item confirm');
             seatItem.removeClass('available hold');
             seatItem.find('input').remove();
