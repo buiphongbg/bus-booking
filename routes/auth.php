@@ -26,58 +26,59 @@ use App\Http\Controllers\BusOrderController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
-                ->name('login');
+            ->name('login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
     /*
-    Route::get('register', [RegisteredUserController::class, 'create'])
-                ->name('register');
+        Route::get('register', [RegisteredUserController::class, 'create'])
+                    ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
-
-
+        Route::post('register', [RegisteredUserController::class, 'store']);
 
 
 
-    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-                ->name('password.request');
 
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-                ->name('password.email');
 
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-                ->name('password.reset');
+        Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
+                    ->name('password.request');
 
-    Route::post('reset-password', [NewPasswordController::class, 'store'])
-                ->name('password.update');
+        Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+                    ->name('password.email');
+
+        Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
+                    ->name('password.reset');
+
+        Route::post('reset-password', [NewPasswordController::class, 'store'])
+                    ->name('password.update');
     */
 });
 
 Route::middleware('auth')->group(function () {
     /*
-    Route::get('verify-email', [EmailVerificationPromptController::class, '__invoke'])
-                ->name('verification.notice');
+        Route::get('verify-email', [EmailVerificationPromptController::class, '__invoke'])
+                    ->name('verification.notice');
 
-    Route::get('verify-email/{id}/{hash}', [VerifyEmailController::class, '__invoke'])
-                ->middleware(['signed', 'throttle:6,1'])
-                ->name('verification.verify');
+        Route::get('verify-email/{id}/{hash}', [VerifyEmailController::class, '__invoke'])
+                    ->middleware(['signed', 'throttle:6,1'])
+                    ->name('verification.verify');
 
-    Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-                ->middleware('throttle:6,1')
-                ->name('verification.send');
+        Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+                    ->middleware('throttle:6,1')
+                    ->name('verification.send');
 
-    Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
-                ->name('password.confirm');
+        Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
+                    ->name('password.confirm');
 
-    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
+        Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
     */
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
-                ->name('logout');
+            ->name('logout');
 
     Route::resource('users', UserController::class);
 
     Route::resource('locations', LocationController::class);
 
     Route::get('/customers/auto-complete', [CustomerController::class, 'getDataForAutoComplete'])->name('customers.auto_complete');
+
     Route::resource('customers', CustomerController::class);
 
     Route::resource('bus-types', BusTypeController::class);
