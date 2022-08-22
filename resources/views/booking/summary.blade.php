@@ -1,6 +1,7 @@
 @extends('layouts.master')
 @section('title', 'Booking Bill')
 @section('content')
+    @inject('routeService', 'App\Services\RouteService')
     <style>
         @media print {
             header, footer, #nav-info {
@@ -56,7 +57,7 @@
                                 </div>
                                 <div class="col-md-5 col-md-offset-1">
                                     <div><strong>Thông tin chuyến xe:</strong></div>
-                                    <div><strong>Tuyến: </strong>{{ $bus_order->route->from_location->name . ' - ' . $bus_order->route->to_location->name }}</div>
+                                    <div><strong>Tuyến: </strong>{{ $routeService->getRouteName($bus_order->route) }}</div>
                                     <div><strong>Ngày khởi hành: </strong>{{ date('H:i d/m/Y', $bus_order->start_time) }}</div>
                                 </div>
                             </div>
@@ -64,7 +65,54 @@
 
                             <!-- Product Table -->
                             <table class="table table-borderless table-hover">
-                                <thead>
+                                @if(request('type') == 'change')
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th></th>
+                                            <th>Tuyến</th>
+                                            <th>Ngày khời hành</th>
+                                            <th>Số ghế</th>
+                                            <th>Giá</th>
+                                            <th>Thời gian đón</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($order_details as $index => $order_detail)
+                                            @if(!empty($order_detail->change_from))
+                                                <tr class="danger">
+                                                    <td>{{ $index + 1 }}</td>
+                                                    <th>-</th>
+                                                    <td>{{ $routeService->getRouteName($order_detail->change_from->route) }}</td>
+                                                    <td>{{ format_date('d/m/Y', $order_detail->change_from->bus_order->date_to_start) }}</td>
+                                                    <td>{{ $order_detail->change_from->seat_id }}</td>
+                                                    <td>{{ number_format($order_detail->change_from->price) }}</td>
+                                                    <td>{{ $order_detail->change_from->time_to_start }}</td>
+                                                </tr>
+                                                <tr class="success">
+                                                    <td></td>
+                                                    <th>+</th>
+                                                    <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                    <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
+                                                    <td>{{ $order_detail->seat_id }}</td>
+                                                    <td>{{ number_format($order_detail->price) }}</td>
+                                                    <td>{{ $order_detail->time_to_start }}</td>
+                                                </tr>
+                                            @else
+                                                <tr class="success">
+                                                    <td>{{ $index + 1 }}</td>
+                                                    <th></th>
+                                                    <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                    <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
+                                                    <td>{{ $order_detail->seat_id }}</td>
+                                                    <td>{{ number_format($order_detail->price) }}</td>
+                                                    <td>{{ $order_detail->time_to_start }}</td>
+                                                </tr>
+                                            @endif
+                                        @endforeach
+                                    </tbody>
+                                @else
+                                    <thead>
                                     <tr>
                                         <th></th>
                                         <th>Tuyến</th>
@@ -72,18 +120,19 @@
                                         <th>Giá</th>
                                         <th>Thời gian đón</th>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($order_details as $index => $order_detail)
-                                        <tr class="success">
-                                            <td>{{ $index + 1 }}</td>
-                                            <td>{{ $order_detail->route->from_location->name . ' - ' . $order_detail->route->to_location->name }}</td>
-                                            <td>{{ $order_detail->seat_id }}</td>
-                                            <td>{{ number_format($order_detail->price) }}</td>
-                                            <td>{{ $order_detail->time_to_start }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($order_details as $index => $order_detail)
+                                            <tr class="success">
+                                                <td>{{ $index + 1 }}</td>
+                                                <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                <td>{{ $order_detail->seat_id }}</td>
+                                                <td>{{ number_format($order_detail->price) }}</td>
+                                                <td>{{ $order_detail->time_to_start }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                @endif
                             </table>
                             <!-- END Product Table -->
                         </div>
