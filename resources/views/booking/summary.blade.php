@@ -62,7 +62,13 @@
                                 </div>
                             </div>
                             <!-- END Addresses -->
-
+                            @if($order_details->where('price', 0)->count() > 0)
+                                <div class="row">
+                                    <div class="col-md-12 text-center">
+                                        <h4 class="text-success">{{ __('Chúc mừng quí khách đã nhận được :free_ticket vé miễn phí!', ['free_ticket' => $order_details->where('price', 0)->count()]) }}</h4>
+                                    </div>
+                                </div>
+                            @endif
                             <!-- Product Table -->
                             <table class="table table-borderless table-hover">
                                 @if(request('type') == 'change')
@@ -127,7 +133,7 @@
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
                                                 <td>{{ $order_detail->seat_id }}</td>
-                                                <td>{{ number_format($order_detail->price) }}</td>
+                                                <td>{{ $order_detail->price > 0 ? number_format($order_detail->price) : 'Free' }}</td>
                                                 <td>{{ $order_detail->time_to_start }}</td>
                                             </tr>
                                         @endforeach

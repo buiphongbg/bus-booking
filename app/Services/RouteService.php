@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\Location;
 use App\Models\Route;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class RouteService
 {
@@ -77,16 +78,32 @@ class RouteService
 
     public function getRouteName(Route $route): string
     {
-        /** @var Location $fromLocation */
-        $fromLocation = Cache::tags('locations')->remember('location_' . $route->from, 60*30, function () use ($route) {
-            $locations = Location::whereIn('id', [$route->from, $route->to])->get();
-            Cache::tags('locations')->remember('location_' . $route->to, 60*30, function () use ($locations, $route) {
+        try {
+            /** @var Location $fromLocation */
+            $fromLocation = Cache::tags('locations')->remember('location_' . $route->from, 60*30, function () use ($route) {
+                $locations = Location::whereIn('id', [$route->from, $route->to])->get();
+                Cache::tags('locations')->remember('location_' . $route->to, 60*30, function () use ($locations, $route) {
+                    return $locations->where('id', $route->to)->first();
+                });
+                return $locations->where('id', $route->from)->first();
+            });
+
+            /** @var Location $toLocation */
+            $toLocation = Cache::tags('locations')->remember('location_' . $route->to, 60*30, function () use ($route) {
+                $locations = Location::whereIn('id', [$route->from, $route->to])->get();
+                Cache::tags('locations')->remember('location_' . $route->from, 60*30, function () use ($locations, $route) {
+                    return $locations->where('id', $route->from)->first();
+                });
                 return $locations->where('id', $route->to)->first();
             });
-            return $locations->where('id', $route->from)->first();
-        });
-        /** @var Location $toLocation */
-        $toLocation = Cache::tags('locations')->get('location_' . $route->to);
-        return $fromLocation->name . ' - ' . $toLocation->name;
+            return $fromLocation->name . ' - ' . $toLocation->name;
+        } catch (\Exception $exception) {
+            Log::error('[GetRouteName] Failed', [
+                'route' => $route->toArray(),
+                'from_location' => $fromLocation ?? [],
+                'to_location' => $toLocation ?? []
+            ]);
+            return '';
+        }
     }
 }
