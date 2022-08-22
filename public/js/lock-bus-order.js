@@ -95,7 +95,8 @@ createApp({
                 const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?' + queryString;
                 window.history.pushState({path: newUrl},'', newUrl);
             }
-
+            currentObject.listBusOrders = {};
+            currentObject.changedItems = [];
             $.get('/bus-orders/lock-management/list-bus', form.serialize(), function (res) {
                 if (res.list_bus) {
                     currentObject.listBusOrders = res.list_bus;
@@ -129,6 +130,19 @@ createApp({
                     alert(res.message)
                 }
             });
+        },
+        cancelUpdateConfig(busOrder, event) {
+            const index = this.changedItems.indexOf(busOrder.booking_code);
+            if (index > -1) {
+                this.changedItems.splice(index, 1);
+            }
+            const parentElm = $(event.target).closest('tr');
+            const lockStatus = parentElm.attr('data-lock-status');
+            if (lockStatus === 'true') {
+                parentElm.find('[type=radio][value=1]').prop('checked', true);
+            } else {
+                parentElm.find('[type=radio][value=0]').prop('checked', true);
+            }
         }
     }
 }).mount('#page-lock-bus-management');
