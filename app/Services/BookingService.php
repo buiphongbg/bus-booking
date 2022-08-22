@@ -192,7 +192,6 @@ class BookingService
             ]);
             $order_detail->save();
             event(new BookingUpdated($order_detail));
-            VerifySeatBookingStatus::dispatch($order_detail)->delay(now()->addSeconds(config('system.hold_seat_timeout')));
             return [
                 'success' => true,
                 'id' => $order_detail->id

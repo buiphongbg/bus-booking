@@ -13,11 +13,18 @@ use Illuminate\Support\Facades\DB;
 
 class CustomerService
 {
+    protected SettingService $settingService;
+
+    public function __construct(SettingService $settingService)
+    {
+        $this->settingService = $settingService;
+    }
+
     public function updateStatisticForBookingComplete(CustomerBookDetail $customerBookDetail, array $complete_order_detail_ids = [])
     {
         $statistic = CustomerStatistic::where('customer_id', $customerBookDetail->customer_id)->first();
         $totalSeats = count($complete_order_detail_ids);
-        $freeBookedCount = config('system.free_booked_count');
+        $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count'));
 
         $customer = $customerBookDetail->customer;
         if (!empty($customer)) {
@@ -96,7 +103,7 @@ class CustomerService
 
     public function checkForFreeTicket(array $order_detail_ids, Customer $customer)
     {
-        $freeBookedCount = config('system.free_booked_count');
+        $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count'));
         $availableBookedCount = $customer->booked_count + count($order_detail_ids);
         if ($availableBookedCount >= $freeBookedCount) {
             return $availableBookedCount - $freeBookedCount;

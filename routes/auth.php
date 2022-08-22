@@ -23,6 +23,7 @@ use App\Http\Controllers\RouteHourController;
 use App\Http\Controllers\BookingManagementController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\BusOrderController;
+use App\Http\Controllers\SettingController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -138,5 +139,10 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => 'reports'], function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
+    });
+
+    Route::group(['prefix' => 'settings'], function () {
+        Route::get('/', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('/', [SettingController::class, 'update'])->name('settings.update');
     });
 });

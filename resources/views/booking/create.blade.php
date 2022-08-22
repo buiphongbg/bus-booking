@@ -1,5 +1,31 @@
 @extends('layouts.master')
 @section('title', 'Booking form')
+@if(!empty($seat_colors))
+    @push('styles')
+        <style>
+            @if(!empty($seat_colors['free']))
+                .seat-item.available {
+                    background-color: {{ $seat_colors['free'] }} !important;
+                }
+            @endif
+            @if(!empty($seat_colors['reserved']))
+                .seat-item.confirm {
+                    background-color: {{ $seat_colors['reserved'] }} !important;
+                }
+            @endif
+            @if(!empty($seat_colors['booked']))
+                .seat-item.complete {
+                    background-color: {{ $seat_colors['booked'] }} !important;
+                }
+            @endif
+            @if(!empty($seat_colors['selected']))
+                .seat-item.booked-item {
+                    background-color: {{ $seat_colors['selected'] }} !important;
+                }
+            @endif
+        </style>
+    @endpush
+@endif
 @section('content')
     <!-- Page Content -->
     <div id="page-content">

@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Events\BookingCancelled;
 use App\Models\BusOrderDetail;
+use App\Services\SettingService;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -34,15 +35,19 @@ class VerifySeatBookingStatus implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(SettingService $settingService)
     {
-        $cancel_hold_time = config('system.hold_seat_timeout'); //Seconds
+        $cancel_hold_time = (int)$settingService->getSetting('hold_seat_timeout', config('system.hold_seat_timeout')); //Seconds
         switch ($this->bus_order_detail->seat_status) {
             case 'hold':
                 if (Carbon::now()->diffInSeconds(Carbon::parse($this->bus_order_detail->created_at)) >= $cancel_hold_time) {
                     Log::info('[BusOrderDetail] Auto cancel for hold seat after ' . $cancel_hold_time . '. Order detail id: ' . $this->bus_order_detail->id);
                     $this->bus_order_detail->delete();
                     event(new BookingCancelled($this->bus_order_detail, $this->bus_order_detail->seat_status, 'hold_timeout'));
+                } else {
+                    Log::debug('[VerifySeatBookingStatus]', [
+                        'cancel_hold_time' => $cancel_hold_time
+                    ]);
                 }
                 break;
         }
