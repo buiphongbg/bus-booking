@@ -613,7 +613,7 @@ class BookingService
             ['seat_status', '<>', 'cancelled'],
             ['bus_order_id', $bus_order->id],
             [function ($query) use ($route_hour) {
-                $query->where('time_to_end', '>', $route_hour)
+                $query->where('time_to_end', '>', $route_hour->hour)
                     ->orWhere('time_to_end', null);
             }]
         ]);
