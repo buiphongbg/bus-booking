@@ -5,6 +5,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Class BusOrderDetail
@@ -54,9 +55,9 @@ class BusOrderDetail extends Model
         return $this->belongsTo(Location::class, 'start_location_id');
     }
 
-    public function change_from(): BelongsTo
+    public function change_from(): HasOne
     {
-        return $this->belongsTo(BusOrderDetail::class, 'change_from_id');
+        return $this->hasOne(BusOrderDetail::class, 'change_to_id');
     }
 
     public function canConfirm(): bool

@@ -18,6 +18,7 @@ use App\Services\RouteService;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use JetBrains\PhpStorm\ArrayShape;
 
 class BookingManagementController extends Controller
@@ -193,11 +194,16 @@ class BookingManagementController extends Controller
     public function changeDate(BookingChangeDateRequest $request): array
     {
         $result = $this->bookingService->changeDate($request);
+        Log::debug('[ChangeDate]', [
+            'request' => $request->input(),
+            'result' => $result
+        ]);
         if ($result['success']) {
             return [
                 'success' => true,
                 'message' => '',
-                'summary_url' => $result['status'] == 'complete' ? route('booking.summary', ['booking_code' => $result['booking_code']]) : ''
+                'summary_url' => $result['status'] == 'complete' ?
+                    route('booking.summary', ['booking_code' => $result['booking_code'], 'type' => 'change']) : ''
             ];
         } else {
             return [

@@ -89,7 +89,7 @@ class BusOrderController extends Controller
             $list_bus = collect([]);
             /** @var RouteHour $route_hour */
             foreach ($route_hours as $route_hour) {
-                $list_bus = $list_bus->merge($this->bookingService->getListBusForRoute($route_hour, $pickup_date, false));
+                $list_bus = $list_bus->merge($this->bookingService->getListBusForRoute($route_hour, $pickup_date));
             }
 
             return [

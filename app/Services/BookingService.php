@@ -489,7 +489,7 @@ class BookingService
 
             /** @var CustomerBookDetail $new_customer_book_detail */
             $new_customer_book_detail = CustomerBookDetail::create([
-                'code' => Str::uuid(),
+                'code' => Str::uuid()->toString(),
                 'list_bus_order_id' => $bus_order->id,
                 'customer_id' => $current_order_detail->customer_book->customer_id,
                 'payment_method' => $current_order_detail->customer_book->payment_method,
@@ -556,7 +556,7 @@ class BookingService
             return [
                 'success' => true,
                 'status' => $last_status,
-                'booking_code' => $current_order_detail->customer_book->code
+                'booking_code' => $new_customer_book_detail->code
             ];
         } catch (\Exception $exception) {
             Log::error('[ChangeDate] failed: ' . $exception->getMessage(), [
@@ -573,8 +573,7 @@ class BookingService
     {
         /** @var CustomerBookDetail $customer_book_detail */
         $customer_book_detail = CustomerBookDetail::where('code', $booking_code)
-            ->with('bus_order', 'bus_order.route', 'bus_order.route.from_location', 'bus_order.route.to_location',
-                'order_details.route', 'order_details.route.from_location', 'order_details.route.to_location')
+            ->with('bus_order', 'bus_order.route', 'order_details.route', 'order_details.change_from')
             ->first();
         return [
             $customer_book_detail->bus_order,

@@ -60,19 +60,22 @@
                         <th>{{ __('Xe số') }}</th>
                         <th>{{ __('Bus type') }}</th>
                         <th>{{ __('Route') }}</th>
-                        <th>{{ __('Lock') }}</th>
-                        <th>{{ __('Unlock') }}</th>
-                        <th width="100"></th>
+                        <th width="100">{{ __('Lock') }}</th>
+                        <th width="100">{{ __('Unlock') }}</th>
+                        <th width="150"></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="busOrder in listBusOrders">
+                    <tr v-for="busOrder in listBusOrders" v-bind:data-lock-status="busOrder.locked">
                         <td>Xe số @{{ busOrder.index }}</td>
                         <td>@{{ busOrder.bus_type.name }}</td>
                         <td>@{{ busOrder.route.name }}</td>
                         <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="busOrder.locked" value="1" v-on:change="handleChangeOption(busOrder.booking_code)"></td>
                         <td><input type="radio" v-bind:name="'lock_bus_order[' + busOrder.booking_code + ']'" :checked="!busOrder.locked" value="0" v-on:change="handleChangeOption(busOrder.booking_code)"></td>
-                        <td><button type="button" class="btn btn-sm btn-primary" @click="updateConfig(busOrder, $event)" v-if="changedItems.indexOf(busOrder.booking_code) > -1">Save</button></td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-primary" @click="updateConfig(busOrder, $event)" v-if="changedItems.indexOf(busOrder.booking_code) > -1">Save</button>
+                            <button type="button" class="btn btn-sm btn-warning" @click="cancelUpdateConfig(busOrder, $event)" v-if="changedItems.indexOf(busOrder.booking_code) > -1">Cancel</button>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -83,5 +86,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/lock-bus-order.js?v=1.0.0') }}"></script>
+    <script src="{{ asset('js/lock-bus-order.js?v=1.0.1') }}"></script>
 @endpush
