@@ -5,32 +5,44 @@ $(document).ready(function() {
     $('#from-select-chosen').change(function() {
         loadToLocations();
     });
+    loadToLocations();
 
     $('#to-select-chosen, [name=pickup_date], #bus-select-chosen').change(function() {
         loadRouteHours();
     });
 
     $('#filter-booking-form').submit(function () {
-        let agentCode = prompt('Mã nhân viên đặt vé:');
-        if (agentCode) {
-            $('#filter-booking-form [name=agent_code]').val(agentCode);
-            $('#filter-booking-form').waitMe();
-            $.post('/booking/create', $(this).serialize(), function (res) {
-                $('#filter-booking-form').waitMe('hide');
-                if (res.list_bus) {
-                    currentStartTime = $('#hour-select-choosen option:selected').text();
-                    initSubscriber(res.booking_code);
-                    $('#booking-seats-form').html(res.list_bus);
-                    $('#booking-seats-form .bus-order-item:first-child').trigger('click');
-                    checkCanMakeConfirm();
-                } else {
-                    if (!res.success && res.message) {
-                        alert(res.message);
+        if (this.checkValidity()) {
+            let agentCode = prompt('Mã nhân viên đặt vé:');
+            if (agentCode) {
+                $('#filter-booking-form [name=agent_code]').val(agentCode);
+                $('#filter-booking-form').waitMe();
+                $.post('/booking/create', $(this).serialize(), function (res) {
+                    $('#filter-booking-form').waitMe('hide');
+                    if (res.list_bus) {
+                        currentStartTime = $('#hour-select-choosen option:selected').text();
+                        initSubscriber(res.booking_code);
+                        $('#booking-seats-form').html(res.list_bus);
+                        $('#booking-seats-form .bus-order-item:first-child').trigger('click');
+                        checkCanMakeConfirm();
+                    } else {
+                        if (!res.success && res.message) {
+                            alert(res.message);
+                        }
                     }
-                }
-            });
+                }).fail(function (error) {
+                    $('#filter-booking-form').waitMe('hide');
+                    if (error.status == 422) {
+                        alert(error.responseJSON.message);
+                    } else {
+                        alert('Có lỗi xảy ra, vui lòng thử lại sau');
+                    }
+                });
+            }
+            return false;
+        } else {
+            this.reportValidity();
         }
-        return false;
     });
 
     $('#booking-seats-form').on('click', '.seat-item.available', function () {
@@ -226,11 +238,11 @@ function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
     let seatItem = $('#booking-order-' + orderCode + ' .seat-item[data-id="' + seatId + '"]');
     switch (status) {
         case 'complete':
-            seatItem.attr('data-status', 'complete').attr('data-book-id', '');
+            seatItem.attr('data-status', 'complete').attr('data-book-id', bookId);
             seatItem.find('input').remove();
             break;
         case 'confirm':
-            seatItem.attr('data-status', 'confirm').attr('data-book-id', '');
+            seatItem.attr('data-status', 'confirm').attr('data-book-id', bookId);
             seatItem.addClass('booked-item confirm');
             seatItem.removeClass('available hold');
             seatItem.find('input').remove();
@@ -318,13 +330,14 @@ function checkSeatInfo(bookingCode) {
     });
     $.get('/booking/seat-info', {
         order_code: bookingCode,
+        route_hour_id: $('.bus-order-item[data-code=' + bookingCode + ']').data('route-hour-id'),
         seat_ids: bookedSeatIds
     }, function (res) {
-        if (res.seat_info && res.seat_info.booked_route) {
+        if (res.booked_routes) {
             let totalMidpointCount = $('.order-item').data('midpoint-count');
             let tableContent = $('.list-booked-seats-info tbody');
             tableContent.html('');
-            for (const [seatId, bookedInfo] of Object.entries(res.seat_info.booked_route)) {
+            for (const [seatId, bookedInfo] of Object.entries(res.booked_routes)) {
                 let listBookedRoute = '';
                 let listReservedRoute = '';
                 for (const [status, listLocation] of Object.entries(bookedInfo)) {
@@ -365,21 +378,23 @@ function checkSeatInfo(bookingCode) {
 }
 
 function loadToLocations() {
-    $.get('/booking/to-locations', {
-        from_location_id: $('[name=from_id]').val()
-    }, function (result) {
-        $('#to-select-chosen').empty();
-        $('#to-select-chosen').append($('<option>',{
-            value: "0",
-            text : "Chon noi den"
-        }));
-        for (const [key, element] of Object.entries(result)) {
-            $('#to-select-chosen').append($('<option>', {
-                value: element.id,
-                text : element.name
+    if ($('[name=from_id]').val()) {
+        $.get('/booking/to-locations', {
+            from_location_id: $('[name=from_id]').val()
+        }, function (result) {
+            $('#to-select-chosen').empty();
+            $('#to-select-chosen').append($('<option>',{
+                value: "0",
+                text : "Chon noi den"
             }));
-        }
-    });
+            for (const [key, element] of Object.entries(result)) {
+                $('#to-select-chosen').append($('<option>', {
+                    value: element.id,
+                    text : element.name
+                }));
+            }
+        });
+    }
 }
 
 function loadRouteHours() {

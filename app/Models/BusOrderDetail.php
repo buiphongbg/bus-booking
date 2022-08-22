@@ -20,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $time_to_start
  * @property string $time_to_end
  * @property int $start_location_id
+ * @property int $midpoint_count
+ * @property int $change_to_id
  * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
@@ -29,7 +31,7 @@ class BusOrderDetail extends Model
 {
     protected $fillable = [
         'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_book_id', 'time_to_start', 'time_to_end',
-        'price', 'seat_status', 'created_by', 'start_location_id'
+        'price', 'seat_status', 'created_by', 'start_location_id', 'change_to_id'
     ];
 
     public function bus_order(): BelongsTo
@@ -47,9 +49,14 @@ class BusOrderDetail extends Model
         return $this->belongsTo(Route::class);
     }
 
-    public function start_location()
+    public function start_location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'start_location_id');
+    }
+
+    public function change_from(): BelongsTo
+    {
+        return $this->belongsTo(BusOrderDetail::class, 'change_from_id');
     }
 
     public function canConfirm(): bool

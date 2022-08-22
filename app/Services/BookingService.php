@@ -10,6 +10,7 @@ use App\Events\BookingUpdated;
 use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
+use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
@@ -34,6 +35,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Collection;
+use JetBrains\PhpStorm\ArrayShape;
 
 class BookingService
 {
@@ -438,7 +440,8 @@ class BookingService
                 DB::commit();
                 return [
                     'success' => true,
-                    'message' => ''
+                    'message' => '',
+                    'booking_code' => $order_detail->customer_book->code
                 ];
             } else {
                 DB::rollBack();
@@ -481,20 +484,38 @@ class BookingService
             /** @var ListBusOrder $old_bus_order */
             $old_bus_order = ListBusOrder::where('id', $old_bus_order_id)->lockForUpdate()->first();
 
-            $old_order_detail = clone $current_order_detail;
-            $old_status = $old_order_detail->seat_status;
-            $old_order_detail->seat_status = 'cancelled';
+            $old_status = $current_order_detail->seat_status;
+            $current_order_detail->seat_status = 'cancelled';
 
-            $current_order_detail->update([
+            /** @var CustomerBookDetail $new_customer_book_detail */
+            $new_customer_book_detail = CustomerBookDetail::create([
+                'code' => Str::uuid(),
+                'list_bus_order_id' => $bus_order->id,
+                'customer_id' => $current_order_detail->customer_book->customer_id,
+                'payment_method' => $current_order_detail->customer_book->payment_method,
+                'note' => $current_order_detail->customer_book->note,
+                'created_by' => $agent->id
+            ]);
+
+            $new_order_detail = BusOrderDetail::create([
+                'customer_book_id' => $new_customer_book_detail->id,
                 'bus_order_id' => $bus_order->id,
                 'route_id' => $route_hour->route_id,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
-                'price' => $route_hour->price
+                'price' => $route_hour->price,
+                'start_location_id' => $current_order_detail->start_location_id,
+                'midpoint_count' => $current_order_detail->midpoint_count,
+                'seat_status' => $old_status
             ]);
 
-            event(new BookingUpdated($current_order_detail, $last_status));
-            event(new BookingCancelled($old_order_detail, $old_status));
+            $current_order_detail->update([
+                'seat_status' => 'cancelled',
+                'change_to_id' => $new_order_detail->id
+            ]);
+
+            event(new BookingUpdated($new_order_detail));
+            event(new BookingCancelled($current_order_detail, $old_status));
 
             switch ($last_status) {
                 case 'confirm':
@@ -533,7 +554,9 @@ class BookingService
 
             DB::commit();
             return [
-                'success' => true
+                'success' => true,
+                'status' => $last_status,
+                'booking_code' => $current_order_detail->customer_book->code
             ];
         } catch (\Exception $exception) {
             Log::error('[ChangeDate] failed: ' . $exception->getMessage(), [
@@ -581,16 +604,16 @@ class BookingService
         return null;
     }
 
-    public function getBookedSeatsForOrder(ListBusOrder $bus_order, int $route_hour_id, string $start_time)
+    public function getBookedSeatsForOrder(ListBusOrder $bus_order, int $route_hour_id)
     {
         /** @var RouteHour $route_hour */
         $route_hour = RouteHour::find($route_hour_id);
-        $time_to_end = $this->getEndTimeForRoute($route_hour->route, $start_time);
+        $time_to_end = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
         $query = BusOrderDetail::where([
             ['seat_status', '<>', 'cancelled'],
             ['bus_order_id', $bus_order->id],
-            [function ($query) use ($start_time) {
-                $query->where('time_to_end', '>', $start_time)
+            [function ($query) use ($route_hour) {
+                $query->where('time_to_end', '>', $route_hour->hour)
                     ->orWhere('time_to_end', null);
             }]
         ]);
@@ -646,6 +669,16 @@ class BookingService
         return null;
     }
 
+    public function getParentRouteHourByIds(array $route_hour_ids): Collection
+    {
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        $parent_hours = collect([]);
+        foreach ($route_hours as $route_hour) {
+            $parent_hours = $parent_hours->merge($this->getParentRouteHour($route_hour, false));
+        }
+        return $parent_hours;
+    }
+
     public function getListBusForRoute(RouteHour $route_hour, string $pickup_date, $check_bus_type = true): Collection
     {
         /** @var RouteHour[] $parent_route_hours */
@@ -676,16 +709,18 @@ class BookingService
 
         $bus_index = [];
         return $list_bus->map(function ($item) use ($locked_buses, $pickup_date, &$bus_index, $route_hour) {
-            /** @var RouteHour $item */
-            $locked = $locked_buses->where('route_hour_id', $route_hour->id)
-                ->where('bus_route_id', $item->route_id)
-                ->where('bus_type_id', $item->bus_type_id)->count();
-
             if (!isset($bus_index[$item->bus_type_id][$item->route->id])) {
                 $bus_index[$item->bus_type_id][$item->route->id] = 1;
             } else {
                 $bus_index[$item->bus_type_id][$item->route->id] += 1;
             }
+
+            /** @var RouteHour $item */
+            $locked = $locked_buses->where('route_hour_id', $route_hour->id)
+                ->where('bus_route_id', $item->route_id)
+                ->where('bus_type_id', $item->bus_type_id)
+                ->where('bus_index', $bus_index[$item->bus_type_id][$item->route->id])
+                ->count();
 
             return BusOrderItemData::from([
                 'booking_code' => $item->route->from_location->code . $item->route->to_location->code .
@@ -704,94 +739,42 @@ class BookingService
         });
     }
 
-    public function checkSeatInfo(ListBusOrder $bus_order, array $seat_ids = []): array
+    #[ArrayShape([
+        'reserved_seats' => "int",
+        'booked_seats' => "int",
+        'booked_routes' => "mixed"
+    ])]
+    public function getStatisticData($booked_seats): array
     {
-        $start_time = date('H:i:s', $bus_order->start_time);
-        $route_hours = RouteHour::where('route_id', $bus_order->route_id)->get();
-        $time_index = array_search($start_time, $route_hours->pluck('hour')->toArray());
-        // get list break time route
-        $list_routes = Route::where('parent', $bus_order->route_id)->get();
-        if (!empty($list_routes)) {
-            $mid_point_hours = RouteHour::whereIn('route_id', $list_routes->pluck('id')->toArray())
-                ->with('route', 'route.from_location', 'route.to_location')
-                ->orderBy('route_id')->orderBy('hour')->get()->groupBy('route_id');
-            $locations = [];
-            foreach ($mid_point_hours as $route_id => $hours) {
-                $hour = $hours->pluck('hour')->toArray()[$time_index] ?? '';
-                /** @var RouteHour $route_hour */
-                $route_hour = $hours->where('hour', $hour)->first();
-                if (!empty($route_hour)) {
-                    $locations[$route_hour->route->from] = [
-                        'location_id' => $route_hour->route->from,
-                        'location_name' => $route_hour->route->from_location->name,
-                        'hour' => $hour
+        $statistic_data = $booked_seats->groupBy('seat_status');
+        $completed_seat_ids = !empty($statistic_data['complete']) ? array_unique($statistic_data['complete']->pluck('seat_id')->toArray()) : [];
+        $reserved_seat_ids = [];
+        if (!empty($statistic_data['confirm'])) {
+            if (!empty($completed_seat_ids)) {
+                $reserved_seat_ids = array_unique($statistic_data['confirm']->whereNotIn('seat_id', $completed_seat_ids)->pluck('seat_id')->toArray());
+            } else {
+                $reserved_seat_ids = array_unique($statistic_data['confirm']->pluck('seat_id')->toArray());
+            }
+        }
+        $booked_seats = $booked_seats->groupBy('seat_id');
+        $booked_routes = $booked_seats->map(function ($list_order_detail) {
+            $data = $list_order_detail->groupBy('seat_status')->map(function ($list_order_detail) {
+                return $list_order_detail->map(function ($order_detail) {
+                    return [
+                        'from_location' => $order_detail->start_location_id,
+                        'from_name' => $order_detail->start_location->name,
+                        'to_location' => $order_detail->route->to,
+                        'to_name' => $order_detail->route->to_location->name,
                     ];
-                }
-            }
-            // Add last location
-            $locations[$bus_order->route->to] = [
-                'location_id' => $bus_order->route->to,
-                'location_name' => $bus_order->route->to_location->name,
-                'hour' => null
-            ];
-        }
-
-        $booked_seats = BusOrderDetail::where('bus_order_id', $bus_order->id)
-            ->whereIn('seat_status', ['confirm', 'complete'])
-            ->with('route', 'route.from_location', 'route.to_location')->get()->groupBy('seat_id');
-
-        $available_routes = [];
-        foreach ($booked_seats as $seat_id => $booked_list) {
-            $sub_locations = $locations;
-            foreach ($locations as $index => $location) {
-                unset($sub_locations[$index]);
-                $available_routes[$seat_id] = [];
-                $booked_count = $booked_list->filter(function ($item) use ($location) {
-                    return $item->time_to_start <= $location['hour'] && ($item->time_to_end > $location['hour'] || empty($item->time_to_end));
-                })->count();
-
-                if (!empty($location['hour']) && $booked_count == 0) {
-                    $from_location_id = $location['location_id'];
-                    $from_location_name = $location['location_name'];
-                    foreach ($sub_locations as $sub_location) {
-                        if (empty($sub_location['hour'])) {
-                            if ($booked_list->where('time_to_end', null)->count() == 0) {
-                                $available_routes[$seat_id][] = [
-                                    'from_location' => $from_location_id,
-                                    'from_name' => $from_location_name,
-                                    'to_location' => $sub_location['location_id'],
-                                    'to_name' => $sub_location['location_name']
-                                ];
-                            }
-                        } elseif (!empty($sub_location['hour']) && $booked_list->where('time_to_start', '<', $sub_location['hour'])->count() == 0) {
-                            $available_routes[$seat_id][] = [
-                                'from_location' => $from_location_id,
-                                'from_name' => $from_location_name,
-                                'to_location' => $sub_location['location_id'],
-                                'to_name' => $sub_location['location_name']
-                            ];
-                        }
-                    }
-                }
-            }
-        }
-
-        return [
-            'booked_route' => $booked_seats->map(function ($list_order_detail) {
-                $data = $list_order_detail->groupBy('seat_status')->map(function ($list_order_detail) {
-                    return $list_order_detail->map(function ($order_detail) {
-                        return [
-                            'from_location' => $order_detail->start_location_id,
-                            'from_name' => $order_detail->start_location->name,
-                            'to_location' => $order_detail->route->to,
-                            'to_name' => $order_detail->route->to_location->name,
-                        ];
-                    });
                 });
-                $data->put('midpoint_count', $list_order_detail->sum('midpoint_count'));
-                return $data;
-            }),
-            'available_routes' => $available_routes
+            });
+            $data->put('midpoint_count', $list_order_detail->sum('midpoint_count'));
+            return $data;
+        });
+        return [
+            'reserved_seats' => count($reserved_seat_ids),
+            'booked_seats' => count($completed_seat_ids),
+            'booked_routes' => $booked_routes
         ];
     }
 
@@ -824,7 +807,9 @@ class BookingService
         $locked_buses = $this->getLockedBuses($bus_order->date_to_start);
         return $locked_buses->where('route_hour_id', $route_hour->id)
             ->where('bus_route_id', $bus_order->route_id)
-            ->where('bus_type_id', $bus_order->bus_type_id)->count() > 0;
+            ->where('bus_type_id', $bus_order->bus_type_id)
+            ->where('bus_index', $bus_order->bus_index)
+            ->count() > 0;
     }
 
     public function getLockedBuses(string $start_date)

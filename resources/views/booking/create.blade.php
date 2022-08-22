@@ -30,19 +30,19 @@
                 <div class="form-group">
                     <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn nơi đi</label>
                     <div class="col-md-2 col-sm-4">
-                        <select id="from-select-chosen" name="from_id" class="form-control can-check-price-input">
-                            <option value="0">{{ __('Chọn nơi đi') }}</option>
+                        <select id="from-select-chosen" name="from_id" class="form-control can-check-price-input" required>
+                            <option value="">{{ __('Chọn nơi đi') }}</option>
                             @foreach($from_locations as $from_location)
                                 <option value="{{ $from_location->id }}"
-                                        @if($from_location->id == $user->location->id) "selected" @endif>{{ $from_location->name }}</option>
+                                        @if($from_location->id == $user->location->id) selected @endif>{{ $from_location->name }}</option>
                             @endforeach
                         </select>
 
                     </div>
                     <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn nơi đến</label>
                     <div class="col-md-2 col-sm-4">
-                        <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input">
-                            <option value="0">{{ __('Chọn nơi đến') }}</option>
+                        <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input" required>
+                            <option value="">{{ __('Chọn nơi đến') }}</option>
                         </select>
                     </div>
                     <label class="control-label col-md-1 col-sm-2" for="bus-select-chosen">Chọn loại xe</label>
@@ -60,14 +60,14 @@
                     <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn ngày đi</label>
                     <div class="col-md-2 col-sm-4">
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
-                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control can-check-price-input">
+                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control can-check-price-input" required>
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
 
                     <label class="control-label col-md-1 col-sm-2" for="example-input-timepicker">Chọn giờ đi</label>
                     <div class="col-md-2 col-sm-4">
-                        <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input">
+                        <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input" required>
                         </select>
                     </div>
                 </div>
@@ -148,7 +148,7 @@
                                     <div class="col-md-8">
                                         <div class="form-group">
                                             <label class="control-label">Ghi chú</label>
-                                            <textarea class="form-control" id="note-textarea" rows="3"></textarea>
+                                            <textarea class="form-control" id="note-textarea" rows="3" name="note"></textarea>
 
                                         </div>
                                     </div>
@@ -206,5 +206,5 @@
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.0.11') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.1.0') }}"></script>
 @endpush

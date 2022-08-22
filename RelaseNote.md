@@ -11,3 +11,5 @@
 - Fixbug Book-30: route-taken
 - Fixbug Book-31: number of seats info
 - Fixbug Book-32: Booking form - Form Xac Nhan issue
+####v2.1.2
+- Update get data for Floating banner: check with current route.

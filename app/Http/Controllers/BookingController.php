@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\CheckPriceRequest;
+use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
@@ -50,12 +51,14 @@ class BookingController extends Controller
         $bus_orders = [];
         if (!empty($request->input())) {
             $route_hour_ids = explode('|', $request->input('route_hour_id'));
+            $parent_hours = $this->bookingService->getParentRouteHourByIds($route_hour_ids);
             $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+
             $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
                     'available_order_details.customer_book.customer', 'available_order_details.route',
                     'available_order_details.route.from_location', 'available_order_details.route.to_location'
                 ])
-                ->whereIn('route_hour_id', $route_hour_ids)
+                ->whereIn('route_hour_id', $parent_hours->pluck('id')->toArray())
                 ->where('date_to_start', $start_date)->get();
         }
 
@@ -72,6 +75,7 @@ class BookingController extends Controller
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
         $agents = Agent::all();
+
 
         return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents'));
     }
@@ -146,7 +150,7 @@ class BookingController extends Controller
         $bus_order = ListBusOrder::where('code', $request->booking_code)
             ->with('route', 'route.from_location', 'route.to_location')->first();
         $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
-        $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
+        $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
         $agent_id = session('booking_agent_id');
         $view = View::make('booking.bus_seats_form', compact(
             'seats_layout', 'bus_order', 'booked_seats', 'agent_id'));
@@ -258,23 +262,24 @@ class BookingController extends Controller
         return view('booking.summary', compact('bus_order', 'order_details', 'customer'));
     }
 
-    public function getSeatInfo(Request $request): array
+    public function getSeatInfo(CheckSeatInfoRequest $request): array
     {
         /** @var ListBusOrder $bus_order */
         $bus_order = ListBusOrder::where('code', $request->order_code)->first();
         if (!empty($bus_order)) {
-            $seat_info = $this->bookingService->checkSeatInfo($bus_order, $request->input('seat_ids', []));
+            $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
+            $statistic_data = $this->bookingService->getStatisticData($booked_seats);
             return [
                 'success' => true,
-                'seat_info' => $seat_info,
+                'booked_routes' => $statistic_data['booked_routes'],
                 'bus_info' => [
                     'start_date' => Carbon::parse($bus_order->date_to_start)->format('d/m/Y'),
                     'route' => $bus_order->route->name,
                     'start_time' => Carbon::createFromTimestamp($bus_order->start_time)->format('H:i'),
                     'seat_statistic' => [
-                        'complete' => $bus_order->booked_seats,
-                        'confirm' => $bus_order->reserved_seats,
-                        'remaining' => $bus_order->remaining_seats
+                        'complete' => $statistic_data['booked_seats'],
+                        'confirm' => $statistic_data['reserved_seats'],
+                        'remaining' => $bus_order->bus_type->seat_quantity - ($statistic_data['booked_seats'] + $statistic_data['reserved_seats'])
                     ]
                 ]
             ];
@@ -339,7 +344,7 @@ class BookingController extends Controller
             ->update(['last_location' => $request->last_location,
                         'work_status' => 'busy'
                     ]);
-        
+
         BusDriver::whereId($request->bus_id)
         ->update(['last_location' => $request->last_location,
                     'work_status' => 'busy'

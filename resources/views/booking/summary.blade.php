@@ -1,5 +1,5 @@
 @extends('layouts.master')
-
+@section('title', 'Booking Bill')
 @section('content')
     <style>
         @media print {

@@ -18,11 +18,12 @@ use App\Services\RouteService;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
+use JetBrains\PhpStorm\ArrayShape;
 
 class BookingManagementController extends Controller
 {
-    protected $routeService;
-    protected $bookingService;
+    protected RouteService $routeService;
+    protected BookingService $bookingService;
 
     public function __construct(RouteService $routeService, BookingService $bookingService)
     {
@@ -69,12 +70,14 @@ class BookingManagementController extends Controller
         return view('booking_management.index', compact('order_details', 'page_size', 'current_route'));
     }
 
-    public function getOrderDetailInfo(BusOrderDetail $order_detail)
+    #[ArrayShape(['success' => "bool", 'order_detail' => "array"])]
+    public function getOrderDetailInfo(BusOrderDetail $order_detail): array
     {
-        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price']);
+        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
         $order_detail_info['route_name'] = $order_detail->route->name;
         $order_detail_info['from_id'] = $order_detail->route->from;
         $order_detail_info['to_id'] = $order_detail->route->to;
+        $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
         return [
             'success' => true,
             'order_detail' => $order_detail_info
@@ -107,7 +110,8 @@ class BookingManagementController extends Controller
         $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request->payment_method);
         if ($result['success']) {
             return [
-                'success' => true
+                'success' => true,
+                'summary_url' => route('booking.summary', ['booking_code' => $result['booking_code']])
             ];
         } else {
             return [
@@ -169,7 +173,7 @@ class BookingManagementController extends Controller
         $bus_order = ListBusOrder::where('code', $request->bus_order_code)->first();
         if (!empty($bus_order)) {
             $list_seats = $this->bookingService->getListSeatId($bus_order->bus_type);
-            $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id, $request->start_time);
+            $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
             $booked_seat_ids = !empty($booked_seats) ? $booked_seats->pluck('seat_id')->toArray() : [];
             if (!empty($booked_seat_ids)) {
                 $list_seats = array_diff($list_seats, $booked_seat_ids);
@@ -186,13 +190,14 @@ class BookingManagementController extends Controller
         }
     }
 
-    public function changeDate(BookingChangeDateRequest $request)
+    public function changeDate(BookingChangeDateRequest $request): array
     {
         $result = $this->bookingService->changeDate($request);
         if ($result['success']) {
             return [
                 'success' => true,
-                'message' => ''
+                'message' => '',
+                'summary_url' => $result['status'] == 'complete' ? route('booking.summary', ['booking_code' => $result['booking_code']]) : ''
             ];
         } else {
             return [
@@ -202,7 +207,7 @@ class BookingManagementController extends Controller
         }
     }
 
-    public function verifyAgentCode(Request $request)
+    public function verifyAgentCode(Request $request): array
     {
         if (!empty($request->input('code'))) {
             /** @var Agent $agent */
@@ -224,7 +229,8 @@ class BookingManagementController extends Controller
         }
     }
 
-    public function getRoutes(Request $request)
+    #[ArrayShape(['items' => "array"])]
+    public function getRoutes(Request $request): array
     {
         $routes = $this->routeService->getListRouteForSelect($request->input('q'));
         return [
