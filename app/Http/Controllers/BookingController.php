@@ -22,6 +22,7 @@ use App\Models\Location;
 use App\Models\RouteHour;
 use App\Services\BookingService;
 use App\Services\RouteService;
+use App\Services\SettingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,12 +33,15 @@ use Illuminate\Support\Str;
 class BookingController extends Controller
 {
     protected $routeService;
+    protected $settingService;
     protected $bookingService;
 
     public function __construct(RouteService $routeService,
+                                SettingService $settingService,
                                 BookingService $bookingService)
     {
         $this->routeService = $routeService;
+        $this->settingService = $settingService;
         $this->bookingService = $bookingService;
     }
 
@@ -75,9 +79,9 @@ class BookingController extends Controller
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
         $agents = Agent::all();
+        $seat_colors = $this->settingService->getSetting('seat_color');
 
-
-        return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents'));
+        return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents', 'seat_colors'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array

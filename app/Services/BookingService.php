@@ -192,7 +192,6 @@ class BookingService
             ]);
             $order_detail->save();
             event(new BookingUpdated($order_detail));
-            VerifySeatBookingStatus::dispatch($order_detail)->delay(now()->addSeconds(config('system.hold_seat_timeout')));
             return [
                 'success' => true,
                 'id' => $order_detail->id
@@ -376,7 +375,13 @@ class BookingService
             }
 
             if ($seat_status == 'complete') {
-                $this->customerService->updateStatisticForBookingComplete($customer_book);
+                $free_book_detail_index = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
+                if ($free_book_detail_index >= 0) {
+                    BusOrderDetail::where('id', $request->book_detail_ids[$free_book_detail_index])->update([
+                        'price' => 0
+                    ]);
+                }
+                $this->customerService->updateStatisticForBookingComplete($customer_book, $request->book_detail_ids);
             }
             $this->updateBusOrderStatistic($order_details->first()->bus_order_id);
             DB::commit();
@@ -425,9 +430,15 @@ class BookingService
                 event(new BookingUpdated($order_detail, $last_status));
 
                 $customer = $order_detail->customer_book->customer;
-                if ($customer) {
-                    $customer->increment('booked_count');
+
+                $free_book_detail_index = $this->customerService->checkForFreeTicket([$order_detail->id], $customer);
+                if ($free_book_detail_index >= 0) {
+                    BusOrderDetail::where('id', $order_detail->id)->update([
+                        'price' => 0
+                    ]);
                 }
+                $this->customerService->updateStatisticForBookingComplete($order_detail->customer_book, [$order_detail->id]);
+
                 $this->updateBusOrderStatistic($order_detail->bus_order_id);
 
                 AgentActionLog::create([
