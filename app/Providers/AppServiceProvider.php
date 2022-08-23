@@ -2,8 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Setting;
-use App\Services\SettingService;
+
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,11 +22,11 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot(SettingService $settingService)
+    public function boot()
     {
-        $time_zone = $settingService->getSetting('time_zone');
+        /*$time_zone = $settingService->getSetting('time_zone');
         if (!empty($time_zone)) {
             config(['app.timezone' => $time_zone]);
-        }
+        }*/
     }
 }
