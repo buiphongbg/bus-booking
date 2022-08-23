@@ -99,3 +99,9 @@
     top: 0;
     z-index: 999;
 }
+
+.input-group.color.seat-color .input-group-addon i {
+    width: 70px;
+    height: 20px;
+    line-height: 20px;
+}

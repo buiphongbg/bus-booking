@@ -145,7 +145,6 @@
                 ]
             ],
         ],
-
         [
             'title' => __('User management'),
             'route' => '#',
@@ -164,6 +163,13 @@
                     'routeName' => 'users'
                 ]
             ],
+        ],
+        [
+            'title' => __('Settings'),
+            'route' => route('settings.index'),
+            'icon' => 'gi gi-settings',
+            'section' => ['settings'],
+            'child_items' => [],
         ]
     ];
     $currentRoute = explode(".", Request::route()->getName());

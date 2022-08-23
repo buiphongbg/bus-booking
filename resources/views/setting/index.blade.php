@@ -15,7 +15,12 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="time-zone-input">{{ __('Time Zone') }}</label>
                     <div class="col-md-3">
-                        <input type="text" id="time-zone-input" name="time_zone" class="form-control input-sm" value="{{ $settings['time_zone'] ?? '' }}">
+                        @php($currentTimeZone = $settings['time_zone'] ?? config('app.timezone'))
+                        <select name="time_zone" class="form-control input-sm select2">
+                            @foreach($timezones as $timezone)
+                                <option value="{{ $timezone }}" @if($currentTimeZone == $timezone) selected @endif>{{ $timezone }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="col-md-7">
 
@@ -42,19 +47,19 @@
                 <div class="form-group">
                     <label class="control-label col-md-2">{{ __('Seat color-code') }}</label>
                     <div class="col-md-3">
-                        <div class="input-group input-colorpicker color" data-color="{{ $settings['seat_color']['free'] ?? '#ffffff' }}">
+                        <div class="input-group input-colorpicker color seat-color" data-color="{{ $settings['seat_color']['free'] ?? '#ffffff' }}">
                             <input type="text" name="seat_color[free]" class="form-control" value="{{ $settings['seat_color']['free'] ?? '#ffffff' }}">
                             <span class="input-group-addon"><i style="background-color: {{ $settings['seat_color']['free'] ?? '#ffffff' }}">Free</i></span>
                         </div>
-                        <div class="input-group input-colorpicker color" data-color="{{ $settings['seat_color']['selected'] ?? '#b5b5b5' }}">
+                        <div class="input-group input-colorpicker color seat-color" data-color="{{ $settings['seat_color']['selected'] ?? '#b5b5b5' }}">
                             <input type="text" name="seat_color[selected]" class="form-control" value="{{ $settings['seat_color']['selected'] ?? '#b5b5b5' }}">
                             <span class="input-group-addon"><i style="background-color: {{ $settings['seat_color']['selected'] ?? '#b5b5b5' }}">Selected</i></span>
                         </div>
-                        <div class="input-group input-colorpicker color" data-color="{{ $settings['seat_color']['reserved'] ?? '#fac02a' }}">
+                        <div class="input-group input-colorpicker color seat-color" data-color="{{ $settings['seat_color']['reserved'] ?? '#fac02a' }}">
                             <input type="text" name="seat_color[reserved]" class="form-control" value="{{ $settings['seat_color']['reserved'] ?? '#fac02a' }}">
                             <span class="input-group-addon"><i style="background-color: {{ $settings['seat_color']['reserved'] ?? '#fac02a' }}">Reserved</i></span>
                         </div>
-                        <div class="input-group input-colorpicker color" data-color="{{ $settings['seat_color']['booked'] ?? '#0ba311' }}">
+                        <div class="input-group input-colorpicker color seat-color" data-color="{{ $settings['seat_color']['booked'] ?? '#0ba311' }}">
                             <input type="text" name="seat_color[booked]" class="form-control" value="{{ $settings['seat_color']['booked'] ?? '#0ba311' }}">
                             <span class="input-group-addon"><i style="background-color: {{ $settings['seat_color']['booked'] ?? '#0ba311' }}">Booked</i></span>
                         </div>

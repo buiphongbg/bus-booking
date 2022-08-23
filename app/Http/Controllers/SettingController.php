@@ -9,11 +9,12 @@ class SettingController extends Controller
 {
     public function index()
     {
+        $timezones = timezone_identifiers_list();
         $settings = Setting::all()->pluck('setting_value', 'setting_key');
         if (!empty($settings['seat_color'])) {
             $settings['seat_color'] = json_decode($settings['seat_color'], true);
         }
-        return view('setting.index', compact('settings'));
+        return view('setting.index', compact('settings', 'timezones'));
     }
 
     public function update(Request $request)
