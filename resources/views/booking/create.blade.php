@@ -115,12 +115,6 @@
 
         </div>
         <input type="hidden" id="current-booking-id"/>
-        <div class="text-center mt-5 hidden confirm-booking-items">
-            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận đặt chỗ</button>
-        </div>
-        <div class="text-center mt-5 hidden confirm-payment">
-            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-payment">Xác nhận thanh toán</button>
-        </div>
         <div id="modal-confirm-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-booking" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">

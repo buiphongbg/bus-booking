@@ -97,6 +97,12 @@
                 </div>
             @endforeach
         </div>
+        <div class="text-center mt-10 hidden confirm-booking-items">
+            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận đặt chỗ</button>
+        </div>
+        <div class="text-center mt-10 hidden confirm-payment">
+            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-payment">Xác nhận thanh toán</button>
+        </div>
     </div>
     <div class="col-md-4">
         <table class="list-booked-seats-info table table-bordered">
