@@ -10,7 +10,7 @@ class ReportController extends Controller
     public function index(Request $request)
     {
         $list_bus_orders = ListBusOrder::with([
-                'route', 'route.from_location', 'route.to_location', 'bus_type'
+                'route', 'route.from_location', 'route.to_location', 'bus_type', 'order_details'
             ])
             ->get()->groupBy('route_id');
         $list_bus_orders = $list_bus_orders->map(function ($items) {

@@ -165,6 +165,13 @@
             ],
         ],
         [
+            'title' => __('Report'),
+            'route' => route('reports.index'),
+            'icon' => 'gi gi-pie_chart',
+            'section' => ['reports'],
+            'child_items' => [],
+        ],
+        [
             'title' => __('Settings'),
             'route' => route('settings.index'),
             'icon' => 'gi gi-settings',
