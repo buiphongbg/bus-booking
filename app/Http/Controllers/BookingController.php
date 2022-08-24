@@ -24,6 +24,7 @@ use App\Services\BookingService;
 use App\Services\RouteService;
 use App\Services\SettingService;
 use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -51,12 +52,17 @@ class BookingController extends Controller
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
         $seats_layout = $this->_getBusSeatsLayout();
+        $seat_colors = $this->settingService->getSetting('seat_color');
 
         $bus_orders = [];
         if (!empty($request->input())) {
             $route_hour_ids = explode('|', $request->input('route_hour_id'));
             $parent_hours = $this->bookingService->getParentRouteHourByIds($route_hour_ids);
-            $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+            try {
+                $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+            } catch (InvalidFormatException $exception) {
+                return redirect()->back()->withInput()->withErrors(__('Vui lòng chọn nhập dữ liệu ngày đi'));
+            }
 
             $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
                     'available_order_details.customer_book.customer', 'available_order_details.route',
@@ -67,7 +73,7 @@ class BookingController extends Controller
         }
 
         return view('booking.bus_form', compact('user', 'busTypes', 'from_locations',
-            'bus_orders', 'seats_layout'));
+            'bus_orders', 'seats_layout', 'seat_colors'));
     }
 
     /**
