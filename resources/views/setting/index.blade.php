@@ -8,7 +8,7 @@
             <li><a href="/"><i class="fa fa-home"></i></a></li>
             <li class="active"><a href="">Setting</a></li>
         </ul>
-        <form action="{{ route('settings.update') }}" method="post" class="form-horizontal form-box">
+        <form action="{{ route('settings.update') }}" method="post" class="form-horizontal form-box" id="settings-form">
             @csrf
             <h4 class="form-box-header">{{ __('Settings') }}</h4>
             <div class="form-box-content">
@@ -68,6 +68,141 @@
 
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2">{{ __('Floating Banner') }}</label>
+                    <div class="col-md-6">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th width="200">Background color</th>
+                                    <th width="200">Text color</th>
+                                    <th width="100">Text size</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.backgroundColor">
+                                            <input type="text" name="floating_banner[background_color]" class="form-control" :value="floatingBanner.backgroundColor">
+                                            <span class="input-group-addon"><i :style="{'background-color': floatingBanner.backgroundColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.textColor">
+                                            <input type="text" name="floating_banner[text_color]" class="form-control" :value="floatingBanner.textColor" @change="floatingBanner.textColor = $event.target.value">
+                                            <span class="input-group-addon"><i :style="{backgroundColor: floatingBanner.textColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="floating_banner[text_font_size]" class="form-control" v-model="floatingBannerTextFontSize">
+                                            <option v-for="n in (textSize.max - textSize.min + 1)" v-bind:value="(n - 1) + textSize.min">@{{ (n - 1) + textSize.min }}</option>
+                                        </select>
+                                    </td>
+                                    <td><span :style="{color: floatingBanner.textColor, fontSize: floatingBannerTextFontSize + 'px'}">Text</span></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.bookedTextColor">
+                                            <input type="text" name="floating_banner[booked_text_color]" class="form-control" :value="floatingBanner.bookedTextColor" @change="floatingBanner.bookedTextColor = $event.target.value">
+                                            <span class="input-group-addon"><i :style="{backgroundColor: floatingBanner.bookedTextColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="floating_banner[booked_text_font_size]" class="form-control" v-model="floatingBannerBookedTextFontSize">
+                                            <option v-for="n in (textSize.max - textSize.min + 1)" v-bind:value="(n - 1) + textSize.min">@{{ (n - 1) + textSize.min }}</option>
+                                        </select>
+                                    </td>
+                                    <td><span :style="{color: floatingBanner.bookedTextColor, fontSize: floatingBannerBookedTextFontSize + 'px'}">20</span></td>
+                                    <td>Đã bán</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.reservedTextColor">
+                                            <input type="text" name="floating_banner[reserved_text_color]" class="form-control" :value="floatingBanner.reservedTextColor" @change="floatingBanner.reservedTextColor = $event.target.value">
+                                            <span class="input-group-addon"><i :style="{backgroundColor: floatingBanner.reservedTextColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="floating_banner[reserved_text_font_size]" class="form-control" v-model="floatingBannerReservedTextFontSize">
+                                            <option v-for="n in (textSize.max - textSize.min + 1)" v-bind:value="(n - 1) + textSize.min">@{{ (n - 1) + textSize.min }}</option>
+                                        </select>
+                                    </td>
+                                    <td><span :style="{color: floatingBanner.reservedTextColor, fontSize: floatingBannerReservedTextFontSize + 'px'}">12</span></td>
+                                    <td>Giữ chỗ</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.freeTextColor">
+                                            <input type="text" name="floating_banner[free_text_color]" class="form-control" :value="floatingBanner.freeTextColor" @change="floatingBanner.freeTextColor = $event.target.value">
+                                            <span class="input-group-addon"><i :style="{backgroundColor: floatingBanner.freeTextColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="floating_banner[free_text_font_size]" class="form-control" v-model="floatingBannerFreeTextFontSize">
+                                            <option v-for="n in (textSize.max - textSize.min + 1)" v-bind:value="(n - 1) + textSize.min">@{{ (n - 1) + textSize.min }}</option>
+                                        </select>
+                                    </td>
+                                    <td><span :style="{color: floatingBanner.freeTextColor, fontSize: floatingBannerFreeTextFontSize + 'px'}">2</span></td>
+                                    <td>Còn trống</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.routeTextColor">
+                                            <input type="text" name="floating_banner[route_text_color]" class="form-control" :value="floatingBanner.routeTextColor" @change="floatingBanner.routeTextColor = $event.target.value">
+                                            <span class="input-group-addon"><i :style="{backgroundColor: floatingBanner.routeTextColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="floating_banner[route_text_font_size]" class="form-control" v-model="floatingBannerRouteTextFontSize">
+                                            <option v-for="n in (textSize.max - textSize.min + 1)" v-bind:value="(n - 1) + textSize.min">@{{ (n - 1) + textSize.min }}</option>
+                                        </select>
+                                    </td>
+                                    <td><span :style="{color: floatingBanner.routeTextColor, fontSize: floatingBannerRouteTextFontSize + 'px'}">Tuyến</span></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.dateTextColor">
+                                            <input type="text" name="floating_banner[date_text_color]" class="form-control" :value="floatingBanner.dateTextColor" @change="floatingBanner.dateTextColor = $event.target.value">
+                                            <span class="input-group-addon"><i :style="{backgroundColor: floatingBanner.dateTextColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="floating_banner[date_text_font_size]" class="form-control" v-model="floatingBannerDateTextFontSize">
+                                            <option v-for="n in (textSize.max - textSize.min + 1)" v-bind:value="(n - 1) + textSize.min">@{{ (n - 1) + textSize.min }}</option>
+                                        </select>
+                                    </td>
+                                    <td><span :style="{color: floatingBanner.dateTextColor, fontSize: floatingBannerDateTextFontSize + 'px'}">Ngày</span></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>
+                                        <div class="input-group input-colorpicker color" v-bind:data-color="floatingBanner.startTimeTextColor">
+                                            <input type="text" name="floating_banner[start_time_text_color]" class="form-control" :value="floatingBanner.startTimeTextColor" @change="floatingBanner.startTimeTextColor = $event.target.value">
+                                            <span class="input-group-addon"><i :style="{backgroundColor: floatingBanner.startTimeTextColor}"></i></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select name="floating_banner[start_time_text_font_size]" class="form-control" v-model="floatingBannerStartTimeTextFontSize">
+                                            <option v-for="n in (textSize.max - textSize.min + 1)" v-bind:value="(n - 1) + textSize.min">@{{ (n - 1) + textSize.min }}</option>
+                                        </select>
+                                    </td>
+                                    <td><span :style="{color: floatingBanner.startTimeTextColor, fontSize: floatingBannerStartTimeTextFontSize + 'px'}">Khởi hành</span></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
                 <div class="form-group text-center">
                     <button type="submit" class="btn btn-sm btn-primary">{{ __('Lưu thiết lập') }}</button>
                 </div>
@@ -75,3 +210,10 @@
         </form>
     </div>
 @stop
+@push('scripts')
+    <script>
+        const SETTINGS = JSON.parse(atob('{{ base64_encode(json_encode($settings)) }}'));
+    </script>
+    <script src="https://unpkg.com/vue@3"></script>
+    <script src="{{ asset('js/settings.js?v=1.0.0') }}"></script>
+@endpush

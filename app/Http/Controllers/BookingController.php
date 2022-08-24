@@ -80,8 +80,10 @@ class BookingController extends Controller
         $from_locations = $this->bookingService->getFromLocations();
         $agents = Agent::all();
         $seat_colors = $this->settingService->getSetting('seat_color');
+        $floating_banner = $this->settingService->getSetting('floating_banner');
 
-        return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents', 'seat_colors'));
+        return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents',
+            'seat_colors', 'floating_banner'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array

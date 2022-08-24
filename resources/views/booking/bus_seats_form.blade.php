@@ -3,29 +3,29 @@
         <div class="bus-booking-info">
             <div class="row">
                 <div class="col-md-2">
-                    {{ __('Ngày:') }}
-                    <strong id="bus-order-start-date" class="bus-order-info"></strong>
+                    <span class="date">{{ __('Ngày:') }}</span>
+                    <strong id="bus-order-start-date" class="bus-order-info date-value"></strong>
                 </div>
                 <div class="col-md-5">
-                    {{ __('Tuyến:') }}
-                    <strong id="bus-order-route" class="bus-order-info"></strong>
+                    <span class="route">{{ __('Tuyến:') }}</span>
+                    <strong id="bus-order-route" class="bus-order-info route-value"></strong>
                 </div>
                 <div class="col-md-3">
-                    {{ __('Khởi hành:') }}
-                    <strong id="bus-order-start-time" class="bus-order-info"></strong>
+                    <span class="start-time">{{ __('Khởi hành:') }}</span>
+                    <strong id="bus-order-start-time" class="bus-order-info start-time-value"></strong>
                 </div>
             </div>
             <div class="row">
                 <div class="col-md-2">
-                    {{ __('Đã bán:') }}
-                    <strong id="bus-order-seat-complete" class="bus-order-info text-primary"></strong>
+                    <span class="booked-text">{{ __('Đã bán:') }}</span>
+                    <strong id="bus-order-seat-complete" class="bus-order-info booked-seat"></strong>
                 </div>
 
                 <div class="col-md-5">
-                    {{ __('Giữ chỗ:') }}
-                    <strong id="bus-order-seat-confirm" class="bus-order-info mr-10"></strong>
-                    {{ __('Còn trống:') }}
-                    <strong id="bus-order-seat-remaining" class="bus-order-info text-danger"></strong>
+                    <span class="reserved-text">{{ __('Giữ chỗ:') }}</span>
+                    <strong id="bus-order-seat-confirm" class="bus-order-info mr-10 reserved-seat"></strong>
+                    <span class="free-text">{{ __('Còn trống:') }}</span>
+                    <strong id="bus-order-seat-remaining" class="bus-order-info free-seat"></strong>
                 </div>
             </div>
         </div>
@@ -110,8 +110,8 @@
                 <tr>
                     <th>{{ __('Seat #') }}</th>
                     <th>{{ __('Route taken') }}</th>
-                    <th>{{ __('Booked') }}</th>
-                    <th>{{ __('Reserved') }}</th>
+                    <th class="booked">{{ __('Booked') }}</th>
+                    <th class="reserved">{{ __('Reserved') }}</th>
                 </tr>
             </thead>
             <tbody>

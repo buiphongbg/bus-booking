@@ -358,8 +358,8 @@ function checkSeatInfo(bookingCode) {
                     tableContent.append('<tr>' +
                         '<td>' + seatId + '</td>' +
                         '<td>' + bookedInfo.midpoint_count + '/' + totalMidpointCount + '</td>' +
-                        '<td>' + listBookedRoute + '</td>' +
-                        '<td>' + listReservedRoute + '</td>' +
+                        '<td class="booked">' + listBookedRoute + '</td>' +
+                        '<td class="reserved">' + listReservedRoute + '</td>' +
                         '</tr>');
                 }
             }

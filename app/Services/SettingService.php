@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 
 class SettingService
 {
-    const ARRAY_KEYS = ['seat_color'];
+    const ARRAY_KEYS = ['seat_color', 'floating_banner'];
 
     public function getSetting(string $settingKey, $defaultValue = null)
     {
