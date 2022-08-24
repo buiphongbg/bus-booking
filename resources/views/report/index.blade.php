@@ -41,16 +41,23 @@
                 <div class="col-md-1">
                     <label class="control-label" for="example-input-timepicker">Loại xe</label>
                     <select id="hour-select-choosen" name="bus_type_id" class="form-control" data-value="{{ request('bus_type_id') }}" required>
+                        @foreach($busTypes as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="control-label" for="example-input-timepicker">Chọn xe</label>
                     <select id="hour-select-choosen" name="bus_order" class="form-control" data-value="{{ request('bus_order') }}" required>
+
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="control-label" for="example-input-timepicker">Chọn NV</label>
                     <select id="hour-select-choosen" name="agent_id" class="form-control" data-value="{{ request('agent_id') }}" required>
+                        @foreach($agents as $id => $name)
+                            <option value="{{ $id }}">{{ $name }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="col-md-1">
@@ -83,7 +90,7 @@
                     <td></td>
                     <td colspan="10"></td>
                     <td>
-                        {{ number_format($list_bus_orders->sum(function ($items) {
+                        {{ number_format($listBusOrders->sum(function ($items) {
                                 return $items->sum(function ($items) {
                                     return $items->sum(function ($item) {
                                         return $item->order_details->where('seat_status', 'complete')->sum('price');
@@ -93,13 +100,13 @@
                         }}
                     </td>
                 </tr>
-                @foreach($list_bus_orders as $route_id => $group_bus_orders)
-                    @php($route = $group_bus_orders->first()->first()->route)
+                @foreach($listBusOrders as $routeId => $groupBusOrders)
+                    @php($route = $groupBusOrders->first()->first()->route)
                     <tr>
                         <td></td>
                         <td colspan="9">{{ $route->name }}</td>
                         <td>
-                            {{ number_format($group_bus_orders->sum(function ($items) {
+                            {{ number_format($groupBusOrders->sum(function ($items) {
                                     return $items->sum(function ($item) {
                                         return $item->order_details->where('seat_status', 'complete')->sum('price');
                                     });
@@ -108,14 +115,14 @@
                         </td>
                         <td></td>
                     </tr>
-                    @foreach($group_bus_orders as $time => $bus_orders)
+                    @foreach($groupBusOrders as $time => $busOrders)
                         <tr>
                             <td></td>
                             <td></td>
                             <td>{{ $time }}</td>
                             <td colspan="6"></td>
                             <td>
-                                {{ number_format($bus_orders->sum(function ($item) {
+                                {{ number_format($busOrders->sum(function ($item) {
                                         return $item->order_details->where('seat_status', 'complete')->sum('price');
                                 }))
                                 }}
@@ -123,18 +130,18 @@
                             <td></td>
                             <td></td>
                         </tr>
-                        @foreach($bus_orders as $bus_order)
+                        @foreach($busOrders as $busOrder)
                             <tr>
                                 <td></td>
                                 <td></td>
                                 <td></td>
-                                <td>{{ $bus_order->bus_type->name ?? '' }}</td>
-                                <td>{{ $bus_order->bus_index }}</td>
-                                <td>{{ $bus_order->booked_seats }}</td>
-                                <td>{{ $bus_order->reserved_seats }}</td>
-                                <td>{{ $bus_order->remaining_seats }}</td>
+                                <td>{{ $busOrder->bus_type->name ?? '' }}</td>
+                                <td>{{ $busOrder->bus_index }}</td>
+                                <td>{{ $busOrder->booked_seats }}</td>
+                                <td>{{ $busOrder->reserved_seats }}</td>
+                                <td>{{ $busOrder->remaining_seats }}</td>
                                 <td>
-                                    {{ number_format($bus_order->order_details->where('seat_status', 'complete')->sum('price')) }}
+                                    {{ number_format($busOrder->order_details->where('seat_status', 'complete')->sum('price')) }}
                                 </td>
                                 <td></td>
                                 <td></td>
@@ -149,3 +156,6 @@
         </div>
     </div>
 @stop
+@push('scripts')
+    <script src="{{ asset('js/report.js?v=1.0.0') }}"></script>
+@endpush
