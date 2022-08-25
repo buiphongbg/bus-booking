@@ -3,10 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Events\RouteUpdated;
+use App\Models\BusOrderDetail;
+use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\Route;
+use App\Models\RouteHour;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use JetBrains\PhpStorm\ArrayShape;
 
 class RouteController extends Controller
 {
@@ -76,8 +82,50 @@ class RouteController extends Controller
 
     public function destroy(Route $route)
     {
-        $route->delete();
-        event(new RouteUpdated($route));
-        return redirect()->route('routes.index')->withSuccess(__('Bus type delete successfully.'));
+        DB::beginTransaction();
+        try {
+            $list_route_ids = [$route->id];
+            $child_routes = Route::where('parent', $route->id)->get();
+            if ($child_routes->count() > 0) {
+                $list_route_ids = array_merge($list_route_ids, $child_routes->pluck('id')->toArray());
+            }
+            BusOrderDetail::whereIn('route_id', $list_route_ids)->delete();
+            RouteHour::whereIn('route_id', $list_route_ids)->delete();
+            ListBusOrder::whereIn('route_id', $list_route_ids)->delete();
+            Route::whereIn('id', $list_route_ids)->delete();
+
+            DB::commit();
+            event(new RouteUpdated($route));
+            return [
+                'success' => true,
+                'message' => ''
+            ];
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            Log::error('[DestroyRoute] ' . $exception->getMessage(), [
+                'file' => $exception->getFile() . ':' . $exception->getLine()
+            ]);
+            return [
+                'success' => false,
+                'message' => __('Đã có lỗi xảy ra, vui lòng thử lại sau.')
+            ];
+        }
+    }
+
+    #[ArrayShape([
+        'child_route' => 'int',
+        'route_hours' => "int",
+        'booking' => "int"])
+    ]
+    public function checkRelateData(Route $route): array
+    {
+        $childRoutes = Route::where('parent', $route->id)->get();
+        $route_hours = RouteHour::where('route_id', $route->id)->count();
+        $booking = BusOrderDetail::where('route_id', $route->id)->count();
+        return [
+            'child_route' => $childRoutes->count(),
+            'route_hours' => $route_hours,
+            'booking' => $booking
+        ];
     }
 }
