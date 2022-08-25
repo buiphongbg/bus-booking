@@ -13,12 +13,39 @@ $(document).ready(function () {
             results: function (data, page) {
                 return {results: data.items, more: page};
             }
-        }
+        },
+        initSelection: function(element, callback) {
+            let id = $(element).val();
+            let data = {
+                id: id,
+                text: $(element).attr('placeholder')
+            };
+            callback(data);
+        },
     });
 
-    $('[name=start_date]').change(function() {
+    $('[name=start_date], [name=route_id]').change(function() {
         loadRouteHours();
     });
+
+    $('[name=route_hour_id]').change(function() {
+        $.get('/reports/list-bus-orders', $('.form-filter-report').serialize(), function (res) {
+            let listBusOrders = $('[name=bus_order_id]');
+            listBusOrders.html();
+            if (res) {
+                res.forEach(function (item) {
+                    listBusOrders.append('<option value="' + item.id + '">' + item.bus_index + '</option>');
+                });
+                let selectedValue = listBusOrders.data('value');
+                if (selectedValue) {
+                    listBusOrders.find('option[value="' + selectedValue + '"]').prop('selected', true);
+                }
+            }
+        })
+    });
+    if ($('[name=route_id]').val()) {
+        $('[name=route_id]').trigger('change');
+    }
 })
 
 function loadRouteHours() {
@@ -51,6 +78,7 @@ function loadRouteHours() {
                     if (selectedValue) {
                         $('#hour-select-choosen option[value="' + selectedValue + '"]').prop('selected', true);
                     }
+                    $('#hour-select-choosen').trigger('change');
                 } else {
                     $('#hour-select-choosen').html('<option value="">Không có chuyến xe nào</option>');
                 }

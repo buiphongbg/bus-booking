@@ -19,7 +19,7 @@
                 </div>
             </div>
         </div>
-        <form method="get">
+        <form method="get" class="form-filter-report">
             @csrf
             <div class="row">
                 <div class="col-md-2 form-group">
@@ -31,30 +31,31 @@
                 </div>
                 <div class="col-md-2">
                     <label class="control-label">{{ __('Tuyến') }}</label>
-                    <input type="hidden" name="route_id" id="select-route-id" style="width: 100%" placeholder=""/>
+                    <input type="hidden" name="route_id" id="select-route-id" style="width: 100%" placeholder="{{ $currentRoute }}" value="{{ request('route_id') }}"/>
                 </div>
                 <div class="col-md-2">
-                    <label class="control-label" for="example-input-timepicker">Chọn giờ đi</label>
+                    <label class="control-label">Chọn giờ đi</label>
                     <select id="hour-select-choosen" name="route_hour_id" class="form-control" data-value="{{ request('route_hour_id') }}" required>
                     </select>
                 </div>
                 <div class="col-md-1">
-                    <label class="control-label" for="example-input-timepicker">Loại xe</label>
-                    <select id="hour-select-choosen" name="bus_type_id" class="form-control" data-value="{{ request('bus_type_id') }}" required>
+                    <label class="control-label">Loại xe</label>
+                    <select name="bus_type_id" class="form-control" data-value="{{ request('bus_type_id') }}" required>
                         @foreach($busTypes as $id => $name)
                             <option value="{{ $id }}">{{ $name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="control-label" for="example-input-timepicker">Chọn xe</label>
-                    <select id="hour-select-choosen" name="bus_order" class="form-control" data-value="{{ request('bus_order') }}" required>
+                    <label class="control-label">Chọn xe</label>
+                    <select name="bus_order_id" class="form-control" data-value="{{ request('bus_order_id') }}">
 
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="control-label" for="example-input-timepicker">Chọn NV</label>
-                    <select id="hour-select-choosen" name="agent_id" class="form-control" data-value="{{ request('agent_id') }}" required>
+                    <label class="control-label">Chọn NV</label>
+                    <select name="agent_id" class="form-control" data-value="{{ request('agent_id') }}">
+                        <option value="">{{ __('Toàn bộ') }}</option>
                         @foreach($agents as $id => $name)
                             <option value="{{ $id }}">{{ $name }}</option>
                         @endforeach
@@ -89,26 +90,26 @@
                 <tr>
                     <td></td>
                     <td colspan="10"></td>
-                    <td>
-                        {{ number_format($listBusOrders->sum(function ($items) {
+                    <td class="text-right">
+                        {{ number_format($reportData->sum(function ($items) {
                                 return $items->sum(function ($items) {
-                                    return $items->sum(function ($item) {
-                                        return $item->order_details->where('seat_status', 'complete')->sum('price');
+                                    return $items->sum(function ($orderDetails) {
+                                        return $orderDetails->where('seat_status', 'complete')->sum('price');
                                     });
                                 });
                             }))
                         }}
                     </td>
                 </tr>
-                @foreach($listBusOrders as $routeId => $groupBusOrders)
-                    @php($route = $groupBusOrders->first()->first()->route)
+                @foreach($reportData as $routeId => $groupBusOrders)
+                    @php($route = $groupBusOrders->first()->first()->first()->bus_order->route)
                     <tr>
                         <td></td>
                         <td colspan="9">{{ $route->name }}</td>
-                        <td>
+                        <td class="text-right">
                             {{ number_format($groupBusOrders->sum(function ($items) {
-                                    return $items->sum(function ($item) {
-                                        return $item->order_details->where('seat_status', 'complete')->sum('price');
+                                    return $items->sum(function ($orderDetails) {
+                                        return $orderDetails->where('seat_status', 'complete')->sum('price');
                                     });
                                 }))
                             }}
@@ -119,29 +120,30 @@
                         <tr>
                             <td></td>
                             <td></td>
-                            <td>{{ $time }}</td>
+                            <td>{{ date('d/m/Y H:i', $time) }}</td>
                             <td colspan="6"></td>
-                            <td>
-                                {{ number_format($busOrders->sum(function ($item) {
-                                        return $item->order_details->where('seat_status', 'complete')->sum('price');
+                            <td class="text-right">
+                                {{ number_format($busOrders->sum(function ($orderDetails) {
+                                        return $orderDetails->where('seat_status', 'complete')->sum('price');
                                 }))
                                 }}
                             </td>
                             <td></td>
                             <td></td>
                         </tr>
-                        @foreach($busOrders as $busOrder)
+                        @foreach($busOrders as $busOrderId => $orderDetails)
+                            @php($busOrder = $orderDetails->first()->bus_order)
                             <tr>
                                 <td></td>
                                 <td></td>
                                 <td></td>
                                 <td>{{ $busOrder->bus_type->name ?? '' }}</td>
-                                <td>{{ $busOrder->bus_index }}</td>
-                                <td>{{ $busOrder->booked_seats }}</td>
-                                <td>{{ $busOrder->reserved_seats }}</td>
-                                <td>{{ $busOrder->remaining_seats }}</td>
-                                <td>
-                                    {{ number_format($busOrder->order_details->where('seat_status', 'complete')->sum('price')) }}
+                                <td class="text-center">{{ $busOrder->bus_index }}</td>
+                                <td class="text-center">{{ $busOrder->booked_seats }}</td>
+                                <td class="text-center">{{ $busOrder->reserved_seats }}</td>
+                                <td class="text-center">{{ $busOrder->remaining_seats }}</td>
+                                <td class="text-right">
+                                    {{ number_format($orderDetails->where('seat_status', 'complete')->sum('price')) }}
                                 </td>
                                 <td></td>
                                 <td></td>
