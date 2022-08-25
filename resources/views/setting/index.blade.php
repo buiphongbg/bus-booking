@@ -27,7 +27,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="hold-seat-timeout-input">{{ __('Seat Selected Time-out') }}</label>
+                    <label class="control-label col-md-2" for="hold-seat-timeout-input">{{ __('Seat Selected Time-out (seconds)') }}</label>
                     <div class="col-md-3">
                         <input type="number" min="0" step="1" id="hold-seat-timeout-input" name="hold_seat_timeout" class="form-control input-sm" value="{{ $settings['hold_seat_timeout'] ?? '' }}">
                     </div>
@@ -215,5 +215,5 @@
         const SETTINGS = JSON.parse(atob('{{ base64_encode(json_encode($settings)) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/settings.js?v=1.0.0') }}"></script>
+    <script src="{{ asset('js/settings.js?v=1.0.1') }}"></script>
 @endpush

@@ -674,6 +674,8 @@ class BookingService
                 }
                 return RouteHour::where($conditions)->with('busType')->get();
             }
+        } else {
+            return collect([$route_hour]);
         }
         return null;
     }
@@ -704,7 +706,8 @@ class BookingService
                 }
             }
         }
-        if ($route_hour->quantity > 0) {
+        // $parent_route_hours can include $route_hour
+        if ($parent_route_hours->where('id', $route_hour->id)->count() == 0 && $route_hour->quantity > 0) {
             // Add bus of sub-route
             $remaining = $route_hour->quantity;
             while ($remaining > 0) {
