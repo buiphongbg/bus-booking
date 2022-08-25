@@ -23,6 +23,41 @@
                     background-color: {{ $seat_colors['selected'] }} !important;
                 }
             @endif
+            @if(!empty($seat_colors['selected']))
+                .seat-item.booked-item {
+                background-color: {{ $seat_colors['selected'] }} !important;
+            }
+            @endif
+            .list-booked-seats-info .booked { background-color: {{ $seat_colors['booked'] ?? '#ffffff' }}}
+            .list-booked-seats-info .reserved { background-color: {{ $seat_colors['reserved'] ?? '#ffffff' }}}
+            #bus-layout .bus-booking-info {
+                background-color: {{ $floating_banner['background_color'] ?? '#ffe124' }};
+                color: {{ $floating_banner['text_color'] ?? '#333' }};
+            }
+            .bus-booking-info .booked-seat {
+                color: {{ $floating_banner['booked_text_color'] ?? '#333' }};
+                font-size: {{ $floating_banner['booked_text_font_size'] ?? 14 }}px;
+            }
+            .bus-booking-info .reserved-seat {
+                color: {{ $floating_banner['reserved_text_color'] ?? '#333' }};
+                font-size: {{ $floating_banner['reserved_text_font_size'] ?? 14 }}px;
+            }
+            .bus-booking-info .free-seat {
+                color: {{ $floating_banner['free_text_color'] ?? '#333' }};
+                font-size: {{ $floating_banner['free_text_font_size'] ?? 14 }}px;
+            }
+            .bus-booking-info .date-value {
+                color: {{ $floating_banner['date_text_color'] ?? '#333' }};
+                font-size: {{ $floating_banner['date_text_font_size'] ?? 14 }}px;
+            }
+            .bus-booking-info .route-value {
+                color: {{ $floating_banner['route_text_color'] ?? '#333' }};
+                font-size: {{ $floating_banner['route_text_font_size'] ?? 14 }}px;
+            }
+            .bus-booking-info .start-time-value {
+                color: {{ $floating_banner['start_time_text_color'] ?? '#333' }};
+                font-size: {{ $floating_banner['start_time_text_font_size'] ?? 14 }}px;
+            }
         </style>
     @endpush
 @endif
@@ -115,12 +150,6 @@
 
         </div>
         <input type="hidden" id="current-booking-id"/>
-        <div class="text-center mt-5 hidden confirm-booking-items">
-            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-booking">Xác nhận đặt chỗ</button>
-        </div>
-        <div class="text-center mt-5 hidden confirm-payment">
-            <button class="btn btn-primary waves-effect waves-light" type="button" data-toggle="modal" data-target="#modal-confirm-payment">Xác nhận thanh toán</button>
-        </div>
         <div id="modal-confirm-booking" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-booking" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -232,5 +261,5 @@
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.1.0') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.1.1') }}"></script>
 @endpush

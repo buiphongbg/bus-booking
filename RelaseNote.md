@@ -13,3 +13,5 @@
 - Fixbug Book-32: Booking form - Form Xac Nhan issue
 ####v2.1.2
 - Update get data for Floating banner: check with current route.
+####v2.1.2 - 2022-08-24
+- Apply setting for booking-form

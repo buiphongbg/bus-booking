@@ -76,7 +76,16 @@ var webApp = function() {
         $('textarea.textarea-editor').wysihtml5();
 
         // Initialize Colorpicker
-        $('.input-colorpicker').colorpicker();
+        $('.input-colorpicker').colorpicker().on('hide', function(e) {
+            const inputElm = $(e.target).find('input');
+            const val = inputElm.val();
+            inputElm.val('');
+            inputElm.val(val);
+            // Create native event
+            const event = new Event('change');
+            // Dispatch the event on "native" element
+            inputElm.get(0).dispatchEvent(event);
+        });
 
         // Initialize TimePicker
         $('.input-timepicker').timepicker();

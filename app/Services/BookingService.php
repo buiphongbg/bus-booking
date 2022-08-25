@@ -253,15 +253,14 @@ class BookingService
                     $order_detail->save();
 
                     if (!empty($order_detail->customer_book->customer)) {
-                        $customer = $order_detail->customer_book->customer;
-                        if ($order_detail->seat_status == 'complete') {
+                        if ($last_status == 'complete') {
                             $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
                         }
                         CustomerLog::create([
-                            'customer_id' => $customer->id,
+                            'customer_id' => $order_detail->customer_book->customer_id,
                             'action' => 'cancel',
                             'reason' => $request->reason,
-                            'created_by' => $agent->id
+                            'created_by' => $agent->id ?? 0
                         ]);
                     }
 
@@ -514,7 +513,7 @@ class BookingService
                 'route_id' => $route_hour->route_id,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
-                'price' => $route_hour->price,
+                'price' => $current_order_detail->price > 0 ? $route_hour->price : 0,
                 'start_location_id' => $current_order_detail->start_location_id,
                 'midpoint_count' => $current_order_detail->midpoint_count,
                 'seat_status' => $old_status
