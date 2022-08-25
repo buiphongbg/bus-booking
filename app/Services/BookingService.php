@@ -375,7 +375,10 @@ class BookingService
 
             if ($seat_status == 'complete') {
                 $free_book_detail_index = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
-                if ($free_book_detail_index >= 0) {
+                if ($free_book_detail_index != false && $free_book_detail_index >= 0) {
+                    Log::debug('[CheckForFreeTicket]', [
+                        'free_book_detail_index' => $free_book_detail_index
+                    ]);
                     BusOrderDetail::where('id', $request->book_detail_ids[$free_book_detail_index])->update([
                         'price' => 0
                     ]);
