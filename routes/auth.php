@@ -86,6 +86,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('holidays', HolidayController::class);
 
+    Route::get('routes/check-relation/{route}', [RouteController::class, 'checkRelateData'])->name('routes.check_relation');
     Route::resource('routes', RouteController::class);
 
     Route::resource('bus-driver', BusDriverController::class);

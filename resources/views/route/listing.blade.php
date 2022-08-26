@@ -45,11 +45,7 @@
                                 @if(empty($route->parent))
                                     <a href="{{ route('routes.index', ['parent' => $route->id]) }}" data-toggle="tooltip" title="List child route" class="btn btn-xs btn-info"><i class="fa fa-list"></i></a>
                                 @endif
-                                <form method="post" action="{{ route('routes.destroy', $route) }}" class="d-inline" onsubmit="return confirm('{{ __('Confirm delete route?') }}')">
-                                    @method('delete')
-                                    @csrf
-                                    <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button>
-                                </form>
+                                <button type="button" class="btn btn-danger btn-xs" onclick="confirmDeleteRoute({{ $route->id }})"><i class="fa fa-times"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -61,7 +57,7 @@
             {!! $routes->links() !!}
         </div>
     </div>
-    <!-- END Page Content -->
-
-<!-- END Inner Container -->
 @stop
+@push('scripts')
+    <script src="{{ asset('js/route.js?v=1.0.0') }}"></script>
+@endpush

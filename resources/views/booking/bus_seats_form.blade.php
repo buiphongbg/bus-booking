@@ -73,7 +73,7 @@
                                                         @endphp
                                                         <div class="seat-item {{ $cssClass }}" data-id="{{ $floor . $seat_index }}"
                                                              data-status="{{ $order_detail->seat_status ?? '' }}"
-                                                             @if(!empty($order_detail) && $order_detail->is_owner)
+                                                             @if(!empty($order_detail))
                                                              data-book-id="{{ $order_detail->id ?? '' }}"
                                                             @endif
                                                         >
