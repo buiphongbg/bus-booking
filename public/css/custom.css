@@ -1,3 +1,12 @@
+.bg-light-green {
+    background-color: #e2efda;
+}
+.bg-light-warning {
+    background-color: #fff2cc;
+}
+.bg-light-blue {
+    background-color: #d9e1f2;
+}
 .mb-10 {
     margin-bottom: 10px;
 }

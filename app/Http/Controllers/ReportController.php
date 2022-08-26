@@ -29,13 +29,16 @@ class ReportController extends Controller
         $busTypes = BusType::pluck('name', 'id');
         $agents = Agent::pluck('name', 'id');
 
-        $orderDetails = $this->reportService->getListOrderDetail($request);
-        $reportData = $orderDetails->groupBy('bus_order.route_id');
-        $reportData = $reportData->map(function($orderDetails) {
-            return $orderDetails->groupBy('bus_order.start_time')->map(function ($orderDetails) {
-                return $orderDetails->groupBy('bus_order_id');
+        $reportData = [];
+        if (!empty($request->start_date)) {
+            $orderDetails = $this->reportService->getListOrderDetail($request);
+            $reportData = $orderDetails->groupBy('bus_order.route_id');
+            $reportData = $reportData->map(function($orderDetails) {
+                return $orderDetails->groupBy('bus_order.start_time')->map(function ($orderDetails) {
+                    return $orderDetails->groupBy('bus_order_id');
+                });
             });
-        });
+        }
 
         $currentRoute = '';
         if (!empty($request->route_id)) {
