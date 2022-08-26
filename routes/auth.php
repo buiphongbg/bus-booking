@@ -145,5 +145,9 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => 'settings'], function () {
         Route::get('/', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/', [SettingController::class, 'update'])->name('settings.update');
+        Route::get('/restrictions', [SettingController::class, 'restrictions'])->name('settings.restrictions');
+        Route::post('/restrictions', [SettingController::class, 'updateRestriction'])->name('settings.update_restriction');
+        Route::post('/restrictions/item', [SettingController::class, 'addRestrictionItem'])->name('settings.update_restriction_item');
+        Route::delete('/restrictions/item', [SettingController::class, 'removeRestrictionItem'])->name('settings.remove_restriction_item');
     });
 });

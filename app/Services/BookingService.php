@@ -10,11 +10,8 @@ use App\Events\BookingUpdated;
 use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
-use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
-use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
-use App\Jobs\VerifySeatBookingStatus;
 use App\Models\Agent;
 use App\Models\AgentActionLog;
 use App\Models\BusType;
@@ -29,7 +26,7 @@ use App\Models\Route;
 use App\Models\RouteHour;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -39,12 +36,14 @@ use JetBrains\PhpStorm\ArrayShape;
 
 class BookingService
 {
-    protected $routeService;
-    protected $customerService;
+    protected RouteService $routeService;
+    protected SettingService $settingService;
+    protected CustomerService $customerService;
 
-    public function __construct(RouteService $routeService, CustomerService $customerService)
+    public function __construct(RouteService $routeService, SettingService $settingService, CustomerService $customerService)
     {
         $this->routeService = $routeService;
+        $this->settingService = $settingService;
         $this->customerService = $customerService;
     }
 
@@ -831,8 +830,16 @@ class BookingService
 
     public function getFromLocations()
     {
-        return Cache::rememberForever('from_locations', function () {
-            $from_location_ids = array_unique(Route::pluck('from')->toArray());
+        return Cache::tags('from_locations')->remember('from_locations_' . Auth::id(), 60 * 60, function () {
+            $only_book_from_locations = $this->settingService->getSetting('only_book_from_locations', []);
+            $users_booking_from_location = $this->settingService->getSetting('users_booking_from_location', []);
+            if (!empty($users_booking_from_location) && in_array(Auth::id(), $users_booking_from_location)) {
+                $from_location_ids = [Auth::user()->location_id];
+            } elseif (!empty($only_book_from_locations)) {
+                $from_location_ids = $only_book_from_locations;
+            } else {
+                $from_location_ids = array_unique(Route::pluck('from')->toArray());
+            }
             if (!empty($from_location_ids)) {
                 $locations = Location::select('id', 'name', 'code', 'loc_id', 'main')
                                         ->whereIn('id', $from_location_ids)
@@ -951,7 +958,7 @@ class BookingService
 
     public function clearLocationCaches(): bool
     {
-        Cache::forget('from_locations');
+        Cache::tags('from_locations')->flush();
         Cache::forget('to_locations');
         return true;
     }
