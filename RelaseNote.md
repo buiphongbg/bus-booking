@@ -21,3 +21,5 @@
 - Fix error load Setting page - BOOK-42
 - Fix error get data View/Print form - BOOK-15
 - Fix error get free ticket - BOOK-44
+####V2.1.5 - 2022-08-28
+- Add report page
