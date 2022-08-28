@@ -238,7 +238,11 @@ class BookingManagementController extends Controller
     #[ArrayShape(['items' => "array"])]
     public function getRoutes(Request $request): array
     {
-        $routes = $this->routeService->getListRouteForSelect($request->input('q'));
+        $fromLocations = $this->bookingService->getLimitFromLocation();
+        $routes = $this->routeService->getListRouteForSelect(
+            $request->input('q'),
+            $fromLocations
+        );
         return [
             'items' => $routes
         ];

@@ -831,12 +831,9 @@ class BookingService
     public function getFromLocations()
     {
         return Cache::tags('from_locations')->remember('from_locations_' . Auth::id(), 60 * 60, function () {
-            $only_book_from_locations = $this->settingService->getSetting('only_book_from_locations', []);
-            $users_booking_from_location = $this->settingService->getSetting('users_booking_from_location', []);
-            if (!empty($users_booking_from_location) && in_array(Auth::id(), $users_booking_from_location)) {
-                $from_location_ids = [Auth::user()->location_id];
-            } elseif (!empty($only_book_from_locations)) {
-                $from_location_ids = $only_book_from_locations;
+            $limit_from_location = $this->getLimitFromLocation();
+            if (!empty($limit_from_location)) {
+                $from_location_ids = $limit_from_location;
             } else {
                 $from_location_ids = array_unique(Route::pluck('from')->toArray());
             }
@@ -849,12 +846,14 @@ class BookingService
                                         })->get();
 
                 $from_locations = [];
-                // @var Location $location
+                /** @var Location $location */
                 foreach ($locations as $location) {
                     $from_locations[] = $location;
                     if (!empty($location->sub_locations) && count($location->sub_locations) > 0) {
                         foreach ($location->sub_locations as $sub_location) {
-                            $from_locations[] = $sub_location;
+                            if (!in_array($sub_location->id, $from_location_ids)) {
+                                $from_locations[] = $sub_location;
+                            }
                         }
                     }
                 }
@@ -894,6 +893,45 @@ class BookingService
             }
         }
         return $all_to_locations->whereIn('id', $to_location_ids)->all();
+    }
+
+    public function fromLocationIsValid($from_location_id): bool
+    {
+        $from_locations = $this->getFromLocations();
+        if ($from_locations->where('id', $from_location_id)->count() ==0) {
+            return false;
+        }
+        return true;
+    }
+
+    public function getLimitFromLocation()
+    {
+        $only_book_from_locations = $this->settingService->getSetting('only_book_from_locations', []);
+        $users_booking_from_location = $this->settingService->getSetting('users_booking_from_location', []);
+        if (!empty($users_booking_from_location) && in_array(Auth::id(), $users_booking_from_location)) {
+            $from_location_ids = [Auth::user()->location_id];
+        } elseif (!empty($only_book_from_locations)) {
+            $from_location_ids = $only_book_from_locations;
+        }
+        return $from_location_ids ?? [];
+    }
+
+    public function getLimitBookingDate(): ?string
+    {
+        $allow_booking_days = $this->settingService->getSetting('allow_booking_days_ahead', 0);
+        $allow_booking_until = $this->settingService->getSetting('allow_booking_until', '');
+        if (!empty($allow_booking_days)) {
+            $limit_date = Carbon::now()->addDays($allow_booking_days)->toDateString();
+        }
+        if (!empty($allow_booking_until)) {
+            $until_date = Carbon::now()->toDateString();
+            if (empty($limit_date)) {
+                $limit_date = $until_date;
+            } elseif ($limit_date > $until_date) {
+                $limit_date = $until_date;
+            }
+        }
+        return $limit_date ?? null;
     }
 
     public function getSeatsLayout(BusType $bus_type): array

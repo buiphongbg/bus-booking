@@ -32,7 +32,7 @@ class RouteService
         return $locations;
     }
 
-    public function getListRouteForSelect($searchKey): array
+    public function getListRouteForSelect($searchKey, array $limitFromIds = []): array
     {
         if (!empty($searchKey)) {
             $locationIds = Location::where('name', 'LIKE', '%' . $searchKey . '%')->pluck('id')->toArray();
@@ -44,7 +44,9 @@ class RouteService
             $missingParentIds = [];
             foreach ($groupByParent as $parentId => $listRoute) {
                 if ($routes->where('id', $parentId)->count() == 0) {
-                    $missingParentIds[] = $parentId;
+                    if (empty($limitFromIds) || in_array($parentId, $limitFromIds)) {
+                        $missingParentIds[] = $parentId;
+                    }
                 }
             }
             if (!empty($missingParentIds)) {
@@ -53,6 +55,9 @@ class RouteService
             }
         } else {
             $routes = Route::with(['from_location', 'to_location'])->get();
+        }
+        if (!empty($limitFromIds)) {
+            $routes = $routes->whereIn('from', $limitFromIds);
         }
         $returnData = [];
         $parentRoutes = $routes->where('parent', 0);
