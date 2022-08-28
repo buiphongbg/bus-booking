@@ -89,29 +89,37 @@ class RouteHourController extends Controller
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->input('pickup_date'))->toDateString();
         $holiday = $this->bookingService->checkHoliday($pickup_date);
 
-        $route_hours = $this->_getRouteHours(
-            $request->input('from_id'),
-            $request->input('to_id'),
-            $request->input('bus_type_id', 0),
-            !empty($holiday)
-        );
+        if (!empty($request->input('route_id'))) {
+            $route_hours = $this->_getRouteHoursByRoute(
+                $request->input('route_id'),
+                $request->input('bus_type_id', 0),
+                !empty($holiday)
+            );
+        } else {
+            $route_hours = $this->_getRouteHoursByLocation(
+                $request->input('from_id'),
+                $request->input('to_id'),
+                $request->input('bus_type_id', 0),
+                !empty($holiday)
+            );
 
-        if (empty($route_hours) || $route_hours->count() == 0) {
-            // Check for not main location
-            $from_location = Location::find($request->input('from_id'));
-            if (!empty($from_location) && $from_location->main == 0) {
-                $from_location = Location::where('loc_id', $from_location->loc_id)->where('main', 1)->first();
-                if (!empty($from_location)) {
-                    return [
-                        'is_holiday' => !empty($holiday),
-                        'route_hours' => $this->_getRouteHours($from_location->id, $request->input('to_id'), $request->input('bus_type_id'), $pickup_date)
-                    ];
+            if (empty($route_hours) || $route_hours->count() == 0) {
+                // Check for not main location
+                $from_location = Location::find($request->input('from_id'));
+                if (!empty($from_location) && $from_location->main == 0) {
+                    $from_location = Location::where('loc_id', $from_location->loc_id)->where('main', 1)->first();
+                    if (!empty($from_location)) {
+                        return [
+                            'is_holiday' => !empty($holiday),
+                            'route_hours' => $this->_getRouteHoursByLocation($from_location->id, $request->input('to_id'), $request->input('bus_type_id'), $pickup_date)
+                        ];
+                    }
                 }
+                return [
+                    'is_holiday' => !empty($holiday),
+                    'route_hours' => new \stdClass()
+                ];
             }
-            return [
-                'is_holiday' => !empty($holiday),
-                'route_hours' => new \stdClass()
-            ];
         }
 
         return [
@@ -120,13 +128,24 @@ class RouteHourController extends Controller
         ];
     }
 
-    private function _getRouteHours(int $from_id, int $to_id, int $bus_type_id = 0, bool $is_holiday = false)
+    private function _getRouteHoursByLocation(int $from_id, int $to_id, int $bus_type_id = 0, bool $is_holiday = false)
     {
         $routes = Route::where([
             'from' => $from_id,
             'to' => $to_id
         ])->get();
 
+        return $this->_getRouteHours($routes, $bus_type_id, $is_holiday);
+    }
+
+    private function _getRouteHoursByRoute(int $route_id, int $bus_type_id = 0, bool $is_holiday = false)
+    {
+        $routes = Route::where('id', $route_id)->get();
+        return $this->_getRouteHours($routes, $bus_type_id, $is_holiday);
+    }
+
+    private function _getRouteHours($routes, int $bus_type_id = 0, bool $is_holiday = false)
+    {
         if (!empty($routes)) {
             $query = RouteHour::whereIn('route_id', $routes->pluck('id')->toArray());
             if (!empty($bus_type_id)) {
