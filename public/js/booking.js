@@ -105,7 +105,7 @@ $(document).ready(function() {
         $(this).addClass('active');
         loadSeatLayout($(this).data('code'), $(this).data('route-hour-id'));
     });
-    dayjs.extend(window.dayjs_plugin_customParseFormat);
+
     handleHolidayUpdate();
 });
 

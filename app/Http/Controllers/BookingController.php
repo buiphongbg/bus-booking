@@ -97,6 +97,13 @@ class BookingController extends Controller
 
     public function createStep1Post(GetBookingOrderRequest $request): array
     {
+        if (!$this->bookingService->validateStartDate($request->pickup_date)) {
+            return [
+                'success' => false,
+                'message' => __('Ngày đón không phù hợp, không thể đặt xe muộn hơn ngày ' .
+                    Carbon::parse($this->bookingService->getLimitBookingDate())->format('d-m-Y'))
+            ];
+        }
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         if ($pickup_date < Carbon::now()->toDateString()) {
             return [

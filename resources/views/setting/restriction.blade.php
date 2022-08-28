@@ -13,7 +13,7 @@
             <h4 class="form-box-header">{{ __('Restriction') }}</h4>
             <div class="form-box-content">
                 <h5>{{ __('Booking date') }}</h5>
-                <div class="row">
+                <div class="row form-horizontal">
                     <div class="col-md-11 col-md-offset-1"><strong>{{ __('Allow booking') }}</strong></div>
                     <div class="col-md-2 col-md-offset-2">
                         <label class="control-label">{{ __('Number of days ahead') }}</label>
@@ -25,10 +25,10 @@
                         <button type="button" class="btn btn-primary btn-sm" @click="updateRestriction('allow_booking_days_ahead', $event)">{{ __('Save') }}</button>
                     </div>
                 </div>
-                <div class="row">
+                <div class="row form-horizontal">
                     <div class="col-md-11 col-md-offset-1"><strong>{{ __('Allow booking UNTIL') }}</strong></div>
                     <div class="col-md-2 col-md-offset-2">
-                        {{ __('Select a date') }}
+                        <label class="control-label">{{ __('Select a date') }}</label>
                     </div>
                     <div class="col-md-3">
                         <div class="input-group date input-datepicker" data-date="{{ format_date('d-m-Y', ($settings['allow_booking_until'] ?? date('Y-m-d'))) }}" data-date-format="dd-mm-yyyy">

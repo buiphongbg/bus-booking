@@ -934,6 +934,18 @@ class BookingService
         return $limit_date ?? null;
     }
 
+    public function validateStartDate(string $request_start_date): bool
+    {
+        $limit_booking_date = $this->getLimitBookingDate();
+        if (!empty($limit_booking_date)) {
+            $request_start_date = Carbon::createFromFormat('d-m-Y', $request_start_date)->toDateString();
+            if ($request_start_date > $limit_booking_date) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public function getSeatsLayout(BusType $bus_type): array
     {
         switch ($bus_type->seat_quantity) {
