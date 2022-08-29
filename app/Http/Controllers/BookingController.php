@@ -332,7 +332,9 @@ class BookingController extends Controller
         $from = Location::whereId($routeFrom)->first();
         $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
                                 ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
-                                ->whereRouteId($routeFrom)
+                                ->whereHas('route', function($q) use ($routeFrom){
+                                    $q->whereFrom($routeFrom);
+                                })
                                 ->whereStatus('pending')
                                 ->get();
 
@@ -355,7 +357,7 @@ class BookingController extends Controller
         return view('booking.assign', compact('user', 'from', 'fromLocations', 'listBuses', 'listDriver', 'listTo', 'listHour', 'busOrders'));
     }
 
-    public function assignBusConfirm(Request $request){
+    public function assignBusConfirm(StoreBusAssign $request){
         $user = Auth::user();
         BusAssign::create([
             'bus_order_id'      => $request->bus_order_id,
