@@ -23,3 +23,5 @@
 - Fix error get free ticket - BOOK-44
 ####V2.1.5 - 2022-08-28
 - Add report page
+####V2.1.6 - 2022-08-29
+- Add restriction area
