@@ -20,6 +20,7 @@
                         <th>{{ __('Số lượng xe') }}</th>
                         <th>{{ __('Loại xe') }}</th>
                         <th>{{ __('Ngày lễ') }}</th>
+                        <th width="400">{{ __('Lặp định kỳ') }}</th>
                         <th>{{ __('Giá vé') }}</th>
                         <th></th>
                     </tr>
@@ -61,6 +62,14 @@
                                 <input name="is_holiday" type="checkbox" value="1">
                             </td>
                             <td>
+                                <input type="hidden" name="recurrence_type" value="weekdays"/>
+                                <select class="form-control select-select2" name="recurrence_value[]" multiple>
+                                    @foreach($weekdays as $index => $weekday)
+                                        <option value="{{ $index }}">{{ $weekday }}</option>
+                                    @endforeach
+                                </select>
+                            </td>
+                            <td>
                                 <input class="form-control" name="price" type="text">
                             </td>
                             <td><a href="#" class="btn btn-sm btn-primary" @click="addRouteHour">Add</a></td>
@@ -86,6 +95,14 @@
                                 </td>
                                 <td class="text-center">
                                     <input type="checkbox" name="is_holiday" value="1" :checked="routeHour.is_holiday == 1" disabled/>
+                                </td>
+                                <td>
+                                    <input type="hidden" name="recurrence_type" value="weekdays"/>
+                                    <select class="form-control select-select2" name="recurrence_value[]" multiple disabled>
+                                        @foreach($weekdays as $index => $weekday)
+                                            <option value="{{ $index }}" :selected="routeHour.recurrence_value && routeHour.recurrence_value.indexOf('{{ $index }}') >= 0">{{ $weekday }}</option>
+                                        @endforeach
+                                    </select>
                                 </td>
                                 <td>
                                     <input type="text" name="price" :value="routeHour.price" class="form-control" readonly/>
@@ -144,6 +161,14 @@
                                         <input name="is_holiday" type="checkbox" value="1">
                                     </td>
                                     <td>
+                                        <input type="hidden" name="recurrence_type" value="weekdays"/>
+                                        <select class="form-control select-select2" name="recurrence_value[]" multiple>
+                                            @foreach($weekdays as $index => $weekday)
+                                                <option value="{{ $index }}">{{ $weekday }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
                                         <input class="form-control" name="price" type="text">
                                     </td>
                                     <td><a href="#" class="btn btn-sm btn-primary" @click="addRouteHour">Add</a></td>
@@ -169,6 +194,14 @@
                                         </td>
                                         <td class="text-center">
                                             <input type="checkbox" name="is_holiday" value="1" :checked="routeHour.is_holiday == 1" disabled/>
+                                        </td>
+                                        <td>
+                                            <input type="hidden" name="recurrence_type" value="weekdays"/>
+                                            <select class="form-control select-select2" name="recurrence_value[]" multiple disabled>
+                                                @foreach($weekdays as $index => $weekday)
+                                                    <option value="{{ $index }}" data-test="test">{{ $weekday }}</option>
+                                                @endforeach
+                                            </select>
                                         </td>
                                         <td>
                                             <input type="text" name="price" :value="routeHour.price" class="form-control" readonly/>
@@ -205,5 +238,5 @@
 
 @push('scripts')
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/route-hours.js?v=1.0.2') }}"></script>
+    <script src="{{ asset('js/route-hours.js?v=1.0.3') }}"></script>
 @endpush
