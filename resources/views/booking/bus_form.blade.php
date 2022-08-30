@@ -23,8 +23,13 @@
                     @endforeach
                 </ul>
             </div>
-    @endif
-    <!-- Text Inputs -->
+        @endif
+        @if($error)
+            <div class="alert alert-danger">
+                {{ $error }}
+            </div>
+        @endif
+
         <form action="" method="get" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
             <input type="hidden" name="agent_code"/>

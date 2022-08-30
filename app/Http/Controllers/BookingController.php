@@ -53,6 +53,7 @@ class BookingController extends Controller
         $from_locations = $this->bookingService->getFromLocations();
         $seats_layout = $this->_getBusSeatsLayout();
         $seat_colors = $this->settingService->getSetting('seat_color');
+        $error = '';
 
         $bus_orders = [];
         if (!empty($request->input())) {
@@ -64,6 +65,10 @@ class BookingController extends Controller
                 return redirect()->back()->withInput()->withErrors(__('Vui lòng chọn nhập dữ liệu ngày đi'));
             }
 
+            if (empty($parent_hours) || $parent_hours->count() == 0) {
+                $error = __('Thông tin thời gian chuyến xe không đúng, vui lòng kiểm tra lại route-hours');
+            }
+
             $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
                     'available_order_details.customer_book.customer', 'available_order_details.route',
                     'available_order_details.route.from_location', 'available_order_details.route.to_location'
@@ -73,7 +78,7 @@ class BookingController extends Controller
         }
 
         return view('booking.bus_form', compact('user', 'busTypes', 'from_locations',
-            'bus_orders', 'seats_layout', 'seat_colors'));
+            'bus_orders', 'seats_layout', 'seat_colors', 'error'));
     }
 
     /**
