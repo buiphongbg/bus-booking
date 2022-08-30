@@ -28,8 +28,14 @@
                 background-color: {{ $seat_colors['selected'] }} !important;
             }
             @endif
-            .list-booked-seats-info .booked { background-color: {{ $seat_colors['booked'] ?? '#ffffff' }}}
-            .list-booked-seats-info .reserved { background-color: {{ $seat_colors['reserved'] ?? '#ffffff' }}}
+            .list-booked-seats-info .booked {
+                background-color: {{ $seat_colors['booked'] ?? '#ffffff' }};
+                color: #fff;
+            }
+            .list-booked-seats-info .reserved {
+                background-color: {{ $seat_colors['reserved'] ?? '#ffffff' }};
+                color: #fff;
+            }
             #bus-layout .bus-booking-info {
                 background-color: {{ $floating_banner['background_color'] ?? '#ffe124' }};
                 color: {{ $floating_banner['text_color'] ?? '#333' }};
@@ -261,5 +267,5 @@
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.1.1') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.1.2') }}"></script>
 @endpush
