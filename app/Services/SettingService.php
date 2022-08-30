@@ -12,12 +12,18 @@ use Illuminate\Support\Facades\Log;
 
 class SettingService
 {
-    const ARRAY_KEYS = ['seat_color', 'floating_banner'];
+    const ARRAY_KEYS = ['seat_color', 'floating_banner', 'only_book_from_locations', 'users_booking_from_location'];
 
     public function getSetting(string $settingKey, $defaultValue = null)
     {
         $settings = $this->_getAllSettings();
         return $settings[$settingKey] ?? $defaultValue;
+    }
+
+    public function clearCache()
+    {
+        Cache::forget('settings');
+        Cache::tags('from_locations')->flush();
     }
 
     private function _getAllSettings()

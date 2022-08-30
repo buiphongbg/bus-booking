@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
  * @property Location $start_location
+ * @property Agent $create_agent
  */
 class BusOrderDetail extends Model
 {
@@ -58,6 +59,11 @@ class BusOrderDetail extends Model
     public function change_from(): HasOne
     {
         return $this->hasOne(BusOrderDetail::class, 'change_to_id');
+    }
+
+    public function create_agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'created_by');
     }
 
     public function canConfirm(): bool

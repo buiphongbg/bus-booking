@@ -177,6 +177,13 @@
             'icon' => 'gi gi-settings',
             'section' => ['settings'],
             'child_items' => [],
+        ],
+        [
+            'title' => __('Restrictions'),
+            'route' => route('settings.restrictions'),
+            'icon' => 'gi gi-ban',
+            'section' => ['restrictions'],
+            'child_items' => [],
         ]
     ];
     $currentRoute = explode(".", Request::route()->getName());

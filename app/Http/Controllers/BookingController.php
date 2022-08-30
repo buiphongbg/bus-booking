@@ -11,12 +11,10 @@ use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Models\Agent;
-use App\Models\BusOrderDetail;
 use App\Models\BusType;
 use App\Models\Bus;
 use App\Models\BusAssign;
 use App\Models\BusDriver;
-use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\RouteHour;
@@ -27,15 +25,14 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
-    protected $routeService;
-    protected $settingService;
-    protected $bookingService;
+    protected RouteService $routeService;
+    protected SettingService $settingService;
+    protected BookingService $bookingService;
 
     public function __construct(RouteService $routeService,
                                 SettingService $settingService,
@@ -53,15 +50,23 @@ class BookingController extends Controller
         $from_locations = $this->bookingService->getFromLocations();
         $seats_layout = $this->_getBusSeatsLayout();
         $seat_colors = $this->settingService->getSetting('seat_color');
-
         $bus_orders = [];
-        if (!empty($request->input())) {
-            $route_hour_ids = explode('|', $request->input('route_hour_id'));
-            $parent_hours = $this->bookingService->getParentRouteHourByIds($route_hour_ids);
-            try {
-                $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
-            } catch (InvalidFormatException $exception) {
-                return redirect()->back()->withInput()->withErrors(__('Vui lòng chọn nhập dữ liệu ngày đi'));
+        $error = '';
+
+        if (!$this->bookingService->fromLocationIsValid($request->input('from_id'))) {
+            $error = __('Nơi đi không đúng, vui lòng kiểm tra lại');
+        } else {
+            if (!empty($request->input())) {
+                $route_hour_ids = explode('|', $request->input('route_hour_id'));
+                $parent_hours = $this->bookingService->getParentRouteHourByIds($route_hour_ids);
+                try {
+                    $start_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
+                } catch (InvalidFormatException $exception) {
+                    return redirect()->back()->withInput()->withErrors(__('Vui lòng chọn nhập dữ liệu ngày đi'));
+                }
+
+            if (empty($parent_hours) || $parent_hours->count() == 0) {
+                $error = __('Thông tin thời gian chuyến xe không đúng, vui lòng kiểm tra lại route-hours');
             }
 
             $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
@@ -70,10 +75,11 @@ class BookingController extends Controller
                 ])
                 ->whereIn('route_hour_id', $parent_hours->pluck('id')->toArray())
                 ->where('date_to_start', $start_date)->get();
+            }
         }
 
         return view('booking.bus_form', compact('user', 'busTypes', 'from_locations',
-            'bus_orders', 'seats_layout', 'seat_colors'));
+            'bus_orders', 'seats_layout', 'seat_colors', 'error'));
     }
 
     /**
@@ -87,18 +93,33 @@ class BookingController extends Controller
         $agents = Agent::all();
         $seat_colors = $this->settingService->getSetting('seat_color');
         $floating_banner = $this->settingService->getSetting('floating_banner');
+        $limit_date = $this->bookingService->getLimitBookingDate();
 
         return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents',
-            'seat_colors', 'floating_banner'));
+            'seat_colors', 'floating_banner', 'limit_date'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array
     {
+        if (!$this->bookingService->validateStartDate($request->pickup_date)) {
+            return [
+                'success' => false,
+                'message' => __('Ngày đón không phù hợp, không thể đặt xe muộn hơn ngày ' .
+                    Carbon::parse($this->bookingService->getLimitBookingDate())->format('d-m-Y'))
+            ];
+        }
         $pickup_date = Carbon::createFromFormat('d-m-Y', $request->pickup_date)->toDateString();
         if ($pickup_date < Carbon::now()->toDateString()) {
             return [
                 'success' => false,
                 'message' => __('Ngày đón không đúng, không thể chọn ngày quá khứ.')
+            ];
+        }
+
+        if (!$this->bookingService->fromLocationIsValid($request->from_id)) {
+            return [
+                'success' => false,
+                'message' => __('Nơi đi không đúng, vui lòng kiểm tra lại.')
             ];
         }
 

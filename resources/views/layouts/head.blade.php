@@ -30,6 +30,8 @@
     <!-- Related styles of various javascript plugins -->
     <link rel="stylesheet" href="{{  asset('uadmin/css/plugins.css') }}">
 
+    <link rel="stylesheet" href="{{  asset('plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css') }}">
+
     <!-- The main stylesheet of this template. All Bootstrap overwrites are defined in here -->
     <link rel="stylesheet" href="{{ asset('uadmin/css/main.css') }}">
 
