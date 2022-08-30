@@ -65,12 +65,16 @@ class BookingController extends Controller
                     return redirect()->back()->withInput()->withErrors(__('Vui lòng chọn nhập dữ liệu ngày đi'));
                 }
 
-                $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
+            if (empty($parent_hours) || $parent_hours->count() == 0) {
+                $error = __('Thông tin thời gian chuyến xe không đúng, vui lòng kiểm tra lại route-hours');
+            }
+
+            $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
                     'available_order_details.customer_book.customer', 'available_order_details.route',
                     'available_order_details.route.from_location', 'available_order_details.route.to_location'
                 ])
-                    ->whereIn('route_hour_id', $parent_hours->pluck('id')->toArray())
-                    ->where('date_to_start', $start_date)->get();
+                ->whereIn('route_hour_id', $parent_hours->pluck('id')->toArray())
+                ->where('date_to_start', $start_date)->get();
             }
         }
 

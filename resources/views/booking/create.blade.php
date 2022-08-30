@@ -28,8 +28,14 @@
                 background-color: {{ $seat_colors['selected'] }} !important;
             }
             @endif
-            .list-booked-seats-info .booked { background-color: {{ $seat_colors['booked'] ?? '#ffffff' }}}
-            .list-booked-seats-info .reserved { background-color: {{ $seat_colors['reserved'] ?? '#ffffff' }}}
+            .list-booked-seats-info .booked {
+                background-color: {{ $seat_colors['booked'] ?? '#ffffff' }};
+                color: #fff;
+            }
+            .list-booked-seats-info .reserved {
+                background-color: {{ $seat_colors['reserved'] ?? '#ffffff' }};
+                color: #fff;
+            }
             #bus-layout .bus-booking-info {
                 background-color: {{ $floating_banner['background_color'] ?? '#ffe124' }};
                 color: {{ $floating_banner['text_color'] ?? '#333' }};
