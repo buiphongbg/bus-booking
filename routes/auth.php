@@ -25,6 +25,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\BusOrderController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\AgentController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -155,4 +156,5 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::resource('roles', RoleController::class);
+    Route::resource('agents', AgentController::class);
 });
