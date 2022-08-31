@@ -39,7 +39,11 @@
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('roles.edit', $role) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
-                                <button type="button" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button>
+                                <form method="post" action="{{ route('roles.destroy', $role) }}" class="d-inline" onsubmit="return confirm('Confirm delete role?')">
+                                    @method('delete')
+                                    @csrf
+                                    <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button>
+                                </form>
                             </div>
                         </td>
                     </tr>

@@ -40,7 +40,7 @@
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('agents.edit', $agent) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
-                                <form method="post" action="{{ route('agents.destroy', $agent) }}" class="d-inline">
+                                <form method="post" action="{{ route('agents.destroy', $agent) }}" class="d-inline" onsubmit="return confirm('Confirm delete employee?')">
                                     @method('delete')
                                     @csrf
                                     <button type="submit" class="btn btn-danger btn-xs"><i class="fa fa-times"></i></button>
