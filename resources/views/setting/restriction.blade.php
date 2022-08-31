@@ -19,10 +19,12 @@
                         <label class="control-label">{{ __('Number of days ahead') }}</label>
                     </div>
                     <div class="col-md-3">
-                        <input type="number" name="allow_booking_days_ahead" class="form-control" value="{{ $settings['allow_booking_days_ahead'] ?? 15 }}"/>
+                        <input type="number" name="allow_booking_days_ahead" class="form-control" v-model="allowBookingDaysAhead"/>
                     </div>
                     <div class="col-md-1">
-                        <button type="button" class="btn btn-primary btn-sm" @click="updateRestriction('allow_booking_days_ahead', $event)">{{ __('Save') }}</button>
+                        <button type="button" class="btn btn-primary btn-sm"
+                                v-if="allowBookingDaysAheadUpdate"
+                                @click="updateRestriction('allow_booking_days_ahead', $event)">{{ __('Save') }}</button>
                     </div>
                 </div>
                 <div class="row form-horizontal">
@@ -31,13 +33,15 @@
                         <label class="control-label">{{ __('Select a date') }}</label>
                     </div>
                     <div class="col-md-3">
-                        <div class="input-group date input-datepicker" data-date="{{ format_date('d-m-Y', ($settings['allow_booking_until'] ?? date('Y-m-d'))) }}" data-date-format="dd-mm-yyyy">
-                            <input type="text" name="allow_booking_until" class="form-control" required value="{{ format_date('d-m-Y', ($settings['allow_booking_until'] ?? date('Y-m-d'))) }}">
+                        <div class="input-group date input-datepicker" data-date="{{ $settings['allow_booking_until'] }}" data-date-format="dd-mm-yyyy">
+                            <input type="text" name="allow_booking_until" class="form-control" required v-model="allowBookingUntil">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
                     <div class="col-md-1">
-                        <button type="button" class="btn btn-primary btn-sm" @click="updateRestriction('allow_booking_until', $event)">{{ __('Save') }}</button>
+                        <button type="button" class="btn btn-primary btn-sm"
+                                v-if="allowBookingUntilUpdate"
+                                @click="updateRestriction('allow_booking_until', $event)">{{ __('Save') }}</button>
                     </div>
                 </div>
                 <h5>{{ __('Location') }}</h5>
@@ -102,9 +106,10 @@
 @stop
 @push('scripts')
     <script>
+        const SETTINGS = JSON.parse(atob('{{ base64_encode(json_encode($settings)) }}'));
         const BookFromLocations = JSON.parse(atob('{{ base64_encode(json_encode($bookFromLocations)) }}'));
         const UsersBookFromLocation = JSON.parse(atob('{{ base64_encode(json_encode($usersBookFromLocation)) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/setting_restrictions.js?v=1.0.0') }}"></script>
+    <script src="{{ asset('js/setting_restrictions.js?v=1.0.1') }}"></script>
 @endpush
