@@ -934,7 +934,7 @@ class BookingService
             $limit_date = Carbon::now()->addDays($allow_booking_days)->toDateString();
         }
         if (!empty($allow_booking_until)) {
-            $until_date = Carbon::now()->toDateString();
+            $until_date = Carbon::parse($allow_booking_until)->toDateString();
             if (empty($limit_date)) {
                 $limit_date = $until_date;
             } elseif ($limit_date > $until_date) {

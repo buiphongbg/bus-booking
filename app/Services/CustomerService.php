@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
 use App\Models\CustomerStatistic;
-use App\Models\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -33,12 +32,21 @@ class CustomerService
         }
         $freeOffer = 0;
         if ($customer->booked_count >= $freeBookedCount) {
+            $bookedCount = $customer->booked_count;
+            $usedBookedCount = 0;
+            while ($bookedCount >= $freeBookedCount) {
+                $freeOffer++;
+                $usedBookedCount += $freeBookedCount;
+                $bookedCount -= $freeBookedCount;
+
+            }
             Log::debug('[UpdateStatisticForBookingComplete] Has free ticket', [
                 'free_booked_count' => $freeBookedCount,
+                'used_booked_count' => $usedBookedCount,
+                'free_offer' => $freeOffer,
                 'customer_booked_count' => $customer->booked_count
             ]);
-            $freeOffer = 1;
-            $customer->decrement('booked_count', $freeBookedCount);
+            $customer->decrement('booked_count', $usedBookedCount);
         }
 
         if (!empty($statistic)) {
