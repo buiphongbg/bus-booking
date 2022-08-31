@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Spatie\Permission\Models\Role;
+
+class RoleController extends Controller
+{
+    public function index(Request $request)
+    {
+        $roles = Role::with('users')->get();
+        return view('role.index', compact('roles'));
+    }
+
+    public function create()
+    {
+        return view('role.create' );
+    }
+
+    public function store(Request $request)
+    {
+        $rules = array(
+            'name' => 'required'
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $roleData = $request->only(['name']);
+            $route = new Role($roleData);
+            $route->guard_name = 'web';
+            $route->save();
+            return redirect()->route('roles.index')->withSuccess(__('Create role successfully.'));
+        }
+    }
+
+    public function edit(Role $role)
+    {
+        return view('role.edit', compact('role'));
+    }
+
+    public function update(Request $request, Role $role)
+    {
+        $rules = array(
+            'name' => 'required'
+        );
+        $validator = Validator::make($request->input(), $rules);
+
+        // process the login
+        if ($validator->fails()) {
+            return redirect()->back()->withInput()->withErrors($validator);
+        } else {
+            $updateData = $request->only(['name', 'to', 'parent', 'timer']);
+            $role->update($updateData);
+            return redirect(route('roles.index'));
+        }
+    }
+}

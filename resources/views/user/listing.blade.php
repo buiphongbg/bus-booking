@@ -27,7 +27,9 @@
                         <td class="text-center hidden-xs hidden-sm">{{ $user->id }}</td>
                         <td><a href="javascript:void(0)">{{ $user->name }}</a></td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $user->email }}</td>
-                        <td></td>
+                        <td>
+                            {{ !empty($user->roles) ? implode(', ', $user->roles->pluck('name')->toArray()) : '' }}
+                        </td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('users.edit', $user) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

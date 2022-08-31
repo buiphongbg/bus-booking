@@ -34,3 +34,7 @@
 - Add date-time next to Version number
 - Update calc VIP Free Ticket
 - Fix error setting restriction
+####V2.2.0 - 2022-08-31
+- BOOK-49: Add Restriction
+- BOOK-50: Add Employee Management
+- BOOK-51: Add User-Roles management

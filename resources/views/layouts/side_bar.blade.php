@@ -172,6 +172,20 @@
             'child_items' => [],
         ],
         [
+            'title' => __('Roles Management'),
+            'route' => route('roles.index'),
+            'icon' => 'gi gi-group',
+            'section' => ['roles'],
+            'child_items' => [],
+        ],
+        [
+            'title' => __('Employees Management'),
+            'route' => route('agents.index'),
+            'icon' => 'gi gi-user',
+            'section' => ['agents'],
+            'child_items' => [],
+        ],
+        [
             'title' => __('Settings'),
             'route' => route('settings.index'),
             'icon' => 'gi gi-settings',

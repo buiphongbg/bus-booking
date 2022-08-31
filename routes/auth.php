@@ -24,6 +24,8 @@ use App\Http\Controllers\BookingManagementController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\BusOrderController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\AgentController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -152,4 +154,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/restrictions/item', [SettingController::class, 'addRestrictionItem'])->name('settings.update_restriction_item');
         Route::delete('/restrictions/item', [SettingController::class, 'removeRestrictionItem'])->name('settings.remove_restriction_item');
     });
+
+    Route::resource('roles', RoleController::class);
+    Route::resource('agents', AgentController::class);
 });

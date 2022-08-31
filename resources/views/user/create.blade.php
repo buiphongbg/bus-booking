@@ -30,11 +30,25 @@
 
                     </div>
                 </div>
-
                 <div class="form-group">
                     <label class="control-label col-md-2" for="user-email">{{ __('Email') }} (*)</label>
                     <div class="col-md-3">
                         <input type="text" id="user-email" name="email" class="form-control input-sm" required>
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="user-email">{{ __('Role') }} (*)</label>
+                    <div class="col-md-3">
+                        <select name="role_ids[]" class="form-control select-select2" multiple>
+                            @if(!empty($roles))
+                                @foreach($roles as $roleId => $name)
+                                    <option value="{{ $roleId }}">{{ $name }}</option>
+                                @endforeach
+                            @endif
+                        </select>
                     </div>
                     <div class="col-md-7">
 
