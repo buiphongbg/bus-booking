@@ -23,5 +23,10 @@
 - Fix error get free ticket - BOOK-44
 ####V2.1.5 - 2022-08-28
 - Add report page
-####V2.1.6 - 2022-08-29
+####V2.1.6 - 2022-08-30
+- Add timezone to header (next to Version number)
+- Booking form: Remove bg-color in Booked/Reserved status
+- Report: update data for case All Agent
+- Fix error auto sync seat's info when change date
+####V2.1.7 - 2022-08-30
 - Add restriction area
