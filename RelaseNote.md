@@ -30,6 +30,10 @@
 - Fix error auto sync seat's info when change date
 ####V2.1.7 - 2022-08-30
 - Add restriction area
+####V2.1.8 - 2022-08-31
+- Add date-time next to Version number
+- Update calc VIP Free Ticket
+- Fix error setting restriction
 ####V2.2.0 - 2022-08-31
 - BOOK-49: Add Restriction
 - BOOK-50: Add Employee Management

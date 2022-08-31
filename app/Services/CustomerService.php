@@ -7,7 +7,6 @@ namespace App\Services;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
 use App\Models\CustomerStatistic;
-use App\Models\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -25,7 +24,7 @@ class CustomerService
     {
         $statistic = CustomerStatistic::where('customer_id', $customerBookDetail->customer_id)->first();
         $totalSeats = count($complete_order_detail_ids);
-        $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count'));
+        $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count')) + 1;
 
         $customer = $customerBookDetail->customer;
         if (!empty($customer)) {
@@ -33,12 +32,21 @@ class CustomerService
         }
         $freeOffer = 0;
         if ($customer->booked_count >= $freeBookedCount) {
+            $bookedCount = $customer->booked_count;
+            $usedBookedCount = 0;
+            while ($bookedCount >= $freeBookedCount) {
+                $freeOffer++;
+                $usedBookedCount += $freeBookedCount;
+                $bookedCount -= $freeBookedCount;
+
+            }
             Log::debug('[UpdateStatisticForBookingComplete] Has free ticket', [
                 'free_booked_count' => $freeBookedCount,
+                'used_booked_count' => $usedBookedCount,
+                'free_offer' => $freeOffer,
                 'customer_booked_count' => $customer->booked_count
             ]);
-            $freeOffer = 1;
-            $customer->decrement('booked_count', $freeBookedCount);
+            $customer->decrement('booked_count', $usedBookedCount);
         }
 
         if (!empty($statistic)) {
@@ -106,18 +114,25 @@ class CustomerService
         ]);
     }
 
-    public function checkForFreeTicket(array $order_detail_ids, Customer $customer)
+    public function checkForFreeTicket(array $order_detail_ids, Customer $customer): bool|array
     {
-        $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count'));
+        $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count')) + 1;
         $availableBookedCount = $customer->booked_count + count($order_detail_ids);
         if ($availableBookedCount >= $freeBookedCount) {
+            $checkValue = $freeBookedCount;
+            $freeIndex = [];
+            while ($checkValue <= $availableBookedCount) {
+                $freeIndex[] = $checkValue - $freeBookedCount;
+                $checkValue += $freeBookedCount;
+            }
             Log::debug('[CheckForFreeTicket]', [
                 'order_detail_ids' => $order_detail_ids,
                 'free_booked_count' => $freeBookedCount,
                 'customer_booked_count' => $customer->booked_count,
-                'available_booked_count' => $availableBookedCount
+                'available_booked_count' => $availableBookedCount,
+                'free_index' => $freeIndex
             ]);
-            return $availableBookedCount - $freeBookedCount;
+            return $freeIndex;
         }
         return false;
     }

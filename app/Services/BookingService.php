@@ -374,11 +374,15 @@ class BookingService
 
             if ($seat_status == 'complete') {
                 $free_book_detail_index = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
-                if ($free_book_detail_index != false && $free_book_detail_index >= 0) {
+                if (!empty($free_book_detail_index)) {
                     Log::debug('[CheckForFreeTicket]', [
                         'free_book_detail_index' => $free_book_detail_index
                     ]);
-                    BusOrderDetail::where('id', $request->book_detail_ids[$free_book_detail_index])->update([
+                    $ids = [];
+                    foreach ($free_book_detail_index as $index) {
+                        $ids[] = $request->book_detail_ids[$index];
+                    }
+                    BusOrderDetail::whereIn('id', $ids)->update([
                         'price' => 0
                     ]);
                 }
@@ -433,7 +437,7 @@ class BookingService
                 $customer = $order_detail->customer_book->customer;
 
                 $free_book_detail_index = $this->customerService->checkForFreeTicket([$order_detail->id], $customer);
-                if ($free_book_detail_index >= 0) {
+                if (!empty($free_book_detail_index)) {
                     BusOrderDetail::where('id', $order_detail->id)->update([
                         'price' => 0
                     ]);
@@ -930,7 +934,7 @@ class BookingService
             $limit_date = Carbon::now()->addDays($allow_booking_days)->toDateString();
         }
         if (!empty($allow_booking_until)) {
-            $until_date = Carbon::now()->toDateString();
+            $until_date = Carbon::parse($allow_booking_until)->toDateString();
             if (empty($limit_date)) {
                 $limit_date = $until_date;
             } elseif ($limit_date > $until_date) {
