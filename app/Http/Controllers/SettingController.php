@@ -55,6 +55,9 @@ class SettingController extends Controller
     public function restrictions()
     {
         $settings = Setting::all()->pluck('setting_value', 'setting_key');
+        if (!empty($settings['allow_booking_until'])) {
+            $settings['allow_booking_until'] = Carbon::parse($settings['allow_booking_until'])->format('d-m-Y');
+        }
 
         $locations = Location::select('id', 'name')->get();
         $users = User::select('id', 'name')->get();

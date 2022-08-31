@@ -2,6 +2,10 @@ const { createApp } = Vue
 createApp({
     data() {
         return {
+            allowBookingDaysAhead: SETTINGS.allow_booking_days_ahead || 15,
+            allowBookingDaysAheadUpdate: false,
+            allowBookingUntil: SETTINGS.allow_booking_until || '',
+            allowBookingUntilUpdate: false,
             bookFromLocations: {},
             usersBookFromLocation: {}
         }
@@ -10,11 +14,37 @@ createApp({
         this.bookFromLocations = Object.values(BookFromLocations);
         this.usersBookFromLocation = Object.values(UsersBookFromLocation);
     },
+    watch: {
+        allowBookingDaysAhead(newValue, oldValue) {
+            if (newValue !== oldValue) {
+                this.allowBookingDaysAheadUpdate = true;
+            } else {
+                this.allowBookingDaysAheadUpdate = false;
+            }
+        },
+        allowBookingUntil(newValue, oldValue) {
+            if (newValue !== oldValue) {
+                this.allowBookingUntilUpdate = true;
+            } else {
+                this.allowBookingUntilUpdate = false;
+            }
+        }
+    },
     methods: {
         updateRestriction(key, event) {
+            const currentObj = this;
             const settingValue = $('[name=' + key + ']').val()
             $.post('/settings/restrictions', {key: key, value: settingValue}, function (res) {
-
+                if (res.success) {
+                    switch (key) {
+                        case 'allow_booking_days_ahead':
+                            currentObj.allowBookingDaysAheadUpdate = false;
+                            break;
+                        case 'allow_booking_until':
+                            currentObj.allowBookingUntilUpdate = false;
+                            break;
+                    }
+                }
             });
         },
         updateRestrictionItem(key, event) {
