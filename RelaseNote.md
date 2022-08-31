@@ -38,3 +38,6 @@
 - BOOK-49: Add Restriction
 - BOOK-50: Add Employee Management
 - BOOK-51: Add User-Roles management
+####V2.2.1 - 2022-08-31
+- Update fix error view/print form.
+- Fix error load timezone
