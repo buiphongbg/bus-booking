@@ -30,3 +30,7 @@
 - Fix error auto sync seat's info when change date
 ####V2.1.7 - 2022-08-30
 - Add restriction area
+####V2.2.0 - 2022-08-31
+- BOOK-49: Add Restriction
+- BOOK-50: Add Employee Management
+- BOOK-51: Add User-Roles management
