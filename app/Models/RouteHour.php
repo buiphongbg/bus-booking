@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $quantity
  * @property float $price
  * @property boolean $is_holiday
+ * @property string $recurrence_type
+ * @property string $recurrence_value
  * @property int $origin_route_id
  * @property Route $route
  * @property BusType $busType
@@ -25,7 +27,12 @@ class RouteHour extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['route_id', 'hour', 'status', 'bus_type_id', 'quantity', 'price', 'is_holiday'];
+    protected $fillable = ['route_id', 'hour', 'status', 'bus_type_id', 'quantity', 'price', 'is_holiday',
+        'recurrence_type', 'recurrence_value'];
+
+    protected $casts = [
+        'recurrence_value' => 'array'
+    ];
 
     public function route(): BelongsTo
     {

@@ -2,11 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Location;
 use App\Models\Setting;
+use App\Models\User;
+use App\Services\SettingService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
+    protected SettingService $settingService;
+
+    public function __construct(SettingService $settingService)
+    {
+        $this->settingService = $settingService;
+    }
+
     public function index()
     {
         $timezones = timezone_identifiers_list();
@@ -39,5 +50,103 @@ class SettingController extends Controller
         }
 
         return redirect(route('settings.index'));
+    }
+
+    public function restrictions()
+    {
+        $settings = Setting::all()->pluck('setting_value', 'setting_key');
+        if (!empty($settings['allow_booking_until'])) {
+            $settings['allow_booking_until'] = Carbon::parse($settings['allow_booking_until'])->format('d-m-Y');
+        }
+
+        $locations = Location::select('id', 'name')->get();
+        $users = User::select('id', 'name')->get();
+
+        $bookFromLocations = [];
+        $usersBookFromLocation = [];
+        if (!empty($settings['only_book_from_locations'])) {
+            $bookFromLocations = $locations->whereIn('id', json_decode($settings['only_book_from_locations'], true));
+        }
+
+        if (!empty($settings['users_booking_from_location'])) {
+            $usersBookFromLocation = $users->whereIn('id', json_decode($settings['users_booking_from_location'], true));
+        }
+
+        return view('setting.restriction', compact('settings', 'locations', 'users',
+            'bookFromLocations', 'usersBookFromLocation'));
+    }
+
+    public function updateRestriction(Request $request)
+    {
+        if (!empty($request->input('key'))) {
+            $settingValue = $request->input('value');
+            if ($request->input('key') == 'allow_booking_until' && !empty($settingValue)) {
+                $settingValue = Carbon::createFromFormat('d-m-Y', $settingValue)->toDateString();
+            }
+            Setting::updateOrCreate([
+                'setting_key' => $request->input('key')
+            ], [
+                'setting_value' => $settingValue
+            ]);
+            $this->settingService->clearCache();
+            return [
+                'success' => true
+            ];
+        }
+        return [];
+    }
+
+    public function addRestrictionItem(Request $request)
+    {
+        switch ($request->input('key')) {
+            case 'users_booking_from_location':
+            case 'only_book_from_locations':
+                $setting = $this->settingService->getSetting($request->input('key'), []);
+                $setting[] = $request->input('value');
+                Setting::updateOrCreate([
+                    'setting_key' => $request->input('key')
+                ], [
+                    'setting_value' => json_encode(array_unique($setting))
+                ]);
+                $this->settingService->clearCache();
+                return [
+                    'success' => true,
+                    'message' => ''
+                ];
+            default:
+                return [
+                    'success' => false,
+                    'message' => __('Invalid setting key')
+                ];
+        }
+    }
+
+    public function removeRestrictionItem(Request $request)
+    {
+        switch ($request->input('key')) {
+            case 'users_booking_from_location':
+            case 'only_book_from_locations':
+                $setting = $this->settingService->getSetting($request->input('key'), []);
+                $index = array_search($request->input('value'), $setting);
+                if ($index >= 0) {
+                    unset($setting[$index]);
+                    Setting::updateOrCreate([
+                        'setting_key' => $request->input('key')
+                    ], [
+                        'setting_value' => json_encode($setting)
+                    ]);
+                    $this->settingService->clearCache();
+                }
+
+                return [
+                    'success' => true,
+                    'message' => ''
+                ];
+            default:
+                return [
+                    'success' => false,
+                    'message' => __('Invalid setting key')
+                ];
+        }
     }
 }

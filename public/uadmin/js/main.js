@@ -12,7 +12,7 @@ var webApp = function() {
 
     /* Initialization UI Code */
     var uiInit = function () {
-
+        dayjs.extend(window.dayjs_plugin_customParseFormat);
         // Add the  correct copyright year at the footer
         var yearCopy = $('#year-copy'), d = new Date();
 
@@ -104,6 +104,30 @@ var webApp = function() {
 
         // Initialize Placeholder
         $('input, textarea').placeholder();
+
+        if ($('.booking-datepicker').length > 0) {
+            $('.booking-datepicker').each(function () {
+                if ($(this).attr('data-end-date')) {
+                    $(this).datepicker({
+                        endDate: dayjs($(this).attr('data-end-date'), "DD-MM-YYYY").toDate()
+                    }).on('changeDate', function(e) {
+                        const inputElm = $(e.target).find('input');
+                        // Create native event
+                        const event = new Event('change');
+                        // Dispatch the event on "native" element
+                        inputElm.get(0).dispatchEvent(event);
+                    });
+                } else {
+                    $(this).datepicker().on('changeDate', function(e) {
+                        const inputElm = $(e.target).find('input');
+                        // Create native event
+                        const event = new Event('change');
+                        // Dispatch the event on "native" element
+                        inputElm.get(0).dispatchEvent(event);
+                    });
+                }
+            });
+        }
     };
 
     /* Demo Code */

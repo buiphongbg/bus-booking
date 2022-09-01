@@ -41,6 +41,21 @@
 
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="user-email">{{ __('Role') }} (*)</label>
+                    <div class="col-md-3">
+                        <select name="role_ids[]" class="form-control select-select2" multiple>
+                            @if(!empty($roles))
+                                @foreach($roles as $roleId => $name)
+                                    <option value="{{ $roleId }}" @if(in_array($roleId, $user_role_ids)) selected @endif>{{ $name }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
                 <div class="form-group form-actions">
                     <div class="col-md-10 col-md-offset-2">
                         <input type="submit" class="btn btn-success" value="{{ __('Save changes') }}">

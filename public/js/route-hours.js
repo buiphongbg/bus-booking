@@ -25,6 +25,9 @@ createApp({
             $.get('/route-hours/get-list', {route_id: id}, function (res) {
                 if (res.success) {
                     currApp.routeHours[id] = res.route_hours;
+                    setTimeout(function () {
+                        $('select.select-select2').select2();
+                    }, 200);
                 }
             })
         },

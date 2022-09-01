@@ -30,7 +30,17 @@ class RouteHourController extends Controller
             ->with(['child_routes', 'child_routes.from_location', 'child_routes.to_location', 'from_location', 'to_location'])
             ->paginate(15);
         $bus_types = BusType::all();
-        return view('route_hour.index', compact('routes', 'bus_types'));
+        $weekdays = [
+            0 => 'Sunday',
+            1 => 'Monday',
+            2 => 'Tuesday',
+            3 => 'Wednesday',
+            4 => 'Thursday',
+            5 => 'Friday',
+            6 => 'Saturday'
+        ];
+
+        return view('route_hour.index', compact('routes', 'bus_types', 'weekdays'));
     }
 
     public function listRouteHours(Request $request): array
@@ -45,7 +55,7 @@ class RouteHourController extends Controller
     public function store(Request $request)
     {
         $data = $request->only([
-            'hour', 'quantity', 'bus_type_id', 'route_id', 'price', 'is_holiday'
+            'hour', 'quantity', 'bus_type_id', 'route_id', 'price', 'is_holiday', 'recurrence_type', 'recurrence_value'
         ]);
         if (empty($data['is_holiday'])) {
             $data['is_holiday'] = 0;
@@ -61,7 +71,7 @@ class RouteHourController extends Controller
     public function update(Request $request, RouteHour $route_hour)
     {
         $data = $request->only([
-            'hour', 'quantity', 'bus_type_id', 'price', 'is_holiday'
+            'hour', 'quantity', 'bus_type_id', 'price', 'is_holiday', 'recurrence_type', 'recurrence_value'
         ]);
         if (empty($data['is_holiday'])) {
             $data['is_holiday'] = 0;
@@ -91,16 +101,16 @@ class RouteHourController extends Controller
 
         if (!empty($request->input('route_id'))) {
             $route_hours = $this->_getRouteHoursByRoute(
-                $request->input('route_id'),
-                $request->input('bus_type_id', 0),
-                !empty($holiday)
+                (int)$request->input('route_id'),
+                (int)$request->input('bus_type_id', 0),
+                $pickup_date
             );
         } else {
             $route_hours = $this->_getRouteHoursByLocation(
                 $request->input('from_id'),
                 $request->input('to_id'),
                 $request->input('bus_type_id', 0),
-                !empty($holiday)
+                $pickup_date
             );
 
             if (empty($route_hours) || $route_hours->count() == 0) {
@@ -128,25 +138,29 @@ class RouteHourController extends Controller
         ];
     }
 
-    private function _getRouteHoursByLocation(int $from_id, int $to_id, int $bus_type_id = 0, bool $is_holiday = false)
+    private function _getRouteHoursByLocation(int $from_id, int $to_id, int $bus_type_id = 0, $pickup_date = '')
     {
         $routes = Route::where([
             'from' => $from_id,
             'to' => $to_id
         ])->get();
 
-        return $this->_getRouteHours($routes, $bus_type_id, $is_holiday);
+        return $this->_getRouteHours($routes, $bus_type_id, $pickup_date);
     }
 
-    private function _getRouteHoursByRoute(int $route_id, int $bus_type_id = 0, bool $is_holiday = false)
+    private function _getRouteHoursByRoute(int $route_id, int $bus_type_id = 0, $pickup_date = '')
     {
         $routes = Route::where('id', $route_id)->get();
-        return $this->_getRouteHours($routes, $bus_type_id, $is_holiday);
+        return $this->_getRouteHours($routes, $bus_type_id, $pickup_date);
     }
 
-    private function _getRouteHours($routes, int $bus_type_id = 0, bool $is_holiday = false)
+    private function _getRouteHours($routes, int $bus_type_id = 0, $pickup_date = '')
     {
         if (!empty($routes)) {
+            $holiday = $this->bookingService->checkHoliday($pickup_date);
+            $is_holiday = !empty($holiday);
+            $weekday = Carbon::parse($pickup_date)->format('w');
+
             $query = RouteHour::whereIn('route_id', $routes->pluck('id')->toArray());
             if (!empty($bus_type_id)) {
                 $query->where('bus_type_id', $bus_type_id);
@@ -161,16 +175,29 @@ class RouteHourController extends Controller
             }
             $route_hours = $query->orderBy('hour')
                 ->get()->groupBy('hour');
-            return $route_hours->map(function ($hours) use ($is_holiday) {
+            return $route_hours->map(function ($hours) use ($is_holiday, $weekday) {
                 if ($is_holiday) {
                     $hour_ids = [];
                     $group_by_route = $hours->groupBy('route_id');
                     foreach ($group_by_route as $items) {
                         $hour_ids[] = $items->sortByDesc('is_holiday')->first()->id;
                     }
-                    return implode('|', $hour_ids);
+                    $valid_hours = $hours->whereIn('id', $hour_ids);
+                } else {
+                    $valid_hours = $hours;
                 }
-                return implode('|', $hours->pluck('id')->toArray());
+                if ($valid_hours->whereNotNull('recurrence_value')->count() > 0) {
+                    $recurrence_hours = $valid_hours->whereNotNull('recurrence_value')->filter(function ($hour) use ($weekday) {
+                        return in_array($weekday, $hour->recurrence_value);
+                    });
+                    if ($recurrence_hours->count() > 0) {
+                        $valid_hours = $recurrence_hours;
+                    } else {
+                        $valid_hours = $valid_hours->whereNull('recurrence_value');
+                    }
+                }
+
+                return !empty($valid_hours) ? implode('|', $valid_hours->pluck('id')->toArray()) : '';
             });
         }
         return null;

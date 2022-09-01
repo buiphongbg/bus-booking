@@ -6,18 +6,20 @@ use Illuminate\Http\Request;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
     public function index()
     {
-        $users = User::paginate(2);
+        $users = User::with('roles')->paginate(2);
         return view('user.listing', compact('users'));
     }
 
     public function create()
     {
-        return view('user.create');
+        $roles = Role::pluck('name', 'id');
+        return view('user.create', compact('roles'));
     }
 
     public function store(Request $request)
@@ -35,13 +37,21 @@ class UserController extends Controller
             $user_data = $request->only(['name', 'email']);
             $user = new User($user_data);
             $user->save();
+
+            if (!empty($request->role_ids)) {
+                $roles = Role::whereIn('id', $request->role_ids)->get();
+                $user->syncRoles($roles);
+            }
+
             return redirect()->route('users.index')->withSuccess(__('Create user successfully.'));
         }
     }
 
     public function edit(User $user)
     {
-        return view('user.edit', compact('user'));
+        $roles = Role::pluck('name', 'id');
+        $user_role_ids = $user->roles->pluck('id')->toArray();
+        return view('user.edit', compact('user', 'roles', 'user_role_ids'));
     }
 
     public function update(Request $request, User $user)
@@ -58,6 +68,12 @@ class UserController extends Controller
         } else {
             $update_data = $request->only(['name', 'email']);
             $user->update($update_data);
+
+            if (!empty($request->role_ids)) {
+                $roles = Role::whereIn('id', $request->role_ids)->get();
+                $user->syncRoles($roles);
+            }
+
             return redirect(route('users.index'));
         }
     }

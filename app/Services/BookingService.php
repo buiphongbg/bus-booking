@@ -10,11 +10,8 @@ use App\Events\BookingUpdated;
 use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
-use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
-use App\Http\Requests\ConfirmPaymentRequest;
 use App\Http\Requests\GetBookingOrderRequest;
-use App\Jobs\VerifySeatBookingStatus;
 use App\Models\Agent;
 use App\Models\AgentActionLog;
 use App\Models\BusType;
@@ -29,7 +26,7 @@ use App\Models\Route;
 use App\Models\RouteHour;
 use App\Models\BusOrderDetail;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -39,12 +36,14 @@ use JetBrains\PhpStorm\ArrayShape;
 
 class BookingService
 {
-    protected $routeService;
-    protected $customerService;
+    protected RouteService $routeService;
+    protected SettingService $settingService;
+    protected CustomerService $customerService;
 
-    public function __construct(RouteService $routeService, CustomerService $customerService)
+    public function __construct(RouteService $routeService, SettingService $settingService, CustomerService $customerService)
     {
         $this->routeService = $routeService;
+        $this->settingService = $settingService;
         $this->customerService = $customerService;
     }
 
@@ -375,11 +374,15 @@ class BookingService
 
             if ($seat_status == 'complete') {
                 $free_book_detail_index = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
-                if ($free_book_detail_index != false && $free_book_detail_index >= 0) {
+                if (!empty($free_book_detail_index)) {
                     Log::debug('[CheckForFreeTicket]', [
                         'free_book_detail_index' => $free_book_detail_index
                     ]);
-                    BusOrderDetail::where('id', $request->book_detail_ids[$free_book_detail_index])->update([
+                    $ids = [];
+                    foreach ($free_book_detail_index as $index) {
+                        $ids[] = $request->book_detail_ids[$index];
+                    }
+                    BusOrderDetail::whereIn('id', $ids)->update([
                         'price' => 0
                     ]);
                 }
@@ -434,7 +437,7 @@ class BookingService
                 $customer = $order_detail->customer_book->customer;
 
                 $free_book_detail_index = $this->customerService->checkForFreeTicket([$order_detail->id], $customer);
-                if ($free_book_detail_index >= 0) {
+                if (!empty($free_book_detail_index)) {
                     BusOrderDetail::where('id', $order_detail->id)->update([
                         'price' => 0
                     ]);
@@ -837,8 +840,13 @@ class BookingService
 
     public function getFromLocations()
     {
-        return Cache::rememberForever('from_locations', function () {
-            $from_location_ids = array_unique(Route::pluck('from')->toArray());
+        return Cache::tags('from_locations')->remember('from_locations_' . Auth::id(), 60 * 60, function () {
+            $limit_from_location = $this->getLimitFromLocation();
+            if (!empty($limit_from_location)) {
+                $from_location_ids = $limit_from_location;
+            } else {
+                $from_location_ids = array_unique(Route::pluck('from')->toArray());
+            }
             if (!empty($from_location_ids)) {
                 $locations = Location::select('id', 'name', 'code', 'loc_id', 'main')
                                         ->whereIn('id', $from_location_ids)
@@ -848,12 +856,14 @@ class BookingService
                                         })->get();
 
                 $from_locations = [];
-                // @var Location $location
+                /** @var Location $location */
                 foreach ($locations as $location) {
                     $from_locations[] = $location;
                     if (!empty($location->sub_locations) && count($location->sub_locations) > 0) {
                         foreach ($location->sub_locations as $sub_location) {
-                            $from_locations[] = $sub_location;
+                            if (!in_array($sub_location->id, $from_location_ids)) {
+                                $from_locations[] = $sub_location;
+                            }
                         }
                     }
                 }
@@ -893,6 +903,57 @@ class BookingService
             }
         }
         return $all_to_locations->whereIn('id', $to_location_ids)->all();
+    }
+
+    public function fromLocationIsValid($from_location_id): bool
+    {
+        $from_locations = $this->getFromLocations();
+        if ($from_locations->where('id', $from_location_id)->count() ==0) {
+            return false;
+        }
+        return true;
+    }
+
+    public function getLimitFromLocation()
+    {
+        $only_book_from_locations = $this->settingService->getSetting('only_book_from_locations', []);
+        $users_booking_from_location = $this->settingService->getSetting('users_booking_from_location', []);
+        if (!empty($users_booking_from_location) && in_array(Auth::id(), $users_booking_from_location)) {
+            $from_location_ids = [Auth::user()->location_id];
+        } elseif (!empty($only_book_from_locations)) {
+            $from_location_ids = $only_book_from_locations;
+        }
+        return $from_location_ids ?? [];
+    }
+
+    public function getLimitBookingDate(): ?string
+    {
+        $allow_booking_days = $this->settingService->getSetting('allow_booking_days_ahead', 0);
+        $allow_booking_until = $this->settingService->getSetting('allow_booking_until', '');
+        if (!empty($allow_booking_days)) {
+            $limit_date = Carbon::now()->addDays($allow_booking_days)->toDateString();
+        }
+        if (!empty($allow_booking_until)) {
+            $until_date = Carbon::parse($allow_booking_until)->toDateString();
+            if (empty($limit_date)) {
+                $limit_date = $until_date;
+            } elseif ($limit_date > $until_date) {
+                $limit_date = $until_date;
+            }
+        }
+        return $limit_date ?? null;
+    }
+
+    public function validateStartDate(string $request_start_date): bool
+    {
+        $limit_booking_date = $this->getLimitBookingDate();
+        if (!empty($limit_booking_date)) {
+            $request_start_date = Carbon::createFromFormat('d-m-Y', $request_start_date)->toDateString();
+            if ($request_start_date > $limit_booking_date) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public function getSeatsLayout(BusType $bus_type): array
@@ -957,7 +1018,7 @@ class BookingService
 
     public function clearLocationCaches(): bool
     {
-        Cache::forget('from_locations');
+        Cache::tags('from_locations')->flush();
         Cache::forget('to_locations');
         return true;
     }

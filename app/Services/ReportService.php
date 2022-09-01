@@ -21,7 +21,7 @@ class ReportService
     public function getListOrderDetail(ReportFilterRequest $request)
     {
         $query = BusOrderDetail::whereIn('seat_status', ['complete', 'confirm'])
-            ->with(['bus_order', 'bus_order.route', 'bus_order.bus_type']);
+            ->with(['bus_order', 'bus_order.route', 'bus_order.bus_type', 'create_agent', 'route']);
         if (!empty($request->agent_id)) {
             $query->where('created_by', $request->agent_id);
         }

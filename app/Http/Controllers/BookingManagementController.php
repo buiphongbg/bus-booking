@@ -36,6 +36,7 @@ class BookingManagementController extends Controller
     {
         $page_size = 15;
         $current_route = '';
+        $limit_date = $this->bookingService->getLimitBookingDate();
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
         try {
@@ -68,7 +69,8 @@ class BookingManagementController extends Controller
         $order_details = $query->with(['bus_order', 'bus_order.bus_type', 'route', 'customer_book.customer'])
             ->orderBy('created_at', 'DESC')
             ->paginate($page_size);
-        return view('booking_management.index', compact('order_details', 'page_size', 'current_route'));
+        return view('booking_management.index', compact('order_details', 'page_size',
+            'current_route', 'limit_date'));
     }
 
     #[ArrayShape(['success' => "bool", 'order_detail' => "array"])]
@@ -130,6 +132,13 @@ class BookingManagementController extends Controller
                 return [
                     'success' => false,
                     'message' => __('Không thể chọn ngày trong quá khứ')
+                ];
+            }
+            if (!$this->bookingService->validateStartDate($request->input('pickup_date'))) {
+                return [
+                    'success' => false,
+                    'message' => __('Ngày đón không phù hợp, không thể đặt xe muộn hơn ngày ' .
+                        Carbon::parse($this->bookingService->getLimitBookingDate())->format('d-m-Y'))
                 ];
             }
         } catch (InvalidFormatException $exception) {
@@ -238,7 +247,11 @@ class BookingManagementController extends Controller
     #[ArrayShape(['items' => "array"])]
     public function getRoutes(Request $request): array
     {
-        $routes = $this->routeService->getListRouteForSelect($request->input('q'));
+        $fromLocations = $this->bookingService->getLimitFromLocation();
+        $routes = $this->routeService->getListRouteForSelect(
+            $request->input('q'),
+            $fromLocations
+        );
         return [
             'items' => $routes
         ];
