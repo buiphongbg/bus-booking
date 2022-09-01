@@ -308,6 +308,24 @@ class BookingController extends Controller
         return $this->bookingService->getToLocations($request->input('from_location_id', 0));
     }
 
+    public function ajaxLoadAssignBus(Request $request){
+        $from = $request->from_location_id;
+        $to = $request->to_location_id;
+        $hour = $request->hour;
+        $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
+                                ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
+                                ->whereHas('route', function($q) use ($from, $to){
+                                    $q->whereFrom($from)
+                                    ->whereTo($to);
+                                })
+                                ->whereHas('routeHour', function($q) use ($hour){
+                                    $q->whereHour($hour);
+                                })
+                                ->whereStatus('pending')
+                                ->get();
+        return json_encode($busOrders);
+    }
+
     public function assignBus(Request $request){
         $fromLocations = $this->bookingService->getFromLocations();
         $user = Auth::user();

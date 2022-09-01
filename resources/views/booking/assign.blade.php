@@ -10,22 +10,23 @@
 
     <div class="jumbotron">
         <div class="row">
-            <div class="col-md-2">From: {{ $from->name. ' - '. $from->code }}</div>
-            <div class="col-md-2">To: 
+            <div class="col-md-2">From:<br> {{ $from->name. ' - '. $from->code }}</div>
+            <input type="hidden" name="fromLocation" value="{{ $from->id }}" id="fromLocation" />
+            <div class="col-md-2">To:<br> 
                 <select class="form-control" id="listToId">
                     @foreach($listTo as $key => $toItem)
                         <option value="{{ $key }}">{{ $toItem }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2">Hour To Start:
+            <div class="col-md-2">Hour To Start:<br>
                 <select class="form-control" id="listHourId">
                     @foreach($listHour as $key2 => $hourItem)
-                        <option value="{{ $key2 }}">{{ $hourItem }}</option>
+                        <option value="{{ $hourItem }}">{{ $hourItem }}</option>
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2"><button class="btn btn-success">Load</button></div>
+            <div class="col-md-2"><br><button class="btn btn-success" id="load_bus_listing">Load</button></div>
         </div>
     </div>
 
@@ -33,7 +34,7 @@
         
     </div>
 
-    
+            {{-- 
             @if(!empty($busOrders))
                 @foreach($busOrders as $key => $bus_order)
                 <form method="POST" action="{{ route('booking.assign.confirm') }}">
@@ -92,9 +93,13 @@
                 <hr>
                 @endforeach
             @endif
-        
+            --}}
         
     </div>
 
 </div>
 @stop
+
+@push('scripts')
+<script src="{{ asset('js/bus_assign_form.js?v=1.0.0') }}"></script>
+@endpush
