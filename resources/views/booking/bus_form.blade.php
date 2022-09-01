@@ -94,7 +94,11 @@
                                 </td>
                                 <td><strong>{{ $bus_order->bus_type->name }}</strong></td>
                                 <td>{{ 'Xe ' . $bus_order->bus_index }}</td>
-                                <td colspan="4"><strong>{{ __('Đã bán:') }} {{ $bus_order->sold_seats }}</strong></td>
+                                <td colspan="4">
+                                    <strong>{{ __('Đã bán:') }} {{ $bus_order->booked_seats }}</strong>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;
+                                    <strong>{{ __('Giữ chỗ:') }} {{ $bus_order->reserved_seats }}</strong>
+                                </td>
                                 <td colspan="2"><strong>{{ __('Còn trống:') }} <span class="text-danger">{{ $bus_order->remaining_seats }}</span></strong></td>
                                 <td><a href="{{ route('booking.print_bus_order', $bus_order->id) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In danh sách') }}</a></td>
                                 <td><a href="{{ route('booking.print_bus_layout', $bus_order->bus_type_id) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In form trống') }}</a></td>
