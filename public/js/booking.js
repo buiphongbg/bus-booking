@@ -267,7 +267,7 @@ function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
 function removeBookedSeat(bookId) {
     let seatItem = $('.seat-item[data-book-id="' + bookId + '"]');
     seatItem.attr('data-status', '').attr('data-book-id', '');
-    seatItem.removeClass('booked-item hold').removeClass('complete').addClass('available');
+    seatItem.removeClass('booked-item hold complete confirm').addClass('available');
     seatItem.find('input').remove();
     checkSeatInfo(seatItem.closest('.order-item').find('[name=bus_order_code]').val());
     checkCanMakeConfirm();
