@@ -53,7 +53,7 @@ class BookingController extends Controller
         $bus_orders = [];
         $error = '';
 
-        if (!$this->bookingService->fromLocationIsValid($request->input('from_id'))) {
+        if (!empty($request->input('from_id')) && !$this->bookingService->fromLocationIsValid($request->input('from_id'))) {
             $error = __('Nơi đi không đúng, vui lòng kiểm tra lại');
         } else {
             if (!empty($request->input())) {

@@ -101,8 +101,8 @@ class RouteHourController extends Controller
 
         if (!empty($request->input('route_id'))) {
             $route_hours = $this->_getRouteHoursByRoute(
-                $request->input('route_id'),
-                $request->input('bus_type_id', 0),
+                (int)$request->input('route_id'),
+                (int)$request->input('bus_type_id', 0),
                 $pickup_date
             );
         } else {

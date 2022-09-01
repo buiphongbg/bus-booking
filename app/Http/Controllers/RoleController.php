@@ -23,7 +23,7 @@ class RoleController extends Controller
     public function store(Request $request)
     {
         $rules = array(
-            'name' => 'required'
+            'name' => 'required|unique:roles,name'
         );
         $validator = Validator::make($request->input(), $rules);
 
@@ -47,7 +47,7 @@ class RoleController extends Controller
     public function update(Request $request, Role $role)
     {
         $rules = array(
-            'name' => 'required'
+            'name' => 'required|unique:roles,name,' . $role->id
         );
         $validator = Validator::make($request->input(), $rules);
 
@@ -59,5 +59,11 @@ class RoleController extends Controller
             $role->update($updateData);
             return redirect(route('roles.index'));
         }
+    }
+
+    public function destroy(Role $role)
+    {
+        $role->delete();
+        return redirect()->route('roles.index')->withSuccess(__('Bus type delete successfully.'));
     }
 }

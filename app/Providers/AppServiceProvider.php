@@ -30,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
             $time_zone = $settingService->getSetting('time_zone');
             if (!empty($time_zone)) {
                 config(['app.timezone' => $time_zone]);
+                date_default_timezone_set($time_zone);
             }
         } catch (\Exception $exception) {
             Log::error('AppServiceProvider@boot: ' . $exception->getMessage());
