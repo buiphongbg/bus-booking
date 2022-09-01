@@ -163,7 +163,7 @@
                                             <td>{{ $orderDetail->seat_id }}</td>
                                             <td>{{ $routeService->getRouteName($orderDetail->route) }}</td>
                                             <td>{{ $orderDetail->create_agent->name ?? '' }}</td>
-                                            <td>{{ number_format($orderDetail->price) }}</td>
+                                            <td>{{ $orderDetail->status == 'complete' ? number_format($orderDetail->price) : 0 }}</td>
                                             <td class="text-right">
                                                 @if($index == 0)
                                                     {{ number_format($orderDetails->where('seat_status', 'complete')->sum('price')) }}
