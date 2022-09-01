@@ -2,8 +2,14 @@
 @section('title', 'View/Print Bus Form')
 @push('styles')
     <style>
-        .bus-booking-items .complete { background-color: {{ $seat_colors['booked'] ?? '#fff' }}}
-        .bus-booking-items .confirm { background-color: {{ $seat_colors['reserved'] ?? '#fff' }}}
+        .bus-booking-items .complete {
+            background-color: {{ $seat_colors['booked'] ?? '#fff' }};
+            color: #fff;
+        }
+        .bus-booking-items .confirm {
+            background-color: {{ $seat_colors['reserved'] ?? '#fff' }};
+            color: #fff
+        }
     </style>
 @endpush
 @section('content')
