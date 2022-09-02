@@ -9,6 +9,32 @@
         <div class="page-header page-header-top">
             <div class="row">
                 <div class="col-md-5 col-md-offset-3">
+                    <form method="get">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="form-group">
+                                    <select class="form-control select-select2" name="location_id">
+                                        <option value="">{{ __('Lọc theo khu vực') }}</option>
+                                        @if(!empty($locations))
+                                            @foreach($locations as $location)
+                                                <option value="{{ $location->id }}" @if(request('location_id') == $location->id) selected @endif>{{ $location->name }}</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="agent-search-box" class="form-control agent-search-box" placeholder="{{ __('Tìm kiếm ...') }}" name="search_key" value="{{ request('search_key') }}">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-default" type="submit"><i class="fa fa-search"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
                 <div class="col-md-4 text-right">
                     <a href="{{ route('agents.create') }}" class="btn btn-sm btn-primary"><i class="fa fa-plus"></i> {{ __('Add employee') }}</a>

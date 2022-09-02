@@ -12,10 +12,24 @@ use Illuminate\Validation\Rule;
 
 class AgentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $agents = Agent::with('location')->paginate(15);
-        return view('agent.index', compact('agents'));
+        $filter = [];
+        if (!empty($request->input('search_key'))) {
+            $search_key = '%' . $request->input('search_key') . '%';
+            $filter = [
+                [function ($query) use ($search_key) {
+                    $query->where('name', 'LIKE', $search_key)
+                        ->orWhere('phone', 'LIKE', $search_key);
+                }]
+            ];
+        }
+        if (!empty($request->input('location_id'))) {
+            $filter[] = ['location_id', $request->input('location_id')];
+        }
+        $locations = Location::all();
+        $agents = Agent::with('location')->where($filter)->paginate(15);
+        return view('agent.index', compact('agents', 'locations'));
     }
 
     public function create()
