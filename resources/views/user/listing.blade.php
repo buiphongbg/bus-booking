@@ -17,7 +17,9 @@
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th><i class="fa fa-user"></i> Username</th>
                     <th class="hidden-xs hidden-sm hidden-md"><i class="fa fa-envelope-o"></i> Email</th>
+                    <th><i class="fa fa-bolt"></i> Location</th>
                     <th><i class="fa fa-bolt"></i> Role</th>
+                    <th><i class="fa fa-bolt"></i> Status</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
@@ -27,9 +29,11 @@
                         <td class="text-center hidden-xs hidden-sm">{{ $user->id }}</td>
                         <td><a href="javascript:void(0)">{{ $user->name }}</a></td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $user->email }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ $user->location->name }}</td>
                         <td>
                             {{ !empty($user->roles) ? implode(', ', $user->roles->pluck('name')->toArray()) : '' }}
                         </td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ $user->status == true ? "Active" : "In-active" }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('users.edit', $user) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

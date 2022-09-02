@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 
 use App\Models\User;
+use App\Models\Location;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 
@@ -12,21 +13,26 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::with('roles')->paginate(2);
+
+        $users = User::with('roles')->paginate(10);
         return view('user.listing', compact('users'));
     }
 
     public function create()
     {
         $roles = Role::pluck('name', 'id');
-        return view('user.create', compact('roles'));
+        $locations = Location::pluck('name', 'id');
+        return view('user.create', compact('roles', 'locations'));
     }
 
     public function store(Request $request)
     {
         $rules = array(
             'name'       => 'required',
-            'email'      => 'required|email'
+            'email'      => 'required|email',
+            'password'   => 'required',
+            'status'     => 'required',
+            'location_id' => 'required',
         );
         $validator = Validator::make($request->input(), $rules);
 
@@ -34,7 +40,8 @@ class UserController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $user_data = $request->only(['name', 'email']);
+            $user_data = $request->only(['name', 'email', 'password', 'status', 'location_id']);
+            $user_data['password'] = bcrypt($user_data['password']);
             $user = new User($user_data);
             $user->save();
 
