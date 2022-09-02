@@ -148,7 +148,7 @@ class BookingManagementController extends Controller
             ];
         }
         $agent = Agent::where('code', $request->input('agent_code'))->first();
-        if (!empty($agent)) {
+        if (!empty($agent) && $agent->status == Agent::STATUS_ACTIVE) {
             $booking_order_request = new GetBookingOrderRequest([
                 'from_id' => $request->input('from_id', 0),
                 'to_id' => $request->input('to_id', 0),
