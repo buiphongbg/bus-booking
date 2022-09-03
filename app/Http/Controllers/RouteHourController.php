@@ -198,6 +198,8 @@ class RouteHourController extends Controller
                 }
 
                 return !empty($valid_hours) ? implode('|', $valid_hours->pluck('id')->toArray()) : '';
+            })->filter(function ($value) {
+                return !empty($value);
             });
         }
         return null;
