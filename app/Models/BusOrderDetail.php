@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $start_location_id
  * @property int $midpoint_count
  * @property int $change_to_id
+ * @property string $status_text
  * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
@@ -84,5 +85,14 @@ class BusOrderDetail extends Model
     public function getIsOwnerAttribute(): bool
     {
         return $this->created_by == session('booking_agent_id');
+    }
+
+    public function getStatusTextAttribute(): string
+    {
+        return match ($this->seat_status) {
+            'complete' => __('Booked'),
+            'confirm' => __('Reserved'),
+            default => $this->seat_status,
+        };
     }
 }
