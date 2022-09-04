@@ -33,7 +33,7 @@
                         <label class="control-label">{{ __('Select a date') }}</label>
                     </div>
                     <div class="col-md-3">
-                        <div class="input-group date input-datepicker" data-date="{{ $settings['allow_booking_until'] ?? '' }}" data-date-format="dd-mm-yyyy">
+                        <div class="input-group date booking-until-datepicker" data-date="{{ $settings['allow_booking_until'] ?? '' }}" data-date-format="dd-mm-yyyy">
                             <input type="text" name="allow_booking_until" class="form-control" required v-model="allowBookingUntil">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
@@ -111,5 +111,5 @@
         const UsersBookFromLocation = JSON.parse(atob('{{ base64_encode(json_encode($usersBookFromLocation)) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/setting_restrictions.js?v=1.0.1') }}"></script>
+    <script src="{{ asset('js/setting_restrictions.js?v=1.0.2') }}"></script>
 @endpush

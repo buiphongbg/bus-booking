@@ -11,8 +11,13 @@ createApp({
         }
     },
     mounted() {
+        const currentApp = this;
         this.bookFromLocations = Object.values(BookFromLocations);
         this.usersBookFromLocation = Object.values(UsersBookFromLocation);
+        $('.booking-until-datepicker').datepicker().on('changeDate', function(e) {
+            const inputElm = $(e.target).find('input');
+            currentApp.allowBookingUntil = inputElm.val();
+        });
     },
     watch: {
         allowBookingDaysAhead(newValue, oldValue) {

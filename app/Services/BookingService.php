@@ -914,14 +914,16 @@ class BookingService
         return true;
     }
 
-    public function getLimitFromLocation()
+    public function getLimitFromLocation(): array
     {
         $only_book_from_locations = $this->settingService->getSetting('only_book_from_locations', []);
         $users_booking_from_location = $this->settingService->getSetting('users_booking_from_location', []);
         if (!empty($users_booking_from_location) && in_array(Auth::id(), $users_booking_from_location)) {
             $from_location_ids = [Auth::user()->location_id];
         } elseif (!empty($only_book_from_locations)) {
-            $from_location_ids = $only_book_from_locations;
+            if (in_array(Auth::user()->location_id, $only_book_from_locations)) {
+                $from_location_ids = [Auth::user()->location_id];
+            }
         }
         return $from_location_ids ?? [];
     }

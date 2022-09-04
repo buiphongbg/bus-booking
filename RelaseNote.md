@@ -41,3 +41,7 @@
 ####V2.2.1 - 2022-08-31
 - Update fix error view/print form.
 - Fix error load timezone
+####V2.2.2 - 2022-09-04
+- BOOK-49: update check, setting restriction
+- Fix bug BOOK-51
+- BOOK-56: update status text

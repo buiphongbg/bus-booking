@@ -26,7 +26,7 @@
         <!-- RSS Widget -->
         <!-- Add .dropdown-left-responsive class to align the dropdown menu left (so its visible on mobile) -->
         <li id="rss-widget" class="dropdown dropdown-left-responsive">
-            <a href="javascript:">v2.2.1 - {{ \Carbon\Carbon::now()->format('d/m/Y H:i:s') }} ({{ config('app.timezone') }})</a>
+            <a href="javascript:">v2.2.2 - {{ \Carbon\Carbon::now()->format('d/m/Y H:i:s') }} ({{ config('app.timezone') }})</a>
         </li>
         <!-- END RSS Widget -->
 
