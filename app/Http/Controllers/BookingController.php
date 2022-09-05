@@ -78,7 +78,7 @@ class BookingController extends Controller
             }
         }
 
-        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations',
+        return view('booking.view_print_form', compact('user', 'busTypes', 'from_locations',
             'bus_orders', 'seats_layout', 'seat_colors', 'error'));
     }
 

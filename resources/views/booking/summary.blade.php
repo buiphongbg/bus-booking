@@ -50,15 +50,17 @@
                             <!-- Addresses -->
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div><strong>Thông tin khách hàng:</strong></div>
-                                    <div><strong>Họ tên: </strong>{{ $customer->name }}</div>
-                                    <div><strong>Email: </strong>{{ $customer->email }}</div>
-                                    <div><strong>Điện thoại: </strong>{{ $customer->phone }}</div>
+                                    <div><strong>{{ __('Số hóa đơn') }}:</strong></div>
+                                    <div><strong>{{ __('Thông tin khách hàng') }}:</strong></div>
+                                    <div><strong>{{ __('Họ tên') }}: </strong>{{ $customer->name }}</div>
+                                    <div><strong>{{ __('Email') }}: </strong>{{ $customer->email }}</div>
+                                    <div><strong>{{ __('Điện thoại') }}: </strong>{{ $customer->phone }}</div>
                                 </div>
                                 <div class="col-md-5 col-md-offset-1">
-                                    <div><strong>Thông tin chuyến xe:</strong></div>
-                                    <div><strong>Tuyến: </strong>{{ $routeService->getRouteName($bus_order->route) }}</div>
-                                    <div><strong>Ngày khởi hành: </strong>{{ date('H:i d/m/Y', $bus_order->start_time) }}</div>
+                                    <div><strong>{{ __('Thông tin chuyến xe') }}:</strong></div>
+                                    <div><strong>{{ __('Tuyến') }}: </strong>{{ $routeService->getRouteName($bus_order->route) }}</div>
+                                    <div><strong>{{ __('Ngày khởi hành') }}: </strong>{{ date('H:i d/m/Y', $bus_order->start_time) }}</div>
+                                    <div><strong>{{ __('Score(s)') }}: </strong></div>
                                 </div>
                             </div>
                             <!-- END Addresses -->
@@ -76,11 +78,11 @@
                                         <tr>
                                             <th></th>
                                             <th></th>
-                                            <th>Tuyến</th>
-                                            <th>Ngày khời hành</th>
-                                            <th>Số ghế</th>
-                                            <th>Giá</th>
-                                            <th>Thời gian đón</th>
+                                            <th>{{ __('Tuyến') }}</th>
+                                            <th>{{ __('Ngày khời hành') }}</th>
+                                            <th>{{ __('Số ghế') }}</th>
+                                            <th>{{ __('Giá') }}</th>
+                                            <th>{{ __('Thời gian đón') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>

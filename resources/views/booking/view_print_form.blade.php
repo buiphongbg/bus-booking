@@ -142,7 +142,9 @@
                                                     <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
                                                     <td>{{ $order_detail->route->name ?? '' }}</td>
                                                     <td>{{ $order_detail->customer_book->note ?? '' }}</td>
-                                                    <td></td>
+                                                    <td>
+                                                        <a href="{{ route('booking.summary', ['booking_code' => $order_detail->customer_book->code]) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In hóa đơn') }}</a>
+                                                    </td>
                                                     <td></td>
                                                 </tr>
                                             @endforeach
