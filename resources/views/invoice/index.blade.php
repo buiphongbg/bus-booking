@@ -23,13 +23,14 @@
         <form method="get" class="form-filter-report">
             @csrf
             <div class="row">
-                <div class="col-md-2 form-group">
-
-                </div>
-                <div class="col-md-1">
-                    <label class="control-label">&nbsp;</label>
-                    <div>
-                        <button type="submit" class="btn btn-primary">{{ __('Search') }}</button>
+                <div class="col-md-4 form-group col-md-offset-4">
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="text" id="customer-search-box" class="form-control customer-search-box" placeholder="{{ __('Tìm kiếm ...') }}" name="search_key" value="{{ request('search_key') }}">
+                            <span class="input-group-btn">
+                                <button class="btn btn-default" type="submit"><i class="fa fa-search"></i></button>
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -46,6 +47,7 @@
                     <th>{{ __('Tuyến xe chính') }}</th>
                     <th>{{ __('Ngày K/H') }}</th>
                     <th>{{ __('Giờ K/H') }}</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
@@ -58,16 +60,20 @@
                             <td>{{ $invoice->customer->name ?? '' }}</td>
                             <td>{{ $invoice->customer->phone ?? '' }}</td>
                             <td>{{ format_date('d/m/Y', $invoice->created_at) }}</td>
-                            <td></td>
+                            <td>{{ $invoice->route ? $routeService->getRouteName($invoice->route) : '' }}</td>
                             <td>{{ !empty($invoice->bus_order) ? $routeService->getRouteName($invoice->bus_order->route) : '' }}</td>
                             <td>{{ !empty($invoice->bus_order) ? format_date('d/m/Y', $invoice->bus_order->date_to_start) : '' }}</td>
-                            <td></td>
+                            <td>{{ $invoice->time_to_start }}</td>
+                            <td>
+                                <a href="{{ route('booking.summary', ['booking_code' => $invoice->code]) }}" class="btn btn-sm btn-default"><i class="gi gi-eye_open"></i></a>
+                            </td>
                         </tr>
                     @endforeach
                 @endif
             </tbody>
         </table>
         <div class="d-flex justify-content-center">
+            {!! $invoices->links() !!}
         </div>
     </div>
 @stop

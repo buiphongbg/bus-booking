@@ -29,7 +29,18 @@ class InvoiceController extends Controller
     public function index(Request $request)
     {
         $page_size = 15;
-        $invoices = CustomerBookDetail::with(['bus_order', 'customer'])->paginate($page_size);
+
+        $query = CustomerBookDetail::with(['bus_order', 'customer']);
+        if (!empty($request->input('search_key'))) {
+            $search_key = '%' . $request->input('search_key') . '%';
+            $query->where('code', 'LIKE', $search_key);
+            $query->orWhereHas('customer', function ($q) use ($search_key) {
+                $q->where('name', 'LIKE', $search_key)
+                    ->orWhere('phone', 'LIKE', $search_key);
+            });
+        }
+
+        $invoices = $query->orderBy('created_at', 'DESC')->paginate($page_size);
         return view('invoice.index', compact('invoices', 'page_size'));
     }
 }

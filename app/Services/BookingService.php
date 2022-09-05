@@ -341,11 +341,15 @@ class BookingService
         }
         DB::beginTransaction();
         try {
+            /** @var BusOrderDetail $order_detail */
+            $order_detail = $order_details->first();
             /** @var CustomerBookDetail $customer_book */
             $customer_book = CustomerBookDetail::firstOrCreate([
-                'code' => $this->_getCodeCustomerBook($order_details->first()),
+                'code' => $this->_getCodeCustomerBook($order_detail),
                 'customer_id' => $customer->id,
-                'list_bus_order_id' => $order_details->first()->bus_order_id,
+                'list_bus_order_id' => $order_detail->bus_order_id,
+                'route_id' => $order_detail->route_id,
+                'time_to_start' => $order_detail->time_to_start
             ]);
 
             $seat_status = 'confirm';
@@ -517,7 +521,9 @@ class BookingService
                 'payment_method' => $current_order_detail->customer_book->payment_method,
                 'note' => $current_order_detail->customer_book->note,
                 'created_by' => $agent->id,
-                'score' => $current_order_detail->customer_book->customer->booked_count
+                'score' => $current_order_detail->customer_book->customer->booked_count,
+                'route_id' => $route_hour->route_id,
+                'time_to_start' => $route_hour->hour
             ]);
 
             $new_order_detail = BusOrderDetail::create([
