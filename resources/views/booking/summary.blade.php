@@ -50,7 +50,7 @@
                             <!-- Addresses -->
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div><strong>{{ __('Số hóa đơn') }}:</strong></div>
+                                    <div><strong>{{ __('Số hóa đơn') }}:</strong>{{ $customer_book->code }}</div>
                                     <div><strong>{{ __('Thông tin khách hàng') }}:</strong></div>
                                     <div><strong>{{ __('Họ tên') }}: </strong>{{ $customer->name }}</div>
                                     <div><strong>{{ __('Email') }}: </strong>{{ $customer->email }}</div>
@@ -60,7 +60,7 @@
                                     <div><strong>{{ __('Thông tin chuyến xe') }}:</strong></div>
                                     <div><strong>{{ __('Tuyến') }}: </strong>{{ $routeService->getRouteName($bus_order->route) }}</div>
                                     <div><strong>{{ __('Ngày khởi hành') }}: </strong>{{ date('H:i d/m/Y', $bus_order->start_time) }}</div>
-                                    <div><strong>{{ __('Score(s)') }}: </strong></div>
+                                    <div><strong>{{ __('Score(s)') }}:{{ $customer_book->score }}</strong></div>
                                 </div>
                             </div>
                             <!-- END Addresses -->
@@ -123,10 +123,10 @@
                                     <thead>
                                     <tr>
                                         <th></th>
-                                        <th>Tuyến</th>
-                                        <th>Số ghế</th>
-                                        <th>Giá</th>
-                                        <th>Thời gian đón</th>
+                                        <th>{{ __('Tuyến') }}</th>
+                                        <th>{{ __('Số ghế') }}</th>
+                                        <th>{{ __('Giá') }}</th>
+                                        <th>{{ __('Thời gian đón') }}</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -142,12 +142,9 @@
                                     </tbody>
                                 @endif
                             </table>
-                            <!-- END Product Table -->
                         </div>
                     </div>
-                    <!-- END Content -->
                 </div>
-                <!-- END Invoice Tile -->
             </div>
         </div>
     </div>

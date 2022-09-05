@@ -14,8 +14,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property int $customer_id
  * @property int $list_bus_order_id
+ * @property int $route_id
  * @property string $payment_method
  * @property int $created_by
+ * @property string $time_to_start
  * @property int $score
  * @property string $note
  * @property bool $is_owner
@@ -29,7 +31,8 @@ class CustomerBookDetail extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'list_bus_order_id', 'customer_id', 'payment_method', 'created_by', 'score', 'note'];
+    protected $fillable = ['code', 'list_bus_order_id', 'route_id', 'customer_id', 'payment_method', 'time_to_start',
+        'created_by', 'score', 'note'];
 
     public function bus_order(): BelongsTo
     {

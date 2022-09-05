@@ -8,7 +8,6 @@
             'section' => ['booking'],
             'child_items' => [],
         ],
-
         [
             'title' => __('Booking'),
             'route' => '#',
@@ -35,7 +34,13 @@
                 ]
             ],
         ],
-
+        [
+            'title' => __('Invoices'),
+            'route' => route('invoices.index'),
+            'icon' => 'fa fa-fire',
+            'section' => ['invoices'],
+            'child_items' => [],
+        ],
         [
             'title' => __('Bus Management'),
             'route' => '#',

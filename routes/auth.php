@@ -26,6 +26,7 @@ use App\Http\Controllers\BusOrderController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\InvoiceController;
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
@@ -145,6 +146,10 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => 'reports'], function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/list-bus-orders', [ReportController::class, 'getListBusOrder'])->name('reports.list_bus_orders');
+    });
+
+    Route::group(['prefix' => 'invoices'], function () {
+        Route::get('/', [InvoiceController::class, 'index'])->name('invoices.index');
     });
 
     Route::group(['prefix' => 'settings'], function () {
