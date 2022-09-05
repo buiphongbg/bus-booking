@@ -45,3 +45,5 @@
 - BOOK-49: update check, setting restriction
 - Fix bug BOOK-51
 - BOOK-56: update status text
+####V2.2.3 - 2022-09-05
+- BOOK-59: Lock bus, check with parent-child
