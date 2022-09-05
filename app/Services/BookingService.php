@@ -141,11 +141,19 @@ class BookingService
             $bus_order = ListBusOrder::where('code', $request->order_code)->first();
             /** @var RouteHour $route_hour */
             $route_hour = RouteHour::find($request->route_hour_id);
-            if ($this->routeLocked($bus_order, $route_hour)) {
-                return [
-                    'success' => false,
-                    'message' => __('Xe đang bị khoá. Liên Hệ Quản Lý.')
-                ];
+            if ($lock_type = $this->routeLocked($bus_order, $route_hour)) {
+                switch ($lock_type) {
+                    case 'parent_locked':
+                        return [
+                            'success' => false,
+                            'message' => __('Chuyến xe chính đang tạm khóa. Liên hệ quản lý.')
+                        ];
+                    case 'route_locked':
+                        return [
+                            'success' => false,
+                            'message' => __('Xe đang bị khoá. Liên hệ quản lý.')
+                        ];
+                }
             }
 
             $price = $route_hour->price;
@@ -820,14 +828,27 @@ class BookingService
         return true;
     }
 
-    public function routeLocked(ListBusOrder $bus_order, RouteHour $route_hour): bool
+    public function routeLocked(ListBusOrder $bus_order, RouteHour $route_hour): bool|string
     {
         $locked_buses = $this->getLockedBuses($bus_order->date_to_start);
-        return $locked_buses->where('route_hour_id', $route_hour->id)
+        $parent_locked = $locked_buses->where('route_hour_id', $bus_order->route_hour_id)
             ->where('bus_route_id', $bus_order->route_id)
             ->where('bus_type_id', $bus_order->bus_type_id)
             ->where('bus_index', $bus_order->bus_index)
-            ->count() > 0;
+            ->count();
+        if ($parent_locked) {
+            return 'parent_locked';
+        } else {
+            $route_locked = $locked_buses->where('route_hour_id', $route_hour->id)
+                ->where('bus_route_id', $bus_order->route_id)
+                ->where('bus_type_id', $bus_order->bus_type_id)
+                ->where('bus_index', $bus_order->bus_index)
+                ->count();
+            if ($route_locked) {
+                return 'route_locked';
+            }
+        }
+        return false;
     }
 
     public function getLockedBuses(string $start_date)
