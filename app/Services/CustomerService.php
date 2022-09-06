@@ -46,7 +46,10 @@ class CustomerService
                 'free_offer' => $freeOffer,
                 'customer_booked_count' => $customer->booked_count
             ]);
-            $customer->decrement('booked_count', $usedBookedCount);
+            $customer->update([
+                'booked_count' => DB::raw('booked_count - ' . $usedBookedCount),
+                'last_reset_score' => $freeBookedCount
+            ]);
         }
 
         if (!empty($statistic)) {
@@ -75,9 +78,14 @@ class CustomerService
     {
         $statistic = CustomerStatistic::where('customer_id', $customerId)->first();
 
-        $customer = Customer::find($customerId);
+        /** @var Customer $customer */
+        $customer = Customer::lockForUpdate()->find($customerId);
         if (!empty($customer)) {
-            $customer->decrement('booked_count');
+            if ($customer->booked_count > 0) {
+                $customer->decrement('booked_count');
+            } else {
+                $customer->booked_count = $customer->last_reset_score;
+            }
         }
 
         if (!empty($statistic)) {

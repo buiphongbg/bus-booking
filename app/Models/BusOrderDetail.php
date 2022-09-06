@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $route_id
  * @property string $seat_id
  * @property string $seat_status
+ * @property int $customer_book_id
  * @property float $price
  * @property int $created_by
  * @property bool $is_owner
