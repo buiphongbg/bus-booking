@@ -159,6 +159,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/restrictions', [SettingController::class, 'updateRestriction'])->name('settings.update_restriction');
         Route::post('/restrictions/item', [SettingController::class, 'addRestrictionItem'])->name('settings.update_restriction_item');
         Route::delete('/restrictions/item', [SettingController::class, 'removeRestrictionItem'])->name('settings.remove_restriction_item');
+        Route::get('/access-limit', [SettingController::class, 'accessLimit'])->name('settings.access_limit');
+        Route::post('/access-limit', [SettingController::class, 'addLimitItem'])->name('settings.access_limit.add_item');
+        Route::delete('/access-limit', [SettingController::class, 'removeLimitItem'])->name('settings.access_limit.delete_item');
     });
 
     Route::resource('roles', RoleController::class);

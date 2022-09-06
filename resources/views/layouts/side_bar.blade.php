@@ -203,6 +203,13 @@
             'icon' => 'gi gi-ban',
             'section' => ['restrictions'],
             'child_items' => [],
+        ],
+        [
+            'title' => __('Security & Access Limit'),
+            'route' => route('settings.access_limit'),
+            'icon' => 'gi gi-ban',
+            'section' => ['access_limit'],
+            'child_items' => [],
         ]
     ];
     $currentRoute = explode(".", Request::route()->getName());
