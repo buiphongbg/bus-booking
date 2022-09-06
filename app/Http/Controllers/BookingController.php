@@ -78,7 +78,7 @@ class BookingController extends Controller
             }
         }
 
-        return view('booking.bus_form', compact('user', 'busTypes', 'from_locations',
+        return view('booking.view_print_form', compact('user', 'busTypes', 'from_locations',
             'bus_orders', 'seats_layout', 'seat_colors', 'error'));
     }
 
@@ -291,8 +291,9 @@ class BookingController extends Controller
 
     public function summary(Request $request)
     {
-        [$bus_order, $order_details, $customer] = $this->bookingService->getBookingInfo($request->input('booking_code'));
-        return view('booking.summary', compact('bus_order', 'order_details', 'customer'));
+        [$bus_order, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
+        return view('booking.summary', compact('bus_order', 'order_details', 'customer',
+            'customer_book'));
     }
 
     public function getSeatInfo(CheckSeatInfoRequest $request): array
