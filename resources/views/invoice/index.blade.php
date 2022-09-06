@@ -47,6 +47,7 @@
                     <th>{{ __('Tuyến xe chính') }}</th>
                     <th>{{ __('Ngày K/H') }}</th>
                     <th>{{ __('Giờ K/H') }}</th>
+                    <th>{{ __('Status') }}</th>
                     <th></th>
                 </tr>
             </thead>
@@ -64,6 +65,7 @@
                             <td>{{ !empty($invoice->bus_order) ? $routeService->getRouteName($invoice->bus_order->route) : '' }}</td>
                             <td>{{ !empty($invoice->bus_order) ? format_date('d/m/Y', $invoice->bus_order->date_to_start) : '' }}</td>
                             <td>{{ $invoice->time_to_start }}</td>
+                            <td>{{ $invoice->status_text }}</td>
                             <td>
                                 <a href="{{ route('booking.summary', ['booking_code' => $invoice->code]) }}" class="btn btn-sm btn-default"><i class="gi gi-eye_open"></i></a>
                             </td>

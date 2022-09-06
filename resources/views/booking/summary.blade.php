@@ -58,8 +58,8 @@
                                 </div>
                                 <div class="col-md-5 col-md-offset-1">
                                     <div><strong>{{ __('Thông tin chuyến xe') }}:</strong></div>
-                                    <div><strong>{{ __('Tuyến') }}: </strong>{{ $routeService->getRouteName($bus_order->route) }}</div>
-                                    <div><strong>{{ __('Ngày khởi hành') }}: </strong>{{ date('H:i d/m/Y', $bus_order->start_time) }}</div>
+                                    <div><strong>{{ __('Tuyến') }}: </strong>{{ !empty($bus_order->route) ? $routeService->getRouteName($bus_order->route) : '' }}</div>
+                                    <div><strong>{{ __('Ngày khởi hành') }}: </strong>{{ !empty($bus_order->start_time) ? date('H:i d/m/Y', $bus_order->start_time) : '' }}</div>
                                     <div><strong>{{ __('Score(s)') }}:{{ $customer_book->score }}</strong></div>
                                 </div>
                             </div>

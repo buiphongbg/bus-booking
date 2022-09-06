@@ -374,6 +374,7 @@ class BookingService
             if (!empty($request->payment_method) && $missing_price_orders == 0) {
                 $seat_status = 'complete';
                 $customer_book->payment_method = $request->payment_method;
+                $customer_book->status = CustomerBookDetail::STATUS_BOOKED;
             }
             $customer_book->note = $request->note;
             $customer_book->save();
