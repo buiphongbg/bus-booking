@@ -216,10 +216,15 @@ class BookingService
     {
         if (!empty($request->agent_code)) {
             $agent = Agent::where('code', $request->agent_code)->first();
-            if (empty($agent) || $agent->status != Agent::STATUS_ACTIVE) {
+            if (empty($agent)) {
                 return [
                     'success' => false,
                     'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                ];
+            } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+                return [
+                    'success' => false,
+                    'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
                 ];
             }
         }
