@@ -28,34 +28,6 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\InvoiceController;
 
-Route::middleware('guest')->group(function () {
-    Route::get('mokhoa', [AuthenticatedSessionController::class, 'create'])
-            ->name('login');
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
-    /*
-        Route::get('register', [RegisteredUserController::class, 'create'])
-                    ->name('register');
-
-        Route::post('register', [RegisteredUserController::class, 'store']);
-
-
-
-
-
-        Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-                    ->name('password.request');
-
-        Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-                    ->name('password.email');
-
-        Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-                    ->name('password.reset');
-
-        Route::post('reset-password', [NewPasswordController::class, 'store'])
-                    ->name('password.update');
-    */
-});
-
 Route::middleware('auth')->group(function () {
     /*
         Route::get('verify-email', [EmailVerificationPromptController::class, '__invoke'])

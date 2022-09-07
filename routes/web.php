@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\RouteHourController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use Illuminate\Support\Facades\Auth;
 use App\Models\RouteHour;
 use App\Services\BookingService;
@@ -60,6 +61,10 @@ Route::middleware(['trust_ips'])->group(function () {
     });
     Route::get('/start', [MainController::class, 'start'])->name('start');
     Route::get('/start/check-agent-code', [MainController::class, 'checkAgentCode'])->name('start.check_agent_code');
+
+    Route::get('mokhoa', [AuthenticatedSessionController::class, 'create'])
+        ->name('login');
+    Route::post('login', [AuthenticatedSessionController::class, 'store']);
 });
 
 Route::middleware(['auth'])->group(function () {

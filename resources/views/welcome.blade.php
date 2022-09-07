@@ -1,6 +1,6 @@
 @extends('layouts.default')
 @section('content')
-    <div class="text-center">
+    <div class="text-center" style="margin-top: 100px;">
         <a href="javascript:" class="btn btn-md btn-primary" onclick="verifyAgentCode()">{{ __('Đăng nhập') }}</a>
     </div>
 @endsection
