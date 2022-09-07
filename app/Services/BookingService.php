@@ -267,6 +267,7 @@ class BookingService
                     if (!empty($order_detail->customer_book->customer)) {
                         if ($last_status == 'complete') {
                             $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
+                            $has_free_ticket = $this->cancelFreeTicketForScoreChange($order_detail->customer_book->customer_id);
                         }
                         CustomerLog::create([
                             'customer_id' => $order_detail->customer_book->customer_id,
@@ -278,7 +279,7 @@ class BookingService
 
                     event(new BookingCancelled($order_detail, $last_status));
 
-                    if ($agent) {
+                    if (!empty($agent)) {
                         AgentActionLog::create([
                             'agent_id' => $agent->id,
                             'route_id' => $order_detail->bus_order->route_id,
@@ -290,7 +291,8 @@ class BookingService
                 $this->updateBusOrderStatistic($order_detail->bus_order_id);
                 DB::commit();
                 return [
-                    'success' => true
+                    'success' => true,
+                    'has_free_ticket' => $has_free_ticket ?? false
                 ];
             } else {
                 DB::rollBack();
@@ -1057,6 +1059,37 @@ class BookingService
             }
         }
         return $seat_ids;
+    }
+
+    public function cancelFreeTicketForScoreChange(int $customerId): bool
+    {
+        /** @var Customer $customer */
+        $customer = Customer::find($customerId);
+        if ($customer->booked_count == $customer->last_reset_score) {
+            // Cancel free ticket
+            $customer_books = CustomerBookDetail::where('customer_id', $customerId)
+                ->limit(20)
+                ->orderBy('created_at', 'DESC')
+                ->pluck('id')
+                ->toArray();
+            /** @var BusOrderDetail $latest_free_ticket */
+            $latest_free_ticket = BusOrderDetail::where('price', 0)
+                ->whereIn('customer_book_id', $customer_books)
+                ->orderBy('created_at', 'DESC')
+                ->first();
+            if (!empty($latest_free_ticket)) {
+                /** @var BusOrderDetail $has_price_ticket */
+                $has_price_ticket = BusOrderDetail::where('customer_book_id', $latest_free_ticket->customer_book_id)
+                    ->where('price', '>', 0)
+                    ->first();
+                if (!empty($has_price_ticket)) {
+                    $latest_free_ticket->price = $has_price_ticket->price;
+                    $latest_free_ticket->save();
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public function clearLocationCaches(): bool

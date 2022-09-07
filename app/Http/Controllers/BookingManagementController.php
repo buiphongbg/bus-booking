@@ -92,7 +92,8 @@ class BookingManagementController extends Controller
         $result = $this->bookingService->cancelBooking($order_detail->id, $request);
         if ($result['success']) {
             return [
-                'success' => true
+                'success' => true,
+                'message' => $result['has_free_ticket'] ? __('01 Vé miễn phí sẽ được thu hồi. Không hoàn tiền khi huỷ vé này!') : ''
             ];
         }
         return [
