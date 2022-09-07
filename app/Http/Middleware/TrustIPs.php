@@ -28,7 +28,7 @@ class TrustIPs
         $limitIPs = $this->settingService->getSetting('limit_ips');
         if (!empty($limitIPs)) {
             if (!in_array($requestIP, $limitIPs)) {
-                //todo: return blank page
+                return redirect(route('welcome'));
             }
         }
         $limitDomains = $this->settingService->getSetting('limit_domains');
@@ -36,8 +36,8 @@ class TrustIPs
             $domainIPs = array_map(function ($domain) {
                 return gethostbyname($domain);
             }, $limitDomains);
-            if (!in_array($requestIP, $limitIPs)) {
-                //todo: return blank page
+            if (!in_array($requestIP, $domainIPs)) {
+                return redirect(route('welcome'));
             }
         }
         return $next($request);

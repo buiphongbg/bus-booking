@@ -24,13 +24,9 @@ use Illuminate\Support\Facades\Storage;
 |
 */
 
-Route::get('/', function () {
-    return redirect('/dashboard');
-});
-
 Route::get('getmacshellexec',function()
 {
-    // $shellexec = shell_exec('getmac'); 
+    // $shellexec = shell_exec('getmac');
     // dd($shellexec);
     // $path = "file:\\\C:\\Users\\Public\\file.txt";
     // $path = Storage::path($path);
@@ -56,12 +52,22 @@ Route::get('getmacshellexec',function()
     dd($pcName[0], $items);
 });
 
-Route::post('/location/ajax/getAllTo', [LocationController::class, 'ajaxGetAllTo'])->name('location.ajax.get_all_to');
-Route::post('/route-hour/ajax/getAll', [RouteHourController::class, 'ajaxGetAll'])->name('route_hour.ajax.get_all');
+Route::get('/welcome', [MainController::class, 'index'])->name('welcome');
+
+Route::middleware(['trust_ips'])->group(function () {
+    Route::get('/', function () {
+        return redirect('/start');
+    });
+    Route::get('/start', [MainController::class, 'start'])->name('start');
+    Route::get('/start/check-agent-code', [MainController::class, 'checkAgentCode'])->name('start.check_agent_code');
+});
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [MainController::class, 'dashboard'])->name('dashboard');
     Route::get('/booking', [MainController::class, 'booking'])->name('booking');
+
+    Route::post('/location/ajax/getAllTo', [LocationController::class, 'ajaxGetAllTo'])->name('location.ajax.get_all_to');
+    Route::post('/route-hour/ajax/getAll', [RouteHourController::class, 'ajaxGetAll'])->name('route_hour.ajax.get_all');
 });
 
 
