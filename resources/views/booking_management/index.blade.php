@@ -178,6 +178,12 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label class="control-label"><strong>{{ __('Ghi chú') }}</strong></label>
+                                        <textarea name="note" class="form-control" rows="5"></textarea>
+                                    </div>
+                                </div>
                             </div>
                         </form>
                     </div>

@@ -116,7 +116,7 @@ class BookingManagementController extends Controller
                 'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
             ];
         }
-        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request->payment_method);
+        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request);
         if ($result['success']) {
             return [
                 'success' => true,

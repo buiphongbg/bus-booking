@@ -48,6 +48,7 @@
                     <th>{{ __('Ngày K/H') }}</th>
                     <th>{{ __('Giờ K/H') }}</th>
                     <th>{{ __('Status') }}</th>
+                    <th>{{ __('Seat #') }}</th>
                     <th></th>
                 </tr>
             </thead>
@@ -66,6 +67,11 @@
                             <td>{{ !empty($invoice->bus_order) ? format_date('d/m/Y', $invoice->bus_order->date_to_start) : '' }}</td>
                             <td>{{ $invoice->time_to_start }}</td>
                             <td>{{ $invoice->status_text }}</td>
+                            <td>
+                                @if(!empty($invoice->order_details))
+                                    {{ implode(', ', $invoice->order_details->where('seat_status', 'complete')->pluck('seat_id')->toArray()) }}
+                                @endif
+                            </td>
                             <td>
                                 <a href="{{ route('booking.summary', ['booking_code' => $invoice->code]) }}" class="btn btn-sm btn-default"><i class="gi gi-eye_open"></i></a>
                             </td>
