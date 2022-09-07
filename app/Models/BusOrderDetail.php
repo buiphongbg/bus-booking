@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $midpoint_count
  * @property int $change_to_id
  * @property string $status_text
+ * @property int $customer_book_id
  * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order

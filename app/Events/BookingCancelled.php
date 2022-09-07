@@ -16,14 +16,15 @@ class BookingCancelled implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $book_detail_id;
-    public $seat_id;
-    public $status;
-    public $order_id;
+    public int $book_detail_id;
+    public string $seat_id;
+    public string $status;
+    public int $order_id;
     public $last_status;
-    public $reason;
-    public $created_by;
-    protected $booking_code;
+    public ?string $reason;
+    public int $created_by;
+    public int $customer_book_id;
+    protected string $booking_code;
 
     /**
      * Create a new event instance.
@@ -40,6 +41,7 @@ class BookingCancelled implements ShouldBroadcast
         $this->reason = $reason;
         $this->created_by = $bus_order_detail->created_by;
         $this->booking_code = $bus_order_detail->bus_order->booking_code;
+        $this->customer_book_id = $bus_order_detail->customer_book_id;
     }
 
     public function broadcastAs(): string

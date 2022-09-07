@@ -11,6 +11,7 @@ use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookSeatRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmBookingRequest;
+use App\Http\Requests\ConfirmPaymentBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\AgentActionLog;
@@ -216,10 +217,15 @@ class BookingService
     {
         if (!empty($request->agent_code)) {
             $agent = Agent::where('code', $request->agent_code)->first();
-            if (empty($agent) || $agent->status != Agent::STATUS_ACTIVE) {
+            if (empty($agent)) {
                 return [
                     'success' => false,
                     'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                ];
+            } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+                return [
+                    'success' => false,
+                    'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
                 ];
             }
         }
@@ -355,7 +361,7 @@ class BookingService
             $order_detail = $order_details->first();
             /** @var CustomerBookDetail $customer_book */
             $customer_book = CustomerBookDetail::firstOrCreate([
-                'code' => $this->_getCodeCustomerBook($order_detail),
+                'code' => $request->booking_id,
                 'customer_id' => $customer->id,
                 'list_bus_order_id' => $order_detail->bus_order_id,
                 'route_id' => $order_detail->route_id,
@@ -370,7 +376,9 @@ class BookingService
 
             if (!empty($request->payment_method) && $missing_price_orders == 0) {
                 $seat_status = 'complete';
+                $customer_book->code = $this->_getCodeCustomerBook($order_detail->route, $order_detail->bus_order);
                 $customer_book->payment_method = $request->payment_method;
+                $customer_book->status = CustomerBookDetail::STATUS_BOOKED;
             }
             $customer_book->note = $request->note;
             $customer_book->save();
@@ -441,20 +449,34 @@ class BookingService
         ];
     }
 
-    public function confirmPaymentBooking(BusOrderDetail $order_detail, Agent $agent, string $payment_type): array
+    public function confirmPaymentBooking(BusOrderDetail $order_detail, Agent $agent, ConfirmPaymentBookingRequest $request): array
     {
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($order_detail->id);
             if ($order_detail->canConfirmPayment()) {
+                $customer = $order_detail->customer_book->customer;
+                // Create new invoice for paid booking
+                /** @var CustomerBookDetail $new_customer_book */
+                $new_customer_book = CustomerBookDetail::create([
+                    'code' => $this->_getCodeCustomerBook($order_detail->route, $order_detail->bus_order),
+                    'customer_id' => $customer->id,
+                    'list_bus_order_id' => $order_detail->bus_order_id,
+                    'route_id' => $order_detail->route_id,
+                    'time_to_start' => $order_detail->time_to_start,
+                    'status' => CustomerBookDetail::STATUS_BOOKED,
+                    'payment_method' => $request->payment_method,
+                    'note' => $request->note
+                ]);
+
                 $last_status = $order_detail->seat_status;
-                $order_detail->seat_status = 'complete';
-                $order_detail->save();
+                $order_detail->update([
+                    'seat_status' => 'complete',
+                    'customer_book_id' => $new_customer_book->id
+                ]);
 
                 event(new BookingUpdated($order_detail, $last_status));
-
-                $customer = $order_detail->customer_book->customer;
 
                 $free_book_detail_index = $this->customerService->checkForFreeTicket([$order_detail->id], $customer);
                 if (!empty($free_book_detail_index)) {
@@ -477,7 +499,7 @@ class BookingService
                 return [
                     'success' => true,
                     'message' => '',
-                    'booking_code' => $order_detail->customer_book->code
+                    'booking_code' => $new_customer_book->code
                 ];
             } else {
                 DB::rollBack();
@@ -520,12 +542,14 @@ class BookingService
             /** @var ListBusOrder $old_bus_order */
             $old_bus_order = ListBusOrder::where('id', $old_bus_order_id)->lockForUpdate()->first();
 
+            // todo: check to remove old book detail?
+            //$old_customer_book_detail = $current_order_detail->customer_book;
             $old_status = $current_order_detail->seat_status;
             $current_order_detail->seat_status = 'cancelled';
 
             /** @var CustomerBookDetail $new_customer_book_detail */
             $new_customer_book_detail = CustomerBookDetail::create([
-                'code' => $this->_getCodeCustomerBook($current_order_detail),
+                'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order),
                 'list_bus_order_id' => $bus_order->id,
                 'customer_id' => $current_order_detail->customer_book->customer_id,
                 'payment_method' => $current_order_detail->customer_book->payment_method,
@@ -533,7 +557,8 @@ class BookingService
                 'created_by' => $agent->id,
                 'score' => $current_order_detail->customer_book->customer->booked_count,
                 'route_id' => $route_hour->route_id,
-                'time_to_start' => $route_hour->hour
+                'time_to_start' => $route_hour->hour,
+                'status' => $old_status == 'complete' ? CustomerBookDetail::STATUS_BOOKED : 0
             ]);
 
             $new_order_detail = BusOrderDetail::create([
@@ -1114,13 +1139,15 @@ class BookingService
         return [$timer, $from_route_id];
     }
 
-    private function _getCodeCustomerBook(BusOrderDetail $orderDetail): string
+    private function _getCodeCustomerBook(Route $bookedRoute, ListBusOrder $busOrder): string
     {
-        $code = $orderDetail->route->from_location->code . $orderDetail->route->to_location->code .
-            Carbon::parse($orderDetail->bus_order->date_to_start)->format('dmY');
-        $countKey = 'booked_count_' . $orderDetail->bus_order_id;
-        Cache::remember($countKey, 60*60*24*15, function () use ($orderDetail) {
-            return CustomerBookDetail::where('list_bus_order_id', $orderDetail->bus_order_id)->count();
+        $code = $bookedRoute->from_location->code . $bookedRoute->to_location->code .
+            Carbon::parse($busOrder->date_to_start)->format('dmY');
+        $countKey = 'booked_count_' . $busOrder->id;
+        Cache::remember($countKey, 60*60*24*15, function () use ($busOrder) {
+            return CustomerBookDetail::where('list_bus_order_id', $busOrder->id)
+                ->where('status', '<>', 0)
+                ->count();
         });
         $code .= str_pad(Cache::increment($countKey), 4, 0, STR_PAD_LEFT);
         return $code;

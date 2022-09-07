@@ -165,5 +165,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::resource('roles', RoleController::class);
+
+    Route::get('/agents/get-code', [AgentController::class, 'getCode'])->name('agents.get_code');
     Route::resource('agents', AgentController::class);
 });
