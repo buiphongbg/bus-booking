@@ -199,7 +199,7 @@
                                             <input type="hidden" name="recurrence_type" value="weekdays"/>
                                             <select class="form-control select-select2" name="recurrence_value[]" multiple disabled>
                                                 @foreach($weekdays as $index => $weekday)
-                                                    <option value="{{ $index }}" data-test="test">{{ $weekday }}</option>
+                                                    <option value="{{ $index }}" :selected="routeHour.recurrence_value && routeHour.recurrence_value.indexOf('{{ $index }}') >= 0">{{ $weekday }}</option>
                                                 @endforeach
                                             </select>
                                         </td>

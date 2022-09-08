@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\Agent;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use JetBrains\PhpStorm\ArrayShape;
 
 class AgentController extends Controller
 {
@@ -84,6 +85,10 @@ class AgentController extends Controller
     public function update(Request $request, Agent $agent)
     {
         $rules = array(
+            'code' => [
+                'required',
+                Rule::unique('agents')->ignore($agent->id)
+            ],
             'name' => 'required',
             'dob' => 'required',
             'identity_number' => 'required',
@@ -99,7 +104,7 @@ class AgentController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $update_data = $request->only(['name', 'dob', 'identity_number', 'phone', 'location_id',
+            $update_data = $request->only(['code', 'name', 'dob', 'identity_number', 'phone', 'location_id',
                 'status', 'emergency_contact', 'address', 'start_date']);
 
             try {
@@ -123,6 +128,15 @@ class AgentController extends Controller
     {
         $agent->delete();
         return redirect()->route('agents.index')->withSuccess(__('Agent delete successfully.'));
+    }
+
+    #[ArrayShape(['success' => "bool", 'code' => "int|string"])]
+    public function getCode()
+    {
+        return [
+            'success' => true,
+            'code' => $this->_getAgentCode()
+        ];
     }
 
     private function _getAgentCode()

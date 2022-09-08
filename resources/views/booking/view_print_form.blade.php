@@ -143,7 +143,9 @@
                                                     <td>{{ $order_detail->route->name ?? '' }}</td>
                                                     <td>{{ $order_detail->customer_book->note ?? '' }}</td>
                                                     <td>
-                                                        <a href="{{ route('booking.summary', ['booking_code' => $order_detail->customer_book->code]) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In hóa đơn') }}</a>
+                                                        @if($order_detail->seat_status == 'complete')
+                                                            <a href="{{ route('booking.summary', ['booking_code' => $order_detail->customer_book->code]) }}" target="_blank" class="btn btn-sm btn-default">{{ __('In hóa đơn') }}</a>
+                                                        @endif
                                                     </td>
                                                     <td></td>
                                                 </tr>

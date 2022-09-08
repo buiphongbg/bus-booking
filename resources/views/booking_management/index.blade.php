@@ -178,6 +178,12 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <label class="control-label"><strong>{{ __('Ghi chú') }}</strong></label>
+                                        <textarea name="note" class="form-control" rows="5"></textarea>
+                                    </div>
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -327,5 +333,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.8') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.0.9') }}"></script>
 @endpush

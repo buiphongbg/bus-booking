@@ -9,6 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @package App\Http\Requests
  * @property string $payment_method
  * @property string $agent_code
+ * @property string $note
  */
 class ConfirmPaymentBookingRequest extends FormRequest
 {

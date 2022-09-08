@@ -37,6 +37,10 @@ class BookingManagementController extends Controller
         $page_size = 15;
         $current_route = '';
         $limit_date = $this->bookingService->getLimitBookingDate();
+        $fromLocations = $this->bookingService->getLimitFromLocation();
+        if (!empty($fromLocations)) {
+            $availableRoutes = $this->routeService->listByFromLocations($fromLocations);
+        }
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
         try {
@@ -54,6 +58,8 @@ class BookingManagementController extends Controller
         if (!empty($request->route_id)) {
             $query->where('route_id', $request->route_id);
             $current_route = Route::find($request->route_id)->name;
+        } elseif (!empty($availableRoutes)) {
+            $query->whereIn('route_id', $availableRoutes->pluck('id')->toArray());
         }
         if (!empty($request->customer_phone) || !empty($request->customer_name)) {
             $query->whereHas('customer_book.customer', function ($query) use ($request) {
@@ -92,7 +98,8 @@ class BookingManagementController extends Controller
         $result = $this->bookingService->cancelBooking($order_detail->id, $request);
         if ($result['success']) {
             return [
-                'success' => true
+                'success' => true,
+                'message' => $result['has_free_ticket'] ? __('01 Vé miễn phí sẽ được thu hồi. Không hoàn tiền khi huỷ vé này!') : ''
             ];
         }
         return [
@@ -109,8 +116,13 @@ class BookingManagementController extends Controller
                 'success' => false,
                 'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
             ];
+        } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
+            ];
         }
-        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request->payment_method);
+        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request);
         if ($result['success']) {
             return [
                 'success' => true,
@@ -148,7 +160,17 @@ class BookingManagementController extends Controller
             ];
         }
         $agent = Agent::where('code', $request->input('agent_code'))->first();
-        if (!empty($agent) && $agent->status == Agent::STATUS_ACTIVE) {
+        if (empty($agent)) {
+            return [
+                'success' => false,
+                'message' => __('Thiếu thông tin nhân viên')
+            ];
+        } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
+            ];
+        } else {
             $booking_order_request = new GetBookingOrderRequest([
                 'from_id' => $request->input('from_id', 0),
                 'to_id' => $request->input('to_id', 0),
@@ -168,11 +190,6 @@ class BookingManagementController extends Controller
                 'success' => true,
                 'bus_orders' => $bus_orders,
                 'route_hours' => $order_route_hours
-            ];
-        } else {
-            return [
-                'success' => false,
-                'message' => __('Thiếu thông tin nhân viên')
             ];
         }
     }
@@ -231,6 +248,11 @@ class BookingManagementController extends Controller
                 return [
                     'success' => false,
                     'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                ];
+            } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+                return [
+                    'success' => false,
+                    'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
                 ];
             }
             return [

@@ -47,5 +47,8 @@
 - BOOK-56: update status text
 ####V2.2.3 - 2022-09-05
 - Update invoice: BOOK-53, BOOK-52, BOOK-54
-####V2.2.4 - 2022-09-06
 - BOOK-59: Lock bus, check with parent-child
+####V2.2.4 - 2022-09-06
+- BOOK-44: Update vip-score when cancel booked seat
+- BOOK-49: Add Randomize button
+- BOOK-54: Show invoice only for booked seats

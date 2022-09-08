@@ -20,19 +20,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $time_to_start
  * @property int $score
  * @property string $note
+ * @property int $status
  * @property bool $is_owner
  * @property string $created_at
+ * @property string $status_text
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
  * @property BusOrderDetail[] $available_order_details
+ * @property Route $route
  */
 class CustomerBookDetail extends Model
 {
+    const STATUS_BOOKED = 1;
+    const STATUS_CANCELLED = 2;
+    const STATUS_PARTIALLY_CANCELLED = 3;
+
     use HasFactory;
 
     protected $fillable = ['code', 'list_bus_order_id', 'route_id', 'customer_id', 'payment_method', 'time_to_start',
-        'created_by', 'score', 'note'];
+        'created_by', 'score', 'note', 'status'];
 
     public function bus_order(): BelongsTo
     {
@@ -49,6 +56,11 @@ class CustomerBookDetail extends Model
         return $this->hasMany(BusOrderDetail::class, 'customer_book_id');
     }
 
+    public function route(): BelongsTo
+    {
+        return $this->belongsTo(Route::class);
+    }
+
     public function available_order_details()
     {
         return $this->order_details()->where('seat_status', '<>', 'cancelled');
@@ -57,5 +69,18 @@ class CustomerBookDetail extends Model
     public function getIsOwnerAttribute(): bool
     {
         return $this->created_by == session('booking_agent_id');
+    }
+
+    public function getStatusTextAttribute(): string
+    {
+        switch ($this->status) {
+            case self::STATUS_BOOKED:
+                return 'Booked';
+            case self::STATUS_CANCELLED:
+                return 'Cancelled';
+            case self::STATUS_PARTIALLY_CANCELLED:
+                return 'Partially cancelled';
+        }
+        return '';
     }
 }

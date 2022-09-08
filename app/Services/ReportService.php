@@ -36,6 +36,11 @@ class ReportService
                 }
             });
         }
+
+        if (!empty($request->route_id)) {
+            $query->where('route_id', $request->route_id);
+        }
+
         if (!empty($request->bus_order_id)) {
             $query->where('bus_order_id', $request->bus_order_id);
         } elseif (!empty($request->route_hour_id)) {
@@ -49,22 +54,12 @@ class ReportService
                 $query->where(function ($q) use ($routeHours) {
                     /** @var RouteHour $routeHour */
                     foreach ($routeHours as $routeHour) {
-                        $timeToEnd = $this->bookingService->getEndTimeForRoute($routeHour->route, $routeHour->hour);
-                        $q->orWhere(function ($q) use ($routeHour, $timeToEnd) {
-                            $q->where(function ($q) use ($routeHour)  {
-                                $q->where('time_to_end', '>', $routeHour->hour)
-                                    ->orWhere('time_to_end', null);
-                            });
-                            if (!empty($timeToEnd)) {
-                                $q->where('time_to_start', '<', $timeToEnd);
-                            }
-                        });
+                        $q->orWhere('time_to_start', $routeHour->hour);
                     }
                 });
             }
-        } elseif (!empty($request->route_id)) {
-            $query->where('route_id', $request->route_id);
         }
+
         return $query->get();
     }
 }
