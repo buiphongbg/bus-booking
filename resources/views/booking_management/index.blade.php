@@ -45,9 +45,17 @@
                     </div>
                 </div>
             </form>
+            <div>
+                <template v-if="selectedBookingIds.length > 0 && selectedStatus === 'confirm'">
+                    <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success">
+                        {{ __('Thanh toán') }}
+                    </a>
+                </template>
+            </div>
             <table id="example-datatables" class="table table-striped table-bordered table-hover">
                 <thead>
                 <tr>
+                    <th></th>
                     <th>STT</th>
                     <th>{{ __('Tuyến') }}</th>
                     <th>{{ __('Ngày K/H') }}</th>
@@ -65,7 +73,19 @@
                 @foreach($order_details as $index => $order_detail)
                     @php($index = (request('page', 1) - 1) * $page_size + ($index +1))
                     <tr>
-                        <td>{{ $index }}</td>
+                        <td>
+                            <input type="checkbox" name="select_booking[]"
+                                   value="{{ $order_detail->id }}"
+                                   data-status="{{ $order_detail->seat_status }}"
+                                   data-customer="{{ $order_detail->customer_book->customer_id }}"
+                                   @click="selectBooking($event)"
+                                   :disabled="(selectedCustomerId !== 0 && selectedCustomerId != '{{ $order_detail->customer_book->customer_id }}') ||
+                                        (selectedStatus !== '' && selectedStatus != '{{ $order_detail->seat_status }}')"
+                            />
+                        </td>
+                        <td>
+                            {{ $index }}
+                        </td>
                         <td>{{ $order_detail->route->name ?? '' }}</td>
                         <td>{{ \Carbon\Carbon::parse($order_detail->bus_order->date_to_start)->format('d-m-Y') }}</td>
                         <td>{{ $order_detail->time_to_start }}</td>
@@ -333,5 +353,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.9') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.0') }}"></script>
 @endpush

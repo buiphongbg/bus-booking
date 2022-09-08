@@ -9,7 +9,10 @@ createApp({
             availableSeats: {},
             selectedBusOrder: {},
             selectedHour: '',
-            selectedSeatId: ''
+            selectedSeatId: '',
+            selectedCustomerId: 0,
+            selectedStatus: '',
+            selectedBookingIds: []
         }
     },
     mounted() {
@@ -265,6 +268,25 @@ createApp({
                     alert(res.message);
                 }
             });
+        },
+        selectBooking(event) {
+            const target = event.target;
+            if ($(target).prop('checked')) {
+                if (this.selectedBookingIds.length === 0) {
+                    this.selectedStatus = $(target).data('status');
+                    this.selectedCustomerId = $(target).data('customer');
+                }
+                this.selectedBookingIds.push($(target).val());
+            } else {
+                const index = this.selectedBookingIds.indexOf($(target).val());
+                if (index > -1) {
+                    this.selectedBookingIds.splice(index, 1);
+                }
+                if (this.selectedBookingIds.length === 0) {
+                    this.selectedStatus = '';
+                    this.selectedCustomerId = 0;
+                }
+            }
         }
     }
 }).mount('#page-booking-management');
