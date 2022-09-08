@@ -47,7 +47,9 @@
             </form>
             <div>
                 <template v-if="selectedBookingIds.length > 0 && selectedStatus === 'confirm'">
-                    <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success">
+                    <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success"
+                       @click="loadModalConfirmPaymentBooking"
+                    >
                         {{ __('Thanh toán') }}
                     </a>
                 </template>
@@ -165,18 +167,28 @@
                     </div>
                     <div class="modal-body">
                         <form class="form-payment-booking">
-                            <input type="hidden" name="bus_order_detail_id" v-model="currentOrderDetail.id">
-                            <input type="hidden" name="agent_code" :value="agentCode">
                             <div class="row">
                                 <div class="col-md-12">
                                     <strong>Thông tin đặt chỗ:</strong>
                                 </div>
-                                <div class="col-md-2">Tuyến xe:</div>
-                                <div class="route-name col-md-10">@{{ currentOrderDetail.route_name }}</div>
-                                <div class="col-md-2">Số ghế:</div>
-                                <div class="seat-id col-md-10">@{{ currentOrderDetail.seat_id }}</div>
-                                <div class="col-md-2">Giá vé:</div>
-                                <div class="price col-md-10">@{{ currentOrderDetail.price }}</div>
+                                <div class="col-md-12">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ __('Tuyến xe') }}</th>
+                                                <th>{{ __('Số ghế') }}</th>
+                                                <th>{{ __('Giá vé') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="orderDetail in selectedOrderDetails">
+                                                <td>@{{ orderDetail.route_name }}</td>
+                                                <td>@{{ orderDetail.seat_id }}</td>
+                                                <td>@{{ orderDetail.price }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                             <div class="row mt-10">
                                 <div class="col-md-12">
