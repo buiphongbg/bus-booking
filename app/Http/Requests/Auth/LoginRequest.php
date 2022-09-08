@@ -60,6 +60,12 @@ class LoginRequest extends FormRequest
     public function checkStatus()
     {
         $user = User::whereEmail($this->email)
+                    ->exists();
+        if(!$user){
+            throw ValidationException::withMessages(['email' => "Your account does not exist in our system!!!"]);
+        }     
+
+        $user = User::whereEmail($this->email)
                     ->whereStatus(true)
                     ->exists();
         if(!$user){

@@ -27,6 +27,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 
 class BookingController extends Controller
 {
@@ -398,7 +399,7 @@ class BookingController extends Controller
                     ]);
 
         BusDriver::whereId($request->bus_id)
-        ->update(['last_location' => $request->last_location,
+                ->update(['last_location' => $request->last_location,
                     'work_status' => 'busy'
                 ]);
 
