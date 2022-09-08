@@ -37,6 +37,10 @@ class BookingManagementController extends Controller
         $page_size = 15;
         $current_route = '';
         $limit_date = $this->bookingService->getLimitBookingDate();
+        $fromLocations = $this->bookingService->getLimitFromLocation();
+        if (!empty($fromLocations)) {
+            $availableRoutes = $this->routeService->listByFromLocations($fromLocations);
+        }
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
         try {
@@ -54,6 +58,8 @@ class BookingManagementController extends Controller
         if (!empty($request->route_id)) {
             $query->where('route_id', $request->route_id);
             $current_route = Route::find($request->route_id)->name;
+        } elseif (!empty($availableRoutes)) {
+            $query->whereIn('route_id', $availableRoutes->pluck('id')->toArray());
         }
         if (!empty($request->customer_phone) || !empty($request->customer_name)) {
             $query->whereHas('customer_book.customer', function ($query) use ($request) {
