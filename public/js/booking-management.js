@@ -106,6 +106,9 @@ createApp({
                     success: function (res) {
                         modal.waitMe('hide');
                         if (res.success) {
+                            if (res.message) {
+                                alert(res.message);
+                            }
                             window.location.reload();
                         } else {
                             alert(res.message);

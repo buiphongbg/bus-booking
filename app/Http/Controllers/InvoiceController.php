@@ -30,7 +30,7 @@ class InvoiceController extends Controller
     {
         $page_size = 15;
 
-        $query = CustomerBookDetail::with(['bus_order', 'customer']);
+        $query = CustomerBookDetail::with(['bus_order', 'customer', 'order_details'])->whereNotNull('payment_method');
         if (!empty($request->input('search_key'))) {
             $search_key = '%' . $request->input('search_key') . '%';
             $query->where('code', 'LIKE', $search_key);

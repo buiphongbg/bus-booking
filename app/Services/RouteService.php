@@ -8,6 +8,7 @@ use App\Models\Location;
 use App\Models\Route;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Collection;
 
 class RouteService
 {
@@ -57,28 +58,58 @@ class RouteService
             $routes = Route::with(['from_location', 'to_location'])->get();
         }
         if (!empty($limitFromIds)) {
-            $routes = $routes->whereIn('from', $limitFromIds);
+            $routes = $routes->filter(function ($route) use ($limitFromIds) {
+                return in_array($route->from, $limitFromIds) || $route->parent == 0;
+            });
         }
         $returnData = [];
         $parentRoutes = $routes->where('parent', 0);
         /** @var Route $parentRoute */
         foreach ($parentRoutes as $parentRoute) {
-            $returnData[] = [
-                'id' => $parentRoute->id,
-                'text' => $parentRoute->name
-            ];
             $childRoutes = $routes->where('parent', $parentRoute->id);
-            if (!empty($childRoutes)) {
-                /** @var Route $childRoute */
-                foreach ($childRoutes as $childRoute) {
+            if (!empty($limitFromIds)) {
+                if (in_array($parentRoute->from, $limitFromIds) || (!empty($childRoutes) && $childRoutes->whereIn('from', $limitFromIds)->count() > 0)) {
+                    $id = in_array($parentRoute->from, $limitFromIds) ? $parentRoute->id : 0;
                     $returnData[] = [
-                        'id' => $childRoute->id,
-                        'text' => '--- ' . $childRoute->name
+                        'id' => $id,
+                        'text' => $parentRoute->name,
+                        'disabled' => $id == 0
                     ];
+                    if (!empty($childRoutes)) {
+                        /** @var Route $childRoute */
+                        foreach ($childRoutes as $childRoute) {
+                            $id = in_array($childRoute->from, $limitFromIds) ? $childRoute->id : 0;
+                            $returnData[] = [
+                                'id' => $id,
+                                'text' => '--- ' . $childRoute->name,
+                                'disabled' => $id == 0
+                            ];
+                        }
+                    }
+                }
+            } else {
+                $returnData[] = [
+                    'id' => $parentRoute->id,
+                    'text' => $parentRoute->name
+                ];
+                if (!empty($childRoutes)) {
+                    /** @var Route $childRoute */
+                    foreach ($childRoutes as $childRoute) {
+                        $returnData[] = [
+                            'id' => $childRoute->id,
+                            'text' => '--- ' . $childRoute->name
+                        ];
+                    }
                 }
             }
         }
         return $returnData;
+    }
+
+    public function listByFromLocations(array $fromLocationIds): Collection
+    {
+        return Route::with(['from_location', 'to_location'])
+            ->whereIn('from', $fromLocationIds)->get();
     }
 
     public function getRouteName(Route $route): string

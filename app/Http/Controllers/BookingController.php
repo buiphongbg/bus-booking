@@ -129,10 +129,15 @@ class BookingController extends Controller
             if (!empty($request->input('agent_code'))) {
                 /** @var Agent $agent */
                 $agent = Agent::where('code', $request->agent_code)->first();
-                if (empty($agent) || $agent->status != Agent::STATUS_ACTIVE) {
+                if (empty($agent)) {
                     return [
                         'success' => false,
                         'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+                    ];
+                } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+                    return [
+                        'success' => false,
+                        'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
                     ];
                 }
                 session(['booking_agent_id' => $agent->id]);

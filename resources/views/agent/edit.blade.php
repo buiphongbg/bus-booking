@@ -1,5 +1,5 @@
 @extends('layouts.master')
-
+@section('title', 'Employees management')
 @section('content')
     <div id="page-content">
         <ul id="nav-info" class="clearfix">
@@ -24,10 +24,10 @@
                 <div class="form-group">
                     <label class="control-label col-md-2">{{ __('Agent code') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="text" class="form-control input-sm" required value="{{ $agent->code }}" readonly disabled>
+                        <input type="text" name="code" class="form-control input-sm" required value="{{ $agent->code }}" readonly>
                     </div>
                     <div class="col-md-7">
-
+                        <button type="button" class="btn btn-sm btn-primary" onclick="getAgentCode()">{{ __('Randomize') }}</button>
                     </div>
                 </div>
                 <div class="form-group">
@@ -137,3 +137,6 @@
         </form>
     </div>
 @stop
+@push('scripts')
+    <script src="{{ asset('js/agent-management.js?v=1.0.0') }}"></script>
+@endpush
