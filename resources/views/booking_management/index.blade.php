@@ -74,15 +74,17 @@
                 <tbody>
                 @foreach($order_details as $index => $order_detail)
                     @php($index = (request('page', 1) - 1) * $page_size + ($index +1))
+                    @php($check_id = $order_detail->bus_order_id . '-' . $order_detail->route_id . '-' . $order_detail->seat_status)
                     <tr>
                         <td>
                             <input type="checkbox" name="select_booking[]"
                                    value="{{ $order_detail->id }}"
                                    data-status="{{ $order_detail->seat_status }}"
+                                   data-check-id="{{ $check_id }}"
                                    data-customer="{{ $order_detail->customer_book->customer_id }}"
                                    @click="selectBooking($event)"
                                    :disabled="(selectedCustomerId !== 0 && selectedCustomerId != '{{ $order_detail->customer_book->customer_id }}') ||
-                                        (selectedStatus !== '' && selectedStatus != '{{ $order_detail->seat_status }}')"
+                                        (selectedCheckId !== '' && selectedCheckId != '{{ $check_id }}')"
                             />
                         </td>
                         <td>

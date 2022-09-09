@@ -140,20 +140,14 @@ class BookingManagementController extends Controller
 
     public function confirmPayment(ConfirmPaymentBookingRequest $request): array
     {
-        dd($request->input());
         $agent = Agent::where('code', $request->agent_code)->first();
-        if (empty($agent)) {
-            return [
-                'success' => false,
-                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
-            ];
-        } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+        if ($agent->status != Agent::STATUS_ACTIVE) {
             return [
                 'success' => false,
                 'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
             ];
         }
-        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request);
+        $result = $this->bookingService->confirmPaymentBooking($request, $agent);
         if ($result['success']) {
             return [
                 'success' => true,

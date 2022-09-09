@@ -12,6 +12,7 @@ createApp({
             selectedSeatId: '',
             selectedCustomerId: 0,
             selectedStatus: '',
+            selectedCheckId: '',
             selectedBookingIds: [],
             selectedOrderDetails: []
         }
@@ -287,6 +288,7 @@ createApp({
                 if (this.selectedBookingIds.length === 0) {
                     this.selectedStatus = $(target).data('status');
                     this.selectedCustomerId = $(target).data('customer');
+                    this.selectedCheckId = $(target).data('check-id');
                 }
                 this.selectedBookingIds.push($(target).val());
             } else {
@@ -297,6 +299,7 @@ createApp({
                 if (this.selectedBookingIds.length === 0) {
                     this.selectedStatus = '';
                     this.selectedCustomerId = 0;
+                    this.selectedCheckId = '';
                 }
             }
         }
