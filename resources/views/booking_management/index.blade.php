@@ -74,7 +74,7 @@
                 <tbody>
                 @foreach($order_details as $index => $order_detail)
                     @php($index = (request('page', 1) - 1) * $page_size + ($index +1))
-                    @php($check_id = $order_detail->bus_order_id . '-' . $order_detail->route_id . '-' . $order_detail->seat_status)
+                    @php($check_id = $order_detail->bus_order->booking_code . '-' . $order_detail->route_id . '-' . $order_detail->seat_status)
                     <tr>
                         <td>
                             <input type="checkbox" name="select_booking[]"
