@@ -52,3 +52,6 @@
 - BOOK-44: Update vip-score when cancel booked seat
 - BOOK-49: Add Randomize button
 - BOOK-54: Show invoice only for booked seats
+####V2.2.5 - 2022-09-09
+- Update feedback
+- BOOK-57: allow make payment for multiple seats

@@ -364,6 +364,8 @@ class BookingService
                 'code' => $request->booking_id,
                 'customer_id' => $customer->id,
                 'list_bus_order_id' => $order_detail->bus_order_id,
+                'bus_route_id' => $order_detail->bus_order->route_id,
+                'date_to_start' => $order_detail->bus_order->date_to_start,
                 'route_id' => $order_detail->route_id,
                 'time_to_start' => $order_detail->time_to_start
             ]);
@@ -376,7 +378,11 @@ class BookingService
 
             if (!empty($request->payment_method) && $missing_price_orders == 0) {
                 $seat_status = 'complete';
-                $customer_book->code = $this->_getCodeCustomerBook($order_detail->route, $order_detail->bus_order);
+                $customer_book->code = $this->_getCodeCustomerBook(
+                    $order_detail->route,
+                    $order_detail->bus_order->route_id,
+                    $order_detail->bus_order->date_to_start
+                );
                 $customer_book->payment_method = $request->payment_method;
                 $customer_book->status = CustomerBookDetail::STATUS_BOOKED;
             }
@@ -449,66 +455,103 @@ class BookingService
         ];
     }
 
-    public function confirmPaymentBooking(BusOrderDetail $order_detail, Agent $agent, ConfirmPaymentBookingRequest $request): array
+    public function confirmPaymentBooking(ConfirmPaymentBookingRequest $request, Agent $agent): array
     {
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
-            $order_detail = BusOrderDetail::lockForUpdate()->find($order_detail->id);
-            if ($order_detail->canConfirmPayment()) {
-                $customer = $order_detail->customer_book->customer;
-                // Create new invoice for paid booking
-                /** @var CustomerBookDetail $new_customer_book */
-                $new_customer_book = CustomerBookDetail::create([
-                    'code' => $this->_getCodeCustomerBook($order_detail->route, $order_detail->bus_order),
-                    'customer_id' => $customer->id,
-                    'list_bus_order_id' => $order_detail->bus_order_id,
-                    'route_id' => $order_detail->route_id,
-                    'time_to_start' => $order_detail->time_to_start,
-                    'status' => CustomerBookDetail::STATUS_BOOKED,
-                    'payment_method' => $request->payment_method,
-                    'note' => $request->note
-                ]);
-
-                $last_status = $order_detail->seat_status;
-                $order_detail->update([
-                    'seat_status' => 'complete',
-                    'customer_book_id' => $new_customer_book->id,
-                    'created_by' => $agent->id
-                ]);
-
-                event(new BookingUpdated($order_detail, $last_status));
-
-                $free_book_detail_index = $this->customerService->checkForFreeTicket([$order_detail->id], $customer);
-                if (!empty($free_book_detail_index)) {
-                    BusOrderDetail::where('id', $order_detail->id)->update([
-                        'price' => 0
-                    ]);
-                }
-                $this->customerService->updateStatisticForBookingComplete($order_detail->customer_book, [$order_detail->id]);
-
-                $this->updateBusOrderStatistic($order_detail->bus_order_id);
-
-                AgentActionLog::create([
-                    'agent_id' => $agent->id,
-                    'route_id' => $order_detail->bus_order->route_id,
-                    'seat_id' => $order_detail->seat_id,
-                    'action' => 'confirm_payment'
-                ]);
-
-                DB::commit();
-                return [
-                    'success' => true,
-                    'message' => '',
-                    'booking_code' => $new_customer_book->code
-                ];
-            } else {
+            $order_details = BusOrderDetail::lockForUpdate()
+                ->whereIn('id', $request->order_detail_ids)
+                ->with('bus_order')
+                ->get();
+            $invalidItems = $order_details->filter(function ($order_detail) {
+                return !$order_detail->canConfirmPayment();
+            })->count();
+            if ($invalidItems > 0) {
                 DB::rollBack();
                 return [
                     'success' => false,
                     'message' => __('Không thể thực hiện thao tác. Vui lòng kiểm tra lại trạng thái đặt chỗ.')
                 ];
             }
+            /** @var Customer $customer */
+            $customer = $order_details->first()->customer_book->customer;
+
+            // Group by bus
+            $group_orders = $order_details->groupBy(function ($order_detail) {
+                return $order_detail->bus_order->booking_code;
+            });
+
+            $new_customer_book_codes = [];
+            foreach ($group_orders as $order_items) {
+                /** @var ListBusOrder $list_bus_order */
+                $list_bus_order = $order_items->first()->bus_order;
+                $group_by_routes = $order_items->groupBy('route_id');
+                foreach ($group_by_routes as $route_order_items) {
+                    // Create new invoice for paid booking
+                    /** @var CustomerBookDetail $new_customer_book */
+                    $new_customer_book = CustomerBookDetail::create([
+                        'code' => $this->_getCodeCustomerBook($route_order_items->first()->route, $list_bus_order->route_id, $list_bus_order->date_to_start),
+                        'customer_id' => $customer->id,
+                        'list_bus_order_id' => 0,
+                        'bus_route_id' => $list_bus_order->route_id,
+                        'date_to_start' => $list_bus_order->date_to_start,
+                        'route_id' => $route_order_items->first()->route_id,
+                        'time_to_start' => $route_order_items->first()->time_to_start,
+                        'status' => CustomerBookDetail::STATUS_BOOKED,
+                        'payment_method' => $request->payment_method,
+                        'note' => $request->note
+                    ]);
+                    foreach ($route_order_items as $order_detail) {
+                        $last_status = $order_detail->seat_status;
+                        $order_detail->update([
+                            'seat_status' => 'complete',
+                            'customer_book_id' => $new_customer_book->id,
+                            'created_by' => $agent->id
+                        ]);
+
+                        event(new BookingUpdated($order_detail, $last_status));
+                    }
+                    $new_customer_book_codes[] = $new_customer_book->code;
+                }
+            }
+
+            $bus_order_ids = array_unique($order_details->pluck('bus_order_id')->toArray());
+            foreach ($bus_order_ids as $bus_order_id) {
+                $this->updateBusOrderStatistic($bus_order_id);
+            }
+
+            $free_book_detail_indexes = $this->customerService->checkForFreeTicket(
+                $order_details->pluck('id')->toArray(),
+                $customer
+            );
+            if (!empty($free_book_detail_indexes)) {
+                BusOrderDetail::whereIn('id', $free_book_detail_indexes)->update([
+                    'price' => 0
+                ]);
+            }
+            $this->customerService->updateStatisticForBookingComplete(
+                $order_detail->customer_book,
+                $order_details->pluck('id')->toArray()
+            );
+
+            $customer->refresh();
+            CustomerBookDetail::whereIn('code', $new_customer_book_codes)->update(['score' => $customer->booked_count]);
+
+            AgentActionLog::create([
+                'agent_id' => $agent->id,
+                'route_id' => $order_detail->bus_order->route_id,
+                'seat_id' => $order_detail->seat_id,
+                'action' => 'confirm_payment'
+            ]);
+
+            DB::commit();
+            return [
+                'success' => true,
+                'message' => '',
+                'booking_code' => $new_customer_book_codes[0] ?? '',
+                'booking_codes' => $new_customer_book_codes
+            ];
         } catch (\Exception $exception) {
             DB::rollBack();
             Log::error('[ConfirmPaymentBooking] Failed: ' . $exception->getMessage(), $exception->getTrace());
@@ -550,13 +593,15 @@ class BookingService
 
             /** @var CustomerBookDetail $new_customer_book_detail */
             $new_customer_book_detail = CustomerBookDetail::create([
-                'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order),
+                'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order->route_id, $bus_order->date_to_start),
                 'list_bus_order_id' => $bus_order->id,
                 'customer_id' => $current_order_detail->customer_book->customer_id,
                 'payment_method' => $current_order_detail->customer_book->payment_method,
                 'note' => $current_order_detail->customer_book->note,
                 'created_by' => $agent->id,
                 'score' => $current_order_detail->customer_book->customer->booked_count,
+                'bus_route_id' => $bus_order->route_id,
+                'date_to_start' => $bus_order->date_to_start,
                 'route_id' => $route_hour->route_id,
                 'time_to_start' => $route_hour->hour,
                 'status' => $old_status == 'complete' ? CustomerBookDetail::STATUS_BOOKED : 0
@@ -641,7 +686,7 @@ class BookingService
             ->with('bus_order', 'bus_order.route', 'order_details.route', 'order_details.change_from')
             ->first();
         return [
-            $customer_book_detail->bus_order,
+            $customer_book_detail->bus_route,
             $customer_book_detail->available_order_details,
             $customer_book_detail->customer,
             $customer_book_detail
@@ -1140,13 +1185,14 @@ class BookingService
         return [$timer, $from_route_id];
     }
 
-    private function _getCodeCustomerBook(Route $bookedRoute, ListBusOrder $busOrder): string
+    private function _getCodeCustomerBook(Route $bookedRoute, int $busRouteId, string $startDate): string
     {
         $code = $bookedRoute->from_location->code . $bookedRoute->to_location->code .
-            Carbon::parse($busOrder->date_to_start)->format('dmY');
-        $countKey = 'booked_count_' . $busOrder->id;
-        Cache::remember($countKey, 60*60*24*15, function () use ($busOrder) {
-            return CustomerBookDetail::where('list_bus_order_id', $busOrder->id)
+            Carbon::parse($startDate)->format('dmY');
+        $countKey = 'booked_count_' . $bookedRoute . '_' . $startDate;
+        Cache::remember($countKey, 60*60*24*15, function () use ($busRouteId, $startDate) {
+            return CustomerBookDetail::where('bus_route_id', $busRouteId)
+                ->where('date_to_start', $startDate)
                 ->where('status', '<>', 0)
                 ->count();
         });

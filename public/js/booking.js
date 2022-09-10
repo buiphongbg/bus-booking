@@ -240,7 +240,7 @@ function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
         case 'complete':
             seatItem.attr('data-status', 'complete').attr('data-book-id', bookId);
             seatItem.addClass('complete');
-            seatItem.removeClass('available hold');
+            seatItem.removeClass('available hold booked-item confirm');
             seatItem.find('input').remove();
             break;
         case 'confirm':

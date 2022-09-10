@@ -45,9 +45,19 @@
                     </div>
                 </div>
             </form>
+            <div>
+                <template v-if="selectedBookingIds.length > 0 && selectedStatus === 'confirm'">
+                    <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success"
+                       @click="loadModalConfirmPaymentBooking"
+                    >
+                        {{ __('Thanh toán') }}
+                    </a>
+                </template>
+            </div>
             <table id="example-datatables" class="table table-striped table-bordered table-hover">
                 <thead>
                 <tr>
+                    <th></th>
                     <th>STT</th>
                     <th>{{ __('Tuyến') }}</th>
                     <th>{{ __('Ngày K/H') }}</th>
@@ -64,8 +74,22 @@
                 <tbody>
                 @foreach($order_details as $index => $order_detail)
                     @php($index = (request('page', 1) - 1) * $page_size + ($index +1))
+                    @php($check_id = $order_detail->bus_order->booking_code . '-' . $order_detail->route_id . '-' . $order_detail->seat_status)
                     <tr>
-                        <td>{{ $index }}</td>
+                        <td>
+                            <input type="checkbox" name="select_booking[]"
+                                   value="{{ $order_detail->id }}"
+                                   data-status="{{ $order_detail->seat_status }}"
+                                   data-check-id="{{ $check_id }}"
+                                   data-customer="{{ $order_detail->customer_book->customer_id }}"
+                                   @click="selectBooking($event)"
+                                   :disabled="(selectedCustomerId !== 0 && selectedCustomerId != '{{ $order_detail->customer_book->customer_id }}') ||
+                                        (selectedCheckId !== '' && selectedCheckId != '{{ $check_id }}')"
+                            />
+                        </td>
+                        <td>
+                            {{ $index }}
+                        </td>
                         <td>{{ $order_detail->route->name ?? '' }}</td>
                         <td>{{ \Carbon\Carbon::parse($order_detail->bus_order->date_to_start)->format('d-m-Y') }}</td>
                         <td>{{ $order_detail->time_to_start }}</td>
@@ -145,18 +169,28 @@
                     </div>
                     <div class="modal-body">
                         <form class="form-payment-booking">
-                            <input type="hidden" name="bus_order_detail_id" v-model="currentOrderDetail.id">
-                            <input type="hidden" name="agent_code" :value="agentCode">
                             <div class="row">
                                 <div class="col-md-12">
                                     <strong>Thông tin đặt chỗ:</strong>
                                 </div>
-                                <div class="col-md-2">Tuyến xe:</div>
-                                <div class="route-name col-md-10">@{{ currentOrderDetail.route_name }}</div>
-                                <div class="col-md-2">Số ghế:</div>
-                                <div class="seat-id col-md-10">@{{ currentOrderDetail.seat_id }}</div>
-                                <div class="col-md-2">Giá vé:</div>
-                                <div class="price col-md-10">@{{ currentOrderDetail.price }}</div>
+                                <div class="col-md-12">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ __('Tuyến xe') }}</th>
+                                                <th>{{ __('Số ghế') }}</th>
+                                                <th>{{ __('Giá vé') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="orderDetail in selectedOrderDetails">
+                                                <td>@{{ orderDetail.route_name }}</td>
+                                                <td>@{{ orderDetail.seat_id }}</td>
+                                                <td>@{{ orderDetail.price }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                             <div class="row mt-10">
                                 <div class="col-md-12">
@@ -333,5 +367,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.0.9') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.0') }}"></script>
 @endpush

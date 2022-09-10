@@ -297,8 +297,8 @@ class BookingController extends Controller
 
     public function summary(Request $request)
     {
-        [$bus_order, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
-        return view('booking.summary', compact('bus_order', 'order_details', 'customer',
+        [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
+        return view('booking.summary', compact('bus_route', 'order_details', 'customer',
             'customer_book'));
     }
 

@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\View;
 use JetBrains\PhpStorm\ArrayShape;
 
 class BookingManagementController extends Controller
@@ -79,17 +80,46 @@ class BookingManagementController extends Controller
             'current_route', 'limit_date'));
     }
 
-    #[ArrayShape(['success' => "bool", 'order_detail' => "array"])]
-    public function getOrderDetailInfo(BusOrderDetail $order_detail): array
+    #[ArrayShape(['success' => "bool", 'order_details' => "array", 'order_detail' => "array", 'message' => "string"])]
+    public function getOrderDetailInfo(Request $request, $id = null): array
     {
-        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
-        $order_detail_info['route_name'] = $order_detail->route->name;
-        $order_detail_info['from_id'] = $order_detail->route->from;
-        $order_detail_info['to_id'] = $order_detail->route->to;
-        $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+        $bookingIds = $request->input('booking_ids');
+        if (!empty($bookingIds) && is_array($bookingIds)) {
+            $order_details = BusOrderDetail::whereIn('id', $bookingIds)
+                ->with(['route', 'route.from_location', 'route.to_location'])
+                ->get();
+
+            return [
+                'success' => true,
+                'message' => '',
+                'order_details' => $order_details->map(function ($order_detail) {
+                    $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
+                    $order_detail_info['route_name'] = $order_detail->route->name;
+                    $order_detail_info['from_id'] = $order_detail->route->from;
+                    $order_detail_info['to_id'] = $order_detail->route->to;
+                    $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+                    return $order_detail_info;
+                })
+            ];
+        } elseif (!empty($id)) {
+            $order_detail = BusOrderDetail::find($id);
+            if (!empty($order_detail)) {
+                $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
+                $order_detail_info['route_name'] = $order_detail->route->name;
+                $order_detail_info['from_id'] = $order_detail->route->from;
+                $order_detail_info['to_id'] = $order_detail->route->to;
+                $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+                return [
+                    'success' => true,
+                    'message' => '',
+                    'order_detail' => $order_detail_info
+                ];
+            }
+        }
+
         return [
-            'success' => true,
-            'order_detail' => $order_detail_info
+            'success' => false,
+            'message' => ''
         ];
     }
 
@@ -108,21 +138,16 @@ class BookingManagementController extends Controller
         ];
     }
 
-    public function confirmPayment(ConfirmPaymentBookingRequest $request, BusOrderDetail $order_detail): array
+    public function confirmPayment(ConfirmPaymentBookingRequest $request): array
     {
         $agent = Agent::where('code', $request->agent_code)->first();
-        if (empty($agent)) {
-            return [
-                'success' => false,
-                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
-            ];
-        } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+        if ($agent->status != Agent::STATUS_ACTIVE) {
             return [
                 'success' => false,
                 'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
             ];
         }
-        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request);
+        $result = $this->bookingService->confirmPaymentBooking($request, $agent);
         if ($result['success']) {
             return [
                 'success' => true,

@@ -9,7 +9,12 @@ createApp({
             availableSeats: {},
             selectedBusOrder: {},
             selectedHour: '',
-            selectedSeatId: ''
+            selectedSeatId: '',
+            selectedCustomerId: 0,
+            selectedStatus: '',
+            selectedCheckId: '',
+            selectedBookingIds: [],
+            selectedOrderDetails: []
         }
     },
     mounted() {
@@ -75,16 +80,22 @@ createApp({
                     if (res.success) {
                         currentApp.agentCode = agentCode;
                         const orderDetailId = $(event.target).data('id');
+                        if (orderDetailId) {
+                            currentApp.selectedBookingIds = [orderDetailId]
+                        }
+
                         const modalItem = $('#modal-confirm-payment-booking');
 
                         currentApp.resetCurrentOrderDetail();
 
                         modalItem.modal('show');
                         modalItem.waitMe();
-                        $.get('/booking-management/bus-orders/' + orderDetailId, function (res) {
+                        $.get('/booking-management/bus-orders', {booking_ids: currentApp.selectedBookingIds}, function (res) {
                             modalItem.waitMe('hide');
                             if (res.success) {
-                                currentApp.currentOrderDetail = res.order_detail;
+                                if (res.order_details) {
+                                    currentApp.selectedOrderDetails = res.order_details;
+                                }
                             }
                         });
                     } else {
@@ -128,11 +139,16 @@ createApp({
             const form = $('#modal-confirm-payment-booking .form-payment-booking');
             if (form.get(0).checkValidity()) {
                 modal.waitMe();
-                const orderDetailId = $('#modal-confirm-payment-booking .form-payment-booking [name=bus_order_detail_id]').val();
+                let data = form.serializeArray();
+                this.selectedBookingIds.forEach(function (bookId) {
+                    data.push({name: 'order_detail_ids[]', value: bookId});
+                });
+                data.push({name: 'agent_code', value: this.agentCode});
+
                 $.ajax({
-                    url: '/booking-management/bus-orders/confirm/' + orderDetailId,
+                    url: '/booking-management/bus-orders/confirm-payment',
                     type: 'PUT',
-                    data: form.serialize(),
+                    data: data,
                     success: function (res) {
                         modal.waitMe('hide');
                         if (res.success) {
@@ -265,6 +281,27 @@ createApp({
                     alert(res.message);
                 }
             });
+        },
+        selectBooking(event) {
+            const target = event.target;
+            if ($(target).prop('checked')) {
+                if (this.selectedBookingIds.length === 0) {
+                    this.selectedStatus = $(target).data('status');
+                    this.selectedCustomerId = $(target).data('customer');
+                    this.selectedCheckId = $(target).data('check-id');
+                }
+                this.selectedBookingIds.push($(target).val());
+            } else {
+                const index = this.selectedBookingIds.indexOf($(target).val());
+                if (index > -1) {
+                    this.selectedBookingIds.splice(index, 1);
+                }
+                if (this.selectedBookingIds.length === 0) {
+                    this.selectedStatus = '';
+                    this.selectedCustomerId = 0;
+                    this.selectedCheckId = '';
+                }
+            }
         }
     }
 }).mount('#page-booking-management');
