@@ -506,7 +506,8 @@ class BookingService
                         $last_status = $order_detail->seat_status;
                         $order_detail->update([
                             'seat_status' => 'complete',
-                            'customer_book_id' => $new_customer_book->id
+                            'customer_book_id' => $new_customer_book->id,
+                            'created_by' => $agent->id
                         ]);
 
                         event(new BookingUpdated($order_detail, $last_status));
