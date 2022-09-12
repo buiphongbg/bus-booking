@@ -122,6 +122,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/assign/bus-listing', [BookingController::class, 'ajaxLoadAssignBus'])->name('booking.assign.listing');
         Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
+        Route::post('/send-e-ticket', [BookingController::class, 'sendETicket'])->name('booking.send_e_ticket');
     });
 
     Route::group(['prefix' => 'booking-management'], function () {

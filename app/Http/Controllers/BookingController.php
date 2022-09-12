@@ -10,11 +10,13 @@ use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
+use App\Mail\BookingInvoice;
 use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\Bus;
 use App\Models\BusAssign;
 use App\Models\BusDriver;
+use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\RouteHour;
@@ -25,9 +27,11 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
+use JetBrains\PhpStorm\ArrayShape;
 
 class BookingController extends Controller
 {
@@ -300,6 +304,16 @@ class BookingController extends Controller
         [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
         return view('booking.summary', compact('bus_route', 'order_details', 'customer',
             'customer_book'));
+    }
+
+    #[ArrayShape(['success' => "bool"])]
+    public function sendETicket(Request $request): array
+    {
+        $customer_book = CustomerBookDetail::where('code', $request->input('code'))->first();
+        Mail::to($request->input('email'))->send(new BookingInvoice($customer_book));
+        return [
+            'success' => true
+        ];
     }
 
     public function getSeatInfo(CheckSeatInfoRequest $request): array
