@@ -401,16 +401,12 @@ class BookingService
             }
 
             if ($seat_status == 'complete') {
-                $free_book_detail_index = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
-                if (!empty($free_book_detail_index)) {
+                $free_book_detail_ids = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
+                if (!empty($free_book_detail_ids)) {
                     Log::debug('[CheckForFreeTicket]', [
-                        'free_book_detail_index' => $free_book_detail_index
+                        'free_book_detail_ids' => $free_book_detail_ids
                     ]);
-                    $ids = [];
-                    foreach ($free_book_detail_index as $index) {
-                        $ids[] = $request->book_detail_ids[$index];
-                    }
-                    BusOrderDetail::whereIn('id', $ids)->update([
+                    BusOrderDetail::whereIn('id', $free_book_detail_ids)->update([
                         'price' => 0
                     ]);
                 }
@@ -521,12 +517,12 @@ class BookingService
                 $this->updateBusOrderStatistic($bus_order_id);
             }
 
-            $free_book_detail_indexes = $this->customerService->checkForFreeTicket(
+            $free_book_detail_ids = $this->customerService->checkForFreeTicket(
                 $order_details->pluck('id')->toArray(),
                 $customer
             );
-            if (!empty($free_book_detail_indexes)) {
-                BusOrderDetail::whereIn('id', $free_book_detail_indexes)->update([
+            if (!empty($free_book_detail_ids)) {
+                BusOrderDetail::whereIn('id', $free_book_detail_ids)->update([
                     'price' => 0
                 ]);
             }

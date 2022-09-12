@@ -55,3 +55,8 @@
 ####V2.2.5 - 2022-09-09
 - Update feedback
 - BOOK-57: allow make payment for multiple seats
+####V2.2.6 - 2022-09-12
+- BOOK-44: error check free ticket when confirm payment
+- BOOK-57: Fix error handle select multi seats
+- BOOK-64: Disable button for departure date passed
+- BOOK-66: Error show select2 when collapsing

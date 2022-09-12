@@ -74,7 +74,8 @@
         <div class="mb-10">
             <span style="width: 200px">TX:  </span>
             <span style="width: 200px">Biển số:  </span>
-            <span style="width: 150px">Đã bán: <span class="fwb">{{ $bus_order->sold_seats }}</span></span>
+            <span style="width: 150px">Đã bán: <span class="fwb">{{ $bus_order->booked_seats }}</span></span>
+            <span style="width: 150px">Giữ chỗ: <span class="fwb">{{ $bus_order->reserved_seats }}</span></span>
             <span style="width: 150px">Còn trống: <span class="fwb">{{ $bus_order->remaining_seats }}</span></span>
         </div>
     </div>

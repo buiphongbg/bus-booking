@@ -80,8 +80,9 @@ createApp({
                     if (res.success) {
                         currentApp.agentCode = agentCode;
                         const orderDetailId = $(event.target).data('id');
+                        let bookingIds = currentApp.selectedBookingIds;
                         if (orderDetailId) {
-                            currentApp.selectedBookingIds = [orderDetailId]
+                            bookingIds = [orderDetailId]
                         }
 
                         const modalItem = $('#modal-confirm-payment-booking');
@@ -90,7 +91,7 @@ createApp({
 
                         modalItem.modal('show');
                         modalItem.waitMe();
-                        $.get('/booking-management/bus-orders', {booking_ids: currentApp.selectedBookingIds}, function (res) {
+                        $.get('/booking-management/bus-orders', {booking_ids: bookingIds}, function (res) {
                             modalItem.waitMe('hide');
                             if (res.success) {
                                 if (res.order_details) {

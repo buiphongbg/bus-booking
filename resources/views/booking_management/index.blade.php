@@ -100,23 +100,25 @@
                         <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>
                         <td class="text-left">
-                            <div class="btn-group">
-                                <a href="javascript:void(0)"
-                                   data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Cancel"
-                                   class="btn btn-xs btn-danger"
-                                   @click="loadModalCancelBooking"
-                                >{{ __('Hủy chỗ') }}</a>
-                                @if($order_detail->seat_status != 'complete')
-                                    <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success"
-                                       data-id="{{ $order_detail->id }}"
-                                       @click="loadModalConfirmPaymentBooking"
-                                    >{{ __('Thanh toán') }}</a>
-                                @endif
-                                <a href="javascript:void(0)" data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Change date"
-                                   class="btn btn-xs btn-warning"
-                                   @click="loadModalChangeDate"
-                                >{{ __('Đổi ngày') }}</a>
-                            </div>
+                            @if($order_detail->can_change)
+                                <div class="btn-group">
+                                    <a href="javascript:void(0)"
+                                       data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Cancel"
+                                       class="btn btn-xs btn-danger"
+                                       @click="loadModalCancelBooking"
+                                    >{{ __('Hủy chỗ') }}</a>
+                                    @if($order_detail->seat_status != 'complete')
+                                        <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success"
+                                           data-id="{{ $order_detail->id }}"
+                                           @click="loadModalConfirmPaymentBooking"
+                                        >{{ __('Thanh toán') }}</a>
+                                    @endif
+                                    <a href="javascript:void(0)" data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Change date"
+                                       class="btn btn-xs btn-warning"
+                                       @click="loadModalChangeDate"
+                                    >{{ __('Đổi ngày') }}</a>
+                                </div>
+                            @endif
                         </td>
                     </tr>
                 @endforeach
@@ -367,5 +369,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.0') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.1') }}"></script>
 @endpush
