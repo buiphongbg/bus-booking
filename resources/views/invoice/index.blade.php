@@ -63,8 +63,8 @@
                             <td>{{ $invoice->customer->phone ?? '' }}</td>
                             <td>{{ format_date('d/m/Y', $invoice->created_at) }}</td>
                             <td>{{ $invoice->route ? $routeService->getRouteName($invoice->route) : '' }}</td>
-                            <td>{{ !empty($invoice->bus_order) ? $routeService->getRouteName($invoice->bus_order->route) : '' }}</td>
-                            <td>{{ !empty($invoice->bus_order) ? format_date('d/m/Y', $invoice->bus_order->date_to_start) : '' }}</td>
+                            <td>{{ !empty($invoice->bus_route) ? $routeService->getRouteName($invoice->bus_route) : '' }}</td>
+                            <td>{{ !empty($invoice->date_to_start) ? format_date('d/m/Y', $invoice->date_to_start) : '' }}</td>
                             <td>{{ $invoice->time_to_start }}</td>
                             <td>{{ $invoice->status_text }}</td>
                             <td>
