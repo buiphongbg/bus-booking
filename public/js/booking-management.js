@@ -19,6 +19,7 @@ createApp({
         }
     },
     mounted() {
+        const currentApp = this;
         $('#select-route-id').select2({
             ajax: {
                 url: '/booking-management/routes',
@@ -34,6 +35,9 @@ createApp({
                     return {results: data.items, more: page};
                 }
             }
+        });
+        $('#from-select-chosen').change(function() {
+            currentApp.loadToLocations();
         });
         dayjs.extend(window.dayjs_plugin_customParseFormat);
     },
@@ -303,6 +307,25 @@ createApp({
                     this.selectedCustomerId = 0;
                     this.selectedCheckId = '';
                 }
+            }
+        },
+        loadToLocations() {
+            if ($('[name=from_id]').val()) {
+                $.get('/booking/to-locations', {
+                    from_location_id: $('[name=from_id]').val()
+                }, function (result) {
+                    $('#to-select-chosen').empty();
+                    $('#to-select-chosen').append($('<option>',{
+                        value: "0",
+                        text : "Chon noi den"
+                    }));
+                    for (const [key, element] of Object.entries(result)) {
+                        $('#to-select-chosen').append($('<option>', {
+                            value: element.id,
+                            text : element.name
+                        }));
+                    }
+                });
             }
         }
     }

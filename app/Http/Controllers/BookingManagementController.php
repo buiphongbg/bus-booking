@@ -12,6 +12,7 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
 use App\Models\ListBusOrder;
+use App\Models\Location;
 use App\Models\Route;
 use App\Services\BookingService;
 use App\Services\RouteService;
@@ -38,9 +39,13 @@ class BookingManagementController extends Controller
         $page_size = 15;
         $current_route = '';
         $limit_date = $this->bookingService->getLimitBookingDate();
-        $fromLocations = $this->bookingService->getLimitFromLocation();
-        if (!empty($fromLocations)) {
-            $availableRoutes = $this->routeService->listByFromLocations($fromLocations);
+        $from_locations = $this->bookingService->getFromLocations();
+        $from_location_ids = $this->bookingService->getLimitFromLocation();
+        if (!empty($from_location_ids)) {
+            $availableRoutes = $this->routeService->listByFromLocations($from_location_ids);
+            $from_locations = $from_locations->filter(function ($location) use ($from_location_ids) {
+                return $location->main == 0 || in_array($location->id, $from_location_ids);
+            });
         }
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
@@ -54,6 +59,10 @@ class BookingManagementController extends Controller
             });
         } catch (InvalidFormatException $exception) {
             return redirect()->back()->withErrors('Invalid date format');
+        }
+
+        if (!empty($request->from_id) && !empty($request->to_id)) {
+            $availableRoutes = $this->routeService->getRoutesByLocation($request->from_id, $request->to_id, $from_location_ids);
         }
 
         if (!empty($request->route_id)) {
@@ -77,7 +86,7 @@ class BookingManagementController extends Controller
             ->orderBy('created_at', 'DESC')
             ->paginate($page_size);
         return view('booking_management.index', compact('order_details', 'page_size',
-            'current_route', 'limit_date'));
+            'current_route', 'limit_date', 'from_locations'));
     }
 
     #[ArrayShape(['success' => "bool", 'order_details' => "array", 'order_detail' => "array", 'message' => "string"])]

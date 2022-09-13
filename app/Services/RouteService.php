@@ -142,4 +142,17 @@ class RouteService
             return '';
         }
     }
+
+    public function getRoutesByLocation(int $fromId, int $toId, $limitFromIds = [])
+    {
+        $fromLocation = Location::find($fromId);
+        if (!empty($fromLocation) && $fromLocation->main == 0) {
+            $mainLocation = Location::where('loc_id', $fromLocation->loc_id)->where('main', 1)->first();
+            $fromId = $mainLocation->id;
+        }
+        if (!empty($limitFromIds) && !in_array($fromId, $limitFromIds)) {
+            return collect([]);
+        }
+        return Route::where('from', $fromId)->where('to', $toId)->get();
+    }
 }
