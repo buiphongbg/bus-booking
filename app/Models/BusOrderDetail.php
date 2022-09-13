@@ -3,6 +3,7 @@
 namespace App\Models;
 
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $midpoint_count
  * @property int $change_to_id
  * @property string $status_text
+ * @property bool $can_change
  * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
@@ -95,5 +97,13 @@ class BusOrderDetail extends Model
             'confirm' => __('Reserved'),
             default => $this->seat_status,
         };
+    }
+
+    public function getCanChangeAttribute(): bool
+    {
+        if (Carbon::now()->toDateTimeString() >= $this->bus_order->date_to_start . ' ' . $this->time_to_start) {
+            return false;
+        }
+        return true;
     }
 }
