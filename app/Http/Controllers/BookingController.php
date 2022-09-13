@@ -10,6 +10,7 @@ use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
+use App\Jobs\SendBookingInvoiceMail;
 use App\Mail\BookingInvoice;
 use App\Models\Agent;
 use App\Models\BusType;
@@ -306,14 +307,20 @@ class BookingController extends Controller
             'customer_book'));
     }
 
-    #[ArrayShape(['success' => "bool"])]
     public function sendETicket(Request $request): array
     {
-        $customer_book = CustomerBookDetail::where('code', $request->input('code'))->first();
-        Mail::to($request->input('email'))->send(new BookingInvoice($customer_book));
-        return [
-            'success' => true
-        ];
+        $customer_book = CustomerBookDetail::where('code', $request->input('invoice_code'))->first();
+        if (!empty($customer_book)) {
+            dispatch(new SendBookingInvoiceMail($request->input('email'), $customer_book));
+            return [
+                'success' => true
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Invoice not found')
+            ];
+        }
     }
 
     public function getSeatInfo(CheckSeatInfoRequest $request): array

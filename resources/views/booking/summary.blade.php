@@ -144,7 +144,7 @@
                                     </tbody>
                                 @endif
                             </table>
-                            <div>
+                            <div class="text-right">
                                 <input type="hidden" name="email" value="{{ $customer->email }}"/>
                                 <input type="hidden" name="invoice_code" value="{{ $customer_book->code }}"/>
                                 <a href="javascript:" class="btn btn-sm btn-primary" onclick="sendETicket()">{{ __('Gửi E-Ticket') }}</a>
