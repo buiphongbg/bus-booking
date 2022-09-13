@@ -67,3 +67,4 @@
 - BOOK-44: add original price to bus_order_details; fix error check free ticket when cancel booked seats
 - BOOK-67: Update check booking time
 - BOOK-65: send E-Ticket
+- BOOK-43: restriction location in booking management page
