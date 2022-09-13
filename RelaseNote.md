@@ -61,3 +61,10 @@
 - BOOK-57: Fix error handle select multi seats
 - BOOK-64: Disable button for departure date passed
 - BOOK-66: Error show select2 when collapsing
+####V2.3.0 - 2022-09-13
+- BOOK-68: Print form, hide cancelled seats
+- BOOK-24: Error missing agent info when change date; show Free for free ticket
+- BOOK-44: add original price to bus_order_details; fix error check free ticket when cancel booked seats
+- BOOK-67: Update check booking time
+- BOOK-65: send E-Ticket
+- BOOK-43: restriction location in booking management page

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Class Location
@@ -13,6 +14,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $code
  * @property string $name
  * @property int $main
+ * @property string $timer
+ * @property string $phone
+ * @property string $phone_2
+ * @property string $contact_phones
  * @property Location[] $sub_locations
  */
 class Location extends Model
@@ -20,15 +25,21 @@ class Location extends Model
     use HasFactory;
 
     protected $fillable = [
-        'code', 'name', 'loc_id', 'main', 'address', 'city', 'phone'
+        'code', 'name', 'loc_id', 'main', 'timer', 'address', 'city', 'phone', 'phone_2'
     ];
 
-    public function getLocation(){
+    public function getLocation(): string
+    {
         return $this->name;
     }
 
-    public function sub_locations()
+    public function sub_locations(): HasMany
     {
         return $this->hasMany(Location::class, 'loc_id', 'loc_id');
+    }
+
+    public function getContactPhonesAttributes(): string
+    {
+        return $this->phone . (!empty($this->phone_2) ? ' - ' . $this->phone_2 : '');
     }
 }

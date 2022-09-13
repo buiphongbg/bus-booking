@@ -79,7 +79,7 @@
             <span style="width: 150px">Còn trống: <span class="fwb">{{ $bus_order->remaining_seats }}</span></span>
         </div>
     </div>
-    @php($booked_seats = $bus_order->order_details->groupBy('seat_id'))
+    @php($booked_seats = $bus_order->available_order_details->groupBy('seat_id'))
     @foreach($seats_layout as $index => $layout_info)
         <div class="separator-item"></div>
         <table>

@@ -4,7 +4,7 @@
     @inject('routeService', 'App\Services\RouteService')
     <style>
         @media print {
-            header, footer, #nav-info {
+            header, footer, #nav-info, .invoice-buttons {
                 display: none;
             }
             #booking-invoice {
@@ -144,6 +144,12 @@
                                     </tbody>
                                 @endif
                             </table>
+                            <div class="text-right invoice-buttons">
+                                <input type="hidden" name="email" value="{{ $customer->email }}"/>
+                                <input type="hidden" name="invoice_code" value="{{ $customer_book->code }}"/>
+                                <a href="javascript:" class="btn btn-sm btn-primary" onclick="sendETicket()">{{ __('Gửi E-Ticket') }}</a>
+                                <a href="javascript:window.print();" class="btn btn-sm btn-default">{{ __('In vé') }}</a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -151,3 +157,6 @@
         </div>
     </div>
 @stop
+@push('scripts')
+    <script src="{{ asset('js/invoice.js?v=1.0.0') }}"></script>
+@endpush
