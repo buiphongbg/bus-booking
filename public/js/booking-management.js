@@ -14,7 +14,8 @@ createApp({
             selectedStatus: '',
             selectedCheckId: '',
             selectedBookingIds: [],
-            selectedOrderDetails: []
+            selectedOrderDetails: [],
+            processBookingIds: []
         }
     },
     mounted() {
@@ -80,9 +81,9 @@ createApp({
                     if (res.success) {
                         currentApp.agentCode = agentCode;
                         const orderDetailId = $(event.target).data('id');
-                        let bookingIds = currentApp.selectedBookingIds;
+                        currentApp.processBookingIds = currentApp.selectedBookingIds;
                         if (orderDetailId) {
-                            bookingIds = [orderDetailId]
+                            currentApp.processBookingIds = [orderDetailId]
                         }
 
                         const modalItem = $('#modal-confirm-payment-booking');
@@ -91,7 +92,7 @@ createApp({
 
                         modalItem.modal('show');
                         modalItem.waitMe();
-                        $.get('/booking-management/bus-orders', {booking_ids: bookingIds}, function (res) {
+                        $.get('/booking-management/bus-orders', {booking_ids: currentApp.processBookingIds}, function (res) {
                             modalItem.waitMe('hide');
                             if (res.success) {
                                 if (res.order_details) {
@@ -141,7 +142,7 @@ createApp({
             if (form.get(0).checkValidity()) {
                 modal.waitMe();
                 let data = form.serializeArray();
-                this.selectedBookingIds.forEach(function (bookId) {
+                this.processBookingIds.forEach(function (bookId) {
                     data.push({name: 'order_detail_ids[]', value: bookId});
                 });
                 data.push({name: 'agent_code', value: this.agentCode});
