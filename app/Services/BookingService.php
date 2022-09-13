@@ -192,6 +192,7 @@ class BookingService
                 'start_location_id' => $request->start_location_id,
                 'midpoint_count' => $route_hour->route->midpoint_count,
                 'price' => $price,
+                'original_price' => $price,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
                 'time_to_end' => $time_to_end,
@@ -609,10 +610,12 @@ class BookingService
                 'route_id' => $route_hour->route_id,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
+                'original_price' => $current_order_detail->original_price,
                 'price' => $current_order_detail->price > 0 ? $route_hour->price : 0,
                 'start_location_id' => $current_order_detail->start_location_id,
                 'midpoint_count' => $current_order_detail->midpoint_count,
-                'seat_status' => $old_status
+                'seat_status' => $old_status,
+                'created_by' => $current_order_detail->created_by
             ]);
 
             $current_order_detail->update([
@@ -1139,15 +1142,9 @@ class BookingService
                 ->orderBy('created_at', 'DESC')
                 ->first();
             if (!empty($latest_free_ticket)) {
-                /** @var BusOrderDetail $has_price_ticket */
-                $has_price_ticket = BusOrderDetail::where('customer_book_id', $latest_free_ticket->customer_book_id)
-                    ->where('price', '>', 0)
-                    ->first();
-                if (!empty($has_price_ticket)) {
-                    $latest_free_ticket->price = $has_price_ticket->price;
-                    $latest_free_ticket->save();
-                    return true;
-                }
+                $latest_free_ticket->price = $latest_free_ticket->original_price;
+                $latest_free_ticket->save();
+                return true;
             }
         }
         return false;
