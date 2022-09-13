@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property string $name
  * @property int $main
+ * @property string $timer
  * @property string $phone
  * @property string $phone_2
  * @property string $contact_phones
@@ -24,7 +25,7 @@ class Location extends Model
     use HasFactory;
 
     protected $fillable = [
-        'code', 'name', 'loc_id', 'main', 'address', 'city', 'phone', 'phone_2'
+        'code', 'name', 'loc_id', 'main', 'timer', 'address', 'city', 'phone', 'phone_2'
     ];
 
     public function getLocation(): string
