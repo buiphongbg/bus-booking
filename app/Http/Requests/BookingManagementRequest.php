@@ -11,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
  * @property string $customer_name
  * @property int $route_id
  * @property string $start_date
+ * @property int $from_id
+ * @property int $to_id
  */
 class BookingManagementRequest extends FormRequest
 {

@@ -28,21 +28,10 @@ $(document).ready(function () {
         loadRouteHours();
     });
 
-    $('[name=route_hour_id]').change(function() {
-        $.get('/reports/list-bus-orders', $('.form-filter-report').serialize(), function (res) {
-            let listBusOrders = $('[name=bus_order_id]');
-            listBusOrders.html();
-            if (res) {
-                res.forEach(function (item) {
-                    listBusOrders.append('<option value="' + item.id + '">' + item.bus_index + '</option>');
-                });
-                let selectedValue = listBusOrders.data('value');
-                if (selectedValue) {
-                    listBusOrders.find('option[value="' + selectedValue + '"]').prop('selected', true);
-                }
-            }
-        })
+    $('[name=route_hour_id], [name=bus_type_id]').change(function() {
+        loadListBus();
     });
+
     if ($('[name=route_id]').val()) {
         $('[name=route_id]').trigger('change');
     }
@@ -92,4 +81,20 @@ function loadRouteHours() {
             }
         });
     }
+}
+
+function loadListBus() {
+    $.get('/reports/list-bus-orders', $('.form-filter-report').serialize(), function (res) {
+        let listBusOrders = $('[name=bus_order_id]');
+        listBusOrders.html();
+        if (res) {
+            res.forEach(function (item) {
+                listBusOrders.append('<option value="' + item.id + '">' + item.bus_index + '</option>');
+            });
+            let selectedValue = listBusOrders.data('value');
+            if (selectedValue) {
+                listBusOrders.find('option[value="' + selectedValue + '"]').prop('selected', true);
+            }
+        }
+    })
 }

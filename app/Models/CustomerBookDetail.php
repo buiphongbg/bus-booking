@@ -14,9 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property int $customer_id
  * @property int $list_bus_order_id
+ * @property int $bus_route_id
  * @property int $route_id
  * @property string $payment_method
  * @property int $created_by
+ * @property string $date_to_start
  * @property string $time_to_start
  * @property int $score
  * @property string $note
@@ -24,11 +26,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $is_owner
  * @property string $created_at
  * @property string $status_text
+ * @property string $start_time
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
  * @property BusOrderDetail[] $available_order_details
  * @property Route $route
+ * @property Route $bus_route
  */
 class CustomerBookDetail extends Model
 {
@@ -39,7 +43,7 @@ class CustomerBookDetail extends Model
     use HasFactory;
 
     protected $fillable = ['code', 'list_bus_order_id', 'route_id', 'customer_id', 'payment_method', 'time_to_start',
-        'created_by', 'score', 'note', 'status'];
+        'created_by', 'score', 'note', 'status', 'bus_route_id', 'date_to_start'];
 
     public function bus_order(): BelongsTo
     {
@@ -59,6 +63,11 @@ class CustomerBookDetail extends Model
     public function route(): BelongsTo
     {
         return $this->belongsTo(Route::class);
+    }
+
+    public function bus_route(): BelongsTo
+    {
+        return $this->belongsTo(Route::class, 'bus_route_id');
     }
 
     public function available_order_details()
@@ -82,5 +91,10 @@ class CustomerBookDetail extends Model
                 return 'Partially cancelled';
         }
         return '';
+    }
+
+    public function getStartTimeAttribute(): string
+    {
+        return $this->date_to_start . ' ' . $this->time_to_start;
     }
 }

@@ -10,11 +10,14 @@ use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
+use App\Jobs\SendBookingInvoiceMail;
+use App\Mail\BookingInvoice;
 use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\Bus;
 use App\Models\BusAssign;
 use App\Models\BusDriver;
+use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\RouteHour;
@@ -25,8 +28,11 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
+use JetBrains\PhpStorm\ArrayShape;
 
 class BookingController extends Controller
 {
@@ -65,16 +71,16 @@ class BookingController extends Controller
                     return redirect()->back()->withInput()->withErrors(__('Vui lòng chọn nhập dữ liệu ngày đi'));
                 }
 
-            if (empty($parent_hours) || $parent_hours->count() == 0) {
-                $error = __('Thông tin thời gian chuyến xe không đúng, vui lòng kiểm tra lại route-hours');
-            }
+                if (empty($parent_hours) || $parent_hours->count() == 0) {
+                    $error = __('Thông tin thời gian chuyến xe không đúng, vui lòng kiểm tra lại route-hours');
+                }
 
-            $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
-                    'available_order_details.customer_book.customer', 'available_order_details.route',
-                    'available_order_details.route.from_location', 'available_order_details.route.to_location'
-                ])
-                ->whereIn('route_hour_id', $parent_hours->pluck('id')->toArray())
-                ->where('date_to_start', $start_date)->get();
+                $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
+                        'available_order_details.customer_book.customer', 'available_order_details.route',
+                        'available_order_details.route.from_location', 'available_order_details.route.to_location'
+                    ])
+                    ->whereIn('route_hour_id', $parent_hours->pluck('id')->toArray())
+                    ->where('date_to_start', $start_date)->get();
             }
         }
 
@@ -113,6 +119,14 @@ class BookingController extends Controller
             return [
                 'success' => false,
                 'message' => __('Ngày đón không đúng, không thể chọn ngày quá khứ.')
+            ];
+        }
+        /** @var RouteHour $route_hour */
+        $route_hour = RouteHour::find($request->route_hour_id);
+        if ($pickup_date . ' ' . $route_hour->hour < $this->bookingService->getLimitBookingTime()) {
+            return [
+                'success' => false,
+                'message' => __('Chọn Ngày / Giờ không hợp lệ.')
             ];
         }
 
@@ -296,9 +310,25 @@ class BookingController extends Controller
 
     public function summary(Request $request)
     {
-        [$bus_order, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
-        return view('booking.summary', compact('bus_order', 'order_details', 'customer',
+        [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
+        return view('booking.summary', compact('bus_route', 'order_details', 'customer',
             'customer_book'));
+    }
+
+    public function sendETicket(Request $request): array
+    {
+        $customer_book = CustomerBookDetail::where('code', $request->input('invoice_code'))->first();
+        if (!empty($customer_book)) {
+            dispatch(new SendBookingInvoiceMail($request->input('email'), $customer_book));
+            return [
+                'success' => true
+            ];
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Invoice not found')
+            ];
+        }
     }
 
     public function getSeatInfo(CheckSeatInfoRequest $request): array
@@ -403,7 +433,7 @@ class BookingController extends Controller
                     ]);
 
         BusDriver::whereId($request->bus_id)
-        ->update(['last_location' => $request->last_location,
+                ->update(['last_location' => $request->last_location,
                     'work_status' => 'busy'
                 ]);
 

@@ -52,3 +52,21 @@
 - BOOK-44: Update vip-score when cancel booked seat
 - BOOK-49: Add Randomize button
 - BOOK-54: Show invoice only for booked seats
+####V2.2.5 - 2022-09-09
+- Update feedback
+- BOOK-57: allow make payment for multiple seats
+####V2.2.6 - 2022-09-12
+- BOOK-44: error check free ticket when confirm payment
+- BOOK-54: error load route for invoice
+- BOOK-57: Fix error handle select multi seats
+- BOOK-64: Disable button for departure date passed
+- BOOK-66: Error show select2 when collapsing
+####V2.3.0 - 2022-09-13
+- BOOK-68: Print form, hide cancelled seats
+- BOOK-24: Error missing agent info when change date; show Free for free ticket
+- BOOK-44: add original price to bus_order_details; fix error check free ticket when cancel booked seats
+- BOOK-67: Update check booking time
+- BOOK-65: send E-Ticket
+- BOOK-43: restriction location in booking management page
+####V2.3.1 - 2022-09-14
+- BOOK-67: update setting Allow Booking Time Extension

@@ -12,6 +12,7 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
 use App\Models\ListBusOrder;
+use App\Models\Location;
 use App\Models\Route;
 use App\Services\BookingService;
 use App\Services\RouteService;
@@ -19,6 +20,7 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\View;
 use JetBrains\PhpStorm\ArrayShape;
 
 class BookingManagementController extends Controller
@@ -37,6 +39,14 @@ class BookingManagementController extends Controller
         $page_size = 15;
         $current_route = '';
         $limit_date = $this->bookingService->getLimitBookingDate();
+        $from_locations = $this->bookingService->getFromLocations();
+        $from_location_ids = $this->bookingService->getLimitFromLocation();
+        if (!empty($from_location_ids)) {
+            $availableRoutes = $this->routeService->listByFromLocations($from_location_ids);
+            $from_locations = $from_locations->filter(function ($location) use ($from_location_ids) {
+                return $location->main == 0 || in_array($location->id, $from_location_ids);
+            });
+        }
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
         try {
@@ -51,9 +61,15 @@ class BookingManagementController extends Controller
             return redirect()->back()->withErrors('Invalid date format');
         }
 
+        if (!empty($request->from_id) && !empty($request->to_id)) {
+            $availableRoutes = $this->routeService->getRoutesByLocation($request->from_id, $request->to_id, $from_location_ids);
+        }
+
         if (!empty($request->route_id)) {
             $query->where('route_id', $request->route_id);
             $current_route = Route::find($request->route_id)->name;
+        } elseif (!empty($availableRoutes)) {
+            $query->whereIn('route_id', $availableRoutes->pluck('id')->toArray());
         }
         if (!empty($request->customer_phone) || !empty($request->customer_name)) {
             $query->whereHas('customer_book.customer', function ($query) use ($request) {
@@ -70,20 +86,49 @@ class BookingManagementController extends Controller
             ->orderBy('created_at', 'DESC')
             ->paginate($page_size);
         return view('booking_management.index', compact('order_details', 'page_size',
-            'current_route', 'limit_date'));
+            'current_route', 'limit_date', 'from_locations'));
     }
 
-    #[ArrayShape(['success' => "bool", 'order_detail' => "array"])]
-    public function getOrderDetailInfo(BusOrderDetail $order_detail): array
+    #[ArrayShape(['success' => "bool", 'order_details' => "array", 'order_detail' => "array", 'message' => "string"])]
+    public function getOrderDetailInfo(Request $request, $id = null): array
     {
-        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
-        $order_detail_info['route_name'] = $order_detail->route->name;
-        $order_detail_info['from_id'] = $order_detail->route->from;
-        $order_detail_info['to_id'] = $order_detail->route->to;
-        $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+        $bookingIds = $request->input('booking_ids');
+        if (!empty($bookingIds) && is_array($bookingIds)) {
+            $order_details = BusOrderDetail::whereIn('id', $bookingIds)
+                ->with(['route', 'route.from_location', 'route.to_location'])
+                ->get();
+
+            return [
+                'success' => true,
+                'message' => '',
+                'order_details' => $order_details->map(function ($order_detail) {
+                    $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
+                    $order_detail_info['route_name'] = $order_detail->route->name;
+                    $order_detail_info['from_id'] = $order_detail->route->from;
+                    $order_detail_info['to_id'] = $order_detail->route->to;
+                    $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+                    return $order_detail_info;
+                })
+            ];
+        } elseif (!empty($id)) {
+            $order_detail = BusOrderDetail::find($id);
+            if (!empty($order_detail)) {
+                $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
+                $order_detail_info['route_name'] = $order_detail->route->name;
+                $order_detail_info['from_id'] = $order_detail->route->from;
+                $order_detail_info['to_id'] = $order_detail->route->to;
+                $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+                return [
+                    'success' => true,
+                    'message' => '',
+                    'order_detail' => $order_detail_info
+                ];
+            }
+        }
+
         return [
-            'success' => true,
-            'order_detail' => $order_detail_info
+            'success' => false,
+            'message' => ''
         ];
     }
 
@@ -102,21 +147,16 @@ class BookingManagementController extends Controller
         ];
     }
 
-    public function confirmPayment(ConfirmPaymentBookingRequest $request, BusOrderDetail $order_detail): array
+    public function confirmPayment(ConfirmPaymentBookingRequest $request): array
     {
         $agent = Agent::where('code', $request->agent_code)->first();
-        if (empty($agent)) {
-            return [
-                'success' => false,
-                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
-            ];
-        } elseif ($agent->status != Agent::STATUS_ACTIVE) {
+        if ($agent->status != Agent::STATUS_ACTIVE) {
             return [
                 'success' => false,
                 'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
             ];
         }
-        $result = $this->bookingService->confirmPaymentBooking($order_detail, $agent, $request);
+        $result = $this->bookingService->confirmPaymentBooking($request, $agent);
         if ($result['success']) {
             return [
                 'success' => true,

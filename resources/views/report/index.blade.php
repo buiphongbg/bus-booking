@@ -59,7 +59,7 @@
                     <select name="agent_id" class="form-control" data-value="{{ request('agent_id') }}">
                         <option value="">{{ __('Toàn bộ') }}</option>
                         @foreach($agents as $id => $name)
-                            <option value="{{ $id }}">{{ $name }}</option>
+                            <option value="{{ $id }}" @if($id == request('agent_id')) selected @endif>{{ $name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -82,12 +82,10 @@
                     <th class="bg-light-green">{{ __('Booked') }}</th>
                     <th class="bg-light-green">{{ __('Reserved') }}</th>
                     <th class="bg-light-green">{{ __('Available') }}</th>
-                    @if(empty(request('agent_id')))
-                        <th class="bg-light-green">{{ __('Booked Seat') }}</th>
-                        <th>{{ __('Actual Route') }}</th>
-                        <th>{{ __('Sold By') }}</th>
-                        <th class="bg-light-warning">{{ __('Total-Seat') }}</th>
-                    @endif
+                    <th class="bg-light-green">{{ __('Booked Seat') }}</th>
+                    <th>{{ __('Actual Route') }}</th>
+                    <th>{{ __('Sold By') }}</th>
+                    <th class="bg-light-warning">{{ __('Total-Seat') }}</th>
                     <th class="bg-light-warning">{{ __('Total-Bus') }}</th>
                     <th class="bg-light-warning">{{ __('Total-Hr') }}</th>
                     <th class="bg-light-warning">{{ __('Total-Route') }}</th>
@@ -97,7 +95,7 @@
             <tbody>
                 <tr>
                     <td></td>
-                    <td colspan="{{ !empty(request('agent_id')) ? 10 : 14 }}"></td>
+                    <td colspan="14"></td>
                     <td class="text-right">
                         {{ !empty($reportData) ? number_format($reportData->sum(function ($items) {
                                 return $items->sum(function ($items) {
@@ -114,7 +112,7 @@
                         @php($route = $groupBusOrders->first()->first()->first()->bus_order->route)
                         <tr>
                             <td></td>
-                            <td colspan="{{ !empty(request('agent_id')) ? 9 : 13 }}"><strong>{{ $route->name }}</strong></td>
+                            <td colspan="13"><strong>{{ $route->name }}</strong></td>
                             <td class="text-right">
                                 {{ number_format($groupBusOrders->sum(function ($items) {
                                         return $items->sum(function ($orderDetails) {
@@ -130,7 +128,7 @@
                                 <td></td>
                                 <td></td>
                                 <td><strong>{{ date('d/m/Y H:i', $time) }}</strong></td>
-                                <td colspan="{{ !empty(request('agent_id')) ? 6 : 10 }}" class="bg-light-blue"></td>
+                                <td colspan="10" class="bg-light-blue"></td>
                                 <td class="text-right bg-light-blue">
                                     {{ number_format($busOrders->sum(function ($orderDetails) {
                                             return $orderDetails->where('seat_status', 'complete')->sum('price');
@@ -141,58 +139,47 @@
                                 <td></td>
                             </tr>
                             @foreach($busOrders as $busOrderId => $orderDetails)
-                                @if(empty(request('agent_id')))
-                                    @foreach($orderDetails as $index => $orderDetail)
-                                        <tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            @if($index == 0)
-                                                <td>{{ $orderDetail->bus_order->bus_type->name ?? '' }}</td>
-                                                <td class="text-center">{{ $orderDetail->bus_order->bus_index }}</td>
-                                                <td class="text-center">{{ $orderDetail->bus_order->booked_seats }}</td>
-                                                <td class="text-center">{{ $orderDetail->bus_order->reserved_seats }}</td>
-                                                <td class="text-center">{{ $orderDetail->bus_order->remaining_seats }}</td>
-                                            @else
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            @endif
-                                            <td>{{ $orderDetail->seat_id }}</td>
-                                            <td>{{ $routeService->getRouteName($orderDetail->route) }}</td>
-                                            <td>{{ $orderDetail->create_agent->name ?? '' }}</td>
-                                            <td>{{ $orderDetail->status == 'complete' ? number_format($orderDetail->price) : 0 }}</td>
-                                            <td class="text-right">
-                                                @if($index == 0)
-                                                    {{ number_format($orderDetails->where('seat_status', 'complete')->sum('price')) }}
-                                                @endif
-                                            </td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                        </tr>
-                                    @endforeach
-                                @else
-                                    @php($busOrder = $orderDetails->first()->bus_order)
+                                @php($busOrder = $orderDetails->first()->bus_order)
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>{{ $busOrder->bus_type->name ?? '' }}</td>
+                                    <td class="text-center">{{ $busOrder->bus_index }}</td>
+                                    <td class="text-center">{{ $busOrder->booked_seats }}</td>
+                                    <td class="text-center">{{ $busOrder->reserved_seats }}</td>
+                                    <td class="text-center">{{ $busOrder->remaining_seats }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-right">
+                                        {{ number_format($orderDetails->where('seat_status', 'complete')->sum('price')) }}
+                                    </td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                @foreach($orderDetails as $index => $orderDetail)
                                     <tr>
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td>{{ $busOrder->bus_type->name ?? '' }}</td>
-                                        <td class="text-center">{{ $busOrder->bus_index }}</td>
-                                        <td class="text-center">{{ $busOrder->booked_seats }}</td>
-                                        <td class="text-center">{{ $busOrder->reserved_seats }}</td>
-                                        <td class="text-center">{{ $busOrder->remaining_seats }}</td>
-                                        <td class="text-right">
-                                            {{ number_format($orderDetails->where('seat_status', 'complete')->sum('price')) }}
-                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>{{ $orderDetail->seat_id }}</td>
+                                        <td>{{ $routeService->getRouteName($orderDetail->route) }}</td>
+                                        <td>{{ $orderDetail->create_agent->name ?? '' }}</td>
+                                        <td>{{ $orderDetail->seat_status == 'complete' ? ($orderDetail->price == 0 ? 'Free' : number_format($orderDetail->price)) : 0 }}</td>
+                                        <td class="text-right"></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
-                                @endif
+                                @endforeach
                             @endforeach
                         @endforeach
                     @endforeach
@@ -204,5 +191,5 @@
     </div>
 @stop
 @push('scripts')
-    <script src="{{ asset('js/report.js?v=1.0.0') }}"></script>
+    <script src="{{ asset('js/report.js?v=1.0.1') }}"></script>
 @endpush

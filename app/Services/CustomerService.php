@@ -132,9 +132,9 @@ class CustomerService
         $availableBookedCount = $customer->booked_count + count($order_detail_ids);
         if ($availableBookedCount >= $freeBookedCount) {
             $checkValue = $freeBookedCount;
-            $freeIndex = [];
+            $freeIds = [];
             while ($checkValue <= $availableBookedCount) {
-                $freeIndex[] = $checkValue - $freeBookedCount;
+                $freeIds[] = $order_detail_ids[$checkValue - $freeBookedCount];
                 $checkValue += $freeBookedCount;
             }
             Log::debug('[CheckForFreeTicket]', [
@@ -142,9 +142,9 @@ class CustomerService
                 'free_booked_count' => $freeBookedCount,
                 'customer_booked_count' => $customer->booked_count,
                 'available_booked_count' => $availableBookedCount,
-                'free_index' => $freeIndex
+                'free_ids' => $freeIds
             ]);
-            return $freeIndex;
+            return $freeIds;
         }
         return false;
     }

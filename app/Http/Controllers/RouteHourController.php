@@ -9,6 +9,7 @@ use App\Models\RouteHour;
 use App\Services\BookingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class RouteHourController extends Controller
 {
@@ -57,9 +58,8 @@ class RouteHourController extends Controller
         $data = $request->only([
             'hour', 'quantity', 'bus_type_id', 'route_id', 'price', 'is_holiday', 'recurrence_type', 'recurrence_value'
         ]);
-        if (empty($data['is_holiday'])) {
-            $data['is_holiday'] = 0;
-        }
+        $data = $this->_formatUpdateData($data);
+
         $route_hour = RouteHour::create($data);
 
         return [
@@ -73,9 +73,7 @@ class RouteHourController extends Controller
         $data = $request->only([
             'hour', 'quantity', 'bus_type_id', 'price', 'is_holiday', 'recurrence_type', 'recurrence_value'
         ]);
-        if (empty($data['is_holiday'])) {
-            $data['is_holiday'] = 0;
-        }
+        $data = $this->_formatUpdateData($data);
 
         $route_hour->update($data);
 
@@ -107,21 +105,47 @@ class RouteHourController extends Controller
             );
         } else {
             $route_hours = $this->_getRouteHoursByLocation(
-                $request->input('from_id'),
-                $request->input('to_id'),
-                $request->input('bus_type_id', 0),
+                (int)$request->input('from_id'),
+                (int)$request->input('to_id'),
+                (int)$request->input('bus_type_id', 0),
                 $pickup_date
             );
 
             if (empty($route_hours) || $route_hours->count() == 0) {
                 // Check for not main location
+                /** @var Location $from_location */
                 $from_location = Location::find($request->input('from_id'));
                 if (!empty($from_location) && $from_location->main == 0) {
-                    $from_location = Location::where('loc_id', $from_location->loc_id)->where('main', 1)->first();
-                    if (!empty($from_location)) {
+                    $main_location = Location::where('loc_id', $from_location->loc_id)->where('main', 1)->first();
+                    if (!empty($main_location)) {
+                        $route_hours = $this->_getRouteHoursByLocation(
+                            $main_location->id,
+                            $request->input('to_id'),
+                            $request->input('bus_type_id'),
+                            $pickup_date
+                        );
+                        // Add sub-location timer
+                        if (!empty($from_location->timer)) {
+                            /** @var Location $to_location */
+                            $to_location = Location::find($request->input('to_id'));
+                            $direction = 1;
+                            if ($to_location->loc_id < $from_location->loc_id) {
+                                $direction = -1;
+                            }
+                            if (Str::contains($from_location->timer, '-')) {
+                                $direction *= -1;
+                            }
+                            $diff_seconds = strtotime(str_replace('-', '', $from_location->timer)) - strtotime('TODAY');
+                            $route_hours_with_timer = [];
+                            foreach ($route_hours as $hour => $id) {
+                                $hour = Carbon::parse($hour)->addSeconds($direction * $diff_seconds)->toTimeString();
+                                $route_hours_with_timer[$hour] = $id;
+                            }
+                            $route_hours = $route_hours_with_timer;
+                        }
                         return [
                             'is_holiday' => !empty($holiday),
-                            'route_hours' => $this->_getRouteHoursByLocation($from_location->id, $request->input('to_id'), $request->input('bus_type_id'), $pickup_date)
+                            'route_hours' => $route_hours
                         ];
                     }
                 }
@@ -203,5 +227,18 @@ class RouteHourController extends Controller
             });
         }
         return null;
+    }
+
+    private function _formatUpdateData($data)
+    {
+        if (empty($data['is_holiday'])) {
+            $data['is_holiday'] = 0;
+        }
+        $data['recurrence_value'] = array_filter($data['recurrence_value'], fn($value) => !is_null($value));
+        if (empty($data['recurrence_value'])) {
+            $data['recurrence_type'] = null;
+            $data['recurrence_value'] = null;
+        }
+        return $data;
     }
 }

@@ -4,7 +4,7 @@
     @inject('routeService', 'App\Services\RouteService')
     <style>
         @media print {
-            header, footer, #nav-info {
+            header, footer, #nav-info, .invoice-buttons {
                 display: none;
             }
             #booking-invoice {
@@ -58,8 +58,8 @@
                                 </div>
                                 <div class="col-md-5 col-md-offset-1">
                                     <div><strong>{{ __('Thông tin chuyến xe') }}:</strong></div>
-                                    <div><strong>{{ __('Tuyến') }}: </strong>{{ !empty($bus_order->route) ? $routeService->getRouteName($bus_order->route) : '' }}</div>
-                                    <div><strong>{{ __('Ngày khởi hành') }}: </strong>{{ !empty($bus_order->start_time) ? date('H:i d/m/Y', $bus_order->start_time) : '' }}</div>
+                                    <div><strong>{{ __('Tuyến') }}: </strong>{{ !empty($bus_route) ? $routeService->getRouteName($bus_route) : '' }}</div>
+                                    <div><strong>{{ __('Ngày khởi hành') }}: </strong>{{ !empty($customer_book->start_time) ? date('H:i d/m/Y', strtotime($customer_book->start_time)) : '' }}</div>
                                     <div><strong>{{ __('Score(s)') }}:{{ $customer_book->score }}</strong></div>
                                 </div>
                             </div>
@@ -124,6 +124,7 @@
                                     <tr>
                                         <th></th>
                                         <th>{{ __('Tuyến') }}</th>
+                                        <th>{{ __('Số xe') }}</th>
                                         <th>{{ __('Số ghế') }}</th>
                                         <th>{{ __('Giá') }}</th>
                                         <th>{{ __('Thời gian đón') }}</th>
@@ -134,6 +135,7 @@
                                             <tr class="success">
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                 <td>{{ $order_detail->seat_id }}</td>
                                                 <td>{{ $order_detail->price > 0 ? number_format($order_detail->price) : 'Free' }}</td>
                                                 <td>{{ $order_detail->time_to_start }}</td>
@@ -142,6 +144,12 @@
                                     </tbody>
                                 @endif
                             </table>
+                            <div class="text-right invoice-buttons">
+                                <input type="hidden" name="email" value="{{ $customer->email }}"/>
+                                <input type="hidden" name="invoice_code" value="{{ $customer_book->code }}"/>
+                                <a href="javascript:" class="btn btn-sm btn-primary" onclick="sendETicket()">{{ __('Gửi E-Ticket') }}</a>
+                                <a href="javascript:window.print();" class="btn btn-sm btn-default">{{ __('In vé') }}</a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -149,3 +157,6 @@
         </div>
     </div>
 @stop
+@push('scripts')
+    <script src="{{ asset('js/invoice.js?v=1.0.0') }}"></script>
+@endpush
