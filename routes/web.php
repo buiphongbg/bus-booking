@@ -64,7 +64,7 @@ Route::middleware(['trust_ips'])->group(function () {
 
     Route::get('mokhoa', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('mokhoa', [AuthenticatedSessionController::class, 'store']);
 });
 
 Route::middleware(['auth'])->group(function () {
