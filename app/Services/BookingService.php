@@ -235,7 +235,7 @@ class BookingService
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
             if ($request->validate_owner == true) {
-                if (!$order_detail->canCancel()) {
+                if (!$this->canChangeBookingDetail($order_detail) || !$order_detail->canCancel()) {
                     Log::error('[CancelBooking] Permission check failed.', [
                         'seat_status' => $order_detail->seat_status,
                         'is_owner' => $order_detail->is_owner,
@@ -575,6 +575,13 @@ class BookingService
         Log::debug('[BookingChangeDate]', [
             'request' => $request->input()
         ]);
+
+        if (!$this->canChangeBookingDetail($current_order_detail)) {
+            return [
+                'success' => false,
+                'message' => __('Đã quá thời gian khởi hành của chuyến xe, không thể thực hiện đổi ngày.')
+            ];
+        }
 
         DB::beginTransaction();
         try {
