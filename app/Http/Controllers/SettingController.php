@@ -34,7 +34,8 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         $setting_keys = [
-            'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner'
+            'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner',
+            'allow_booking_time_ext'
         ];
         foreach ($setting_keys as $key) {
             if (is_array($request->input($key))) {

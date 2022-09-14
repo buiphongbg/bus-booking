@@ -1150,6 +1150,20 @@ class BookingService
         return false;
     }
 
+    public function getLimitBookingTime(): string
+    {
+        $time_extension = (int)$this->settingService->getSetting('allow_booking_time_ext', 0);
+        return Carbon::now()->subMinutes($time_extension)->toDateTimeString();
+    }
+
+    public function canChangeBookingDetail(BusOrderDetail $busOrderDetail): bool
+    {
+        if ($busOrderDetail->bus_order->date_to_start . ' ' . $busOrderDetail->time_to_start <= $this->getLimitBookingTime()) {
+            return false;
+        }
+        return true;
+    }
+
     public function clearLocationCaches(): bool
     {
         Cache::tags('from_locations')->flush();
