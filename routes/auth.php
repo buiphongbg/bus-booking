@@ -137,6 +137,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/access-limit', [SettingController::class, 'removeLimitItem'])->name('settings.access_limit.delete_item');
     });
 
+    Route::get('roles/permissions', [RoleController::class, 'rolePermissions'])->name('roles.permissions');
+    Route::post('roles/permissions', [RoleController::class, 'updateRolePermissions'])->name('roles.update_permissions');
     Route::resource('roles', RoleController::class);
 
     Route::get('/agents/get-code', [AgentController::class, 'getCode'])->name('agents.get_code');

@@ -19,18 +19,7 @@ class RolesAndPermissionsSeeder extends Seeder
      */
     public function run()
     {
-        // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
-
-        // create permissions
-        Permission::create(['name' => 'users.*']);
-        Permission::create(['name' => 'bus_drivers.*']);
-        Permission::create(['name' => 'customers.*']);
-        Permission::create(['name' => 'locations.*']);
-        Permission::create(['name' => 'bus_types.*']);
-        Permission::create(['name' => 'booking.*']);
-
-        // or may be done by chaining
+        // done by chaining
         $role = Role::create(['name' => 'manager'])
             ->givePermissionTo(['users.*', 'bus_drivers.*', 'locations.*', 'bus_types.*']);
         $manager = User::create([

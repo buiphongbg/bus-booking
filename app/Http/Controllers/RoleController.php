@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
@@ -65,5 +66,23 @@ class RoleController extends Controller
     {
         $role->delete();
         return redirect()->route('roles.index')->withSuccess(__('Bus type delete successfully.'));
+    }
+
+    public function rolePermissions()
+    {
+        $roles = Role::all();
+        $group_permissions = config('permission.permissions');
+        return view('route.role_permissions', compact('roles', 'group_permissions'));
+    }
+
+    public function updateRolePermissions(Request $request)
+    {
+        $roles = Role::all();
+
+        foreach ($roles as $role) {
+            $role->syncPermissions($request->input('role_permissions')[$role->id] ?? []);
+        }
+
+        return redirect(route('roles.permissions'));
     }
 }

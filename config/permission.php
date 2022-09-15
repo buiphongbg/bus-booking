@@ -158,4 +158,57 @@ return [
 
         'store' => 'default',
     ],
+    'permissions' => [
+        'Booking' => [
+            [
+                'name' => 'booking.create',
+                'title' => 'Create Booking'
+            ], // create booking
+            [
+                'name' => 'booking_management.index',
+                'title' => 'Booking Listing'
+            ], //Booking listing
+        ],
+        'View/Print' => [
+            [
+                'name' => 'booking.index',
+                'title' => 'View/Print Form'
+            ],
+        ],
+        'Invoice Management' => [
+            [
+                'name' => 'invoices.index',
+                'title' => 'Invoices'
+            ],
+        ],
+        'Bus Management' => [
+            ['name' => 'booking.assign'], // bus assignment
+            ['name' => 'bus-driver.*'], // driver listing
+            ['name' => 'bus.*'], // bus listing
+            ['name' => 'bus_orders.*'], // lock/unlock bus
+            ['name' => 'bus-types.*'], // bus type
+        ],
+        'Routing & Location' => [
+            ['name' => 'route_hours.*'], // route hours
+            ['name' => 'locations.*'], // location management
+            ['name' => 'routes.*'], // route listing
+        ],
+        'Holiday Management' => [
+            ['name' => 'holidays.*'], // create holiday
+            ['name' => 'holidays.index'], // listing
+        ]
+        // customer management
+
+        // employees management
+
+        // users/roles management
+
+        // reports
+
+        // settings
+
+        // restriction
+
+        // roles and permissions
+    ]
 ];
