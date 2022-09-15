@@ -26,20 +26,19 @@ class TrustIPs
     {
         $requestIP = $request->ip();
         $limitIPs = $this->settingService->getSetting('limit_ips');
-        if (!empty($limitIPs)) {
-            if (!in_array($requestIP, $limitIPs)) {
-                return redirect(route('welcome'));
-            }
-        }
         $limitDomains = $this->settingService->getSetting('limit_domains');
         if (!empty($limitDomains)) {
             $domainIPs = array_map(function ($domain) {
                 return gethostbyname($domain);
             }, $limitDomains);
-            if (!in_array($requestIP, $domainIPs)) {
+            $limitIPs = array_merge($limitIPs, $domainIPs);
+        }
+        if (!empty($limitIPs)) {
+            if (!in_array($requestIP, $limitIPs)) {
                 return redirect(route('welcome'));
             }
         }
+
         return $next($request);
     }
 }
