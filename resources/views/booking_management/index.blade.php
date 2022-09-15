@@ -1,6 +1,7 @@
 @extends('layouts.master')
 @section('title', 'Booking Management')
 @section('content')
+    @inject('bookingService', 'App\Services\BookingService')
     <div id="page-booking-management">
         <!-- Page Content -->
         <div id="page-content">
@@ -117,7 +118,7 @@
                         <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>
                         <td class="text-left">
-                            @if($order_detail->can_change)
+                            @if($bookingService->canChangeBookingDetail($order_detail))
                                 <div class="btn-group">
                                     <a href="javascript:void(0)"
                                        data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Cancel"

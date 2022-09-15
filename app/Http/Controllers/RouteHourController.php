@@ -58,9 +58,8 @@ class RouteHourController extends Controller
         $data = $request->only([
             'hour', 'quantity', 'bus_type_id', 'route_id', 'price', 'is_holiday', 'recurrence_type', 'recurrence_value'
         ]);
-        if (empty($data['is_holiday'])) {
-            $data['is_holiday'] = 0;
-        }
+        $data = $this->_formatUpdateData($data);
+
         $route_hour = RouteHour::create($data);
 
         return [
@@ -74,9 +73,7 @@ class RouteHourController extends Controller
         $data = $request->only([
             'hour', 'quantity', 'bus_type_id', 'price', 'is_holiday', 'recurrence_type', 'recurrence_value'
         ]);
-        if (empty($data['is_holiday'])) {
-            $data['is_holiday'] = 0;
-        }
+        $data = $this->_formatUpdateData($data);
 
         $route_hour->update($data);
 
@@ -230,5 +227,18 @@ class RouteHourController extends Controller
             });
         }
         return null;
+    }
+
+    private function _formatUpdateData($data)
+    {
+        if (empty($data['is_holiday'])) {
+            $data['is_holiday'] = 0;
+        }
+        $data['recurrence_value'] = array_filter($data['recurrence_value'], fn($value) => !is_null($value));
+        if (empty($data['recurrence_value'])) {
+            $data['recurrence_type'] = null;
+            $data['recurrence_value'] = null;
+        }
+        return $data;
     }
 }

@@ -68,3 +68,5 @@
 - BOOK-67: Update check booking time
 - BOOK-65: send E-Ticket
 - BOOK-43: restriction location in booking management page
+####V2.3.1 - 2022-09-14
+- BOOK-67: update setting Allow Booking Time Extension

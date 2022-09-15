@@ -123,7 +123,7 @@ class BookingController extends Controller
         }
         /** @var RouteHour $route_hour */
         $route_hour = RouteHour::find($request->route_hour_id);
-        if ($pickup_date . ' ' . $route_hour->hour <= Carbon::now()->toDateTimeString()) {
+        if ($pickup_date . ' ' . $route_hour->hour < $this->bookingService->getLimitBookingTime()) {
             return [
                 'success' => false,
                 'message' => __('Chọn Ngày / Giờ không hợp lệ.')

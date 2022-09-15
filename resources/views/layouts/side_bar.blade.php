@@ -12,7 +12,7 @@
             'title' => __('Booking'),
             'route' => '#',
             'icon' => 'fa fa-calendar',
-            'section' => ['booking'],
+            'section' => ['booking', 'booking_management'],
             'child_items' => [
                 [
                     'title' => __('Create booking'),
