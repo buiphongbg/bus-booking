@@ -127,5 +127,5 @@
     cursor: pointer;
 }
 .list-item-wrapper .selectable-item.selected {
-    background: #f9f9f9;
+    background: #eee;
 }
