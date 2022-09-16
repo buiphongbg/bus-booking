@@ -114,7 +114,7 @@
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                         <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
                         <td>{{ $order_detail->seat_id }}</td>
-                        <td>{{ $order_detail->status_text }}</td>
+                        <td>{{ $order_detail->status_text . ($order_detail->price == 0 ? ' (Free)' : '')}}</td>
                         <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>
                         <td class="text-left">
