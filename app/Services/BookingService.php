@@ -338,6 +338,11 @@ class BookingService
                 $customer = new Customer($request->customer_info);
                 $customer->save();
                 $this->customerService->updateCustomerVipNumber($customer);
+            } else {
+                $customer->update([
+                    'email' => $request->customer_info['email'] ?? '',
+                    'alt_phone' => $request->customer_info['alt_phone'] ?? '',
+                ]);
             }
         } elseif (!empty($request->booking_id)) {
             /** @var CustomerBookDetail $customer_book */
