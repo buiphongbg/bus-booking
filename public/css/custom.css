@@ -114,3 +114,18 @@
     height: 20px;
     line-height: 20px;
 }
+
+.list-item-wrapper {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 12px;
+}
+.list-item-wrapper .selectable-item {
+    padding: 3px;
+}
+.list-item-wrapper .selectable-item:hover {
+    cursor: pointer;
+}
+.list-item-wrapper .selectable-item.selected {
+    background: #f9f9f9;
+}

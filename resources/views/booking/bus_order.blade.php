@@ -74,11 +74,12 @@
         <div class="mb-10">
             <span style="width: 200px">TX:  </span>
             <span style="width: 200px">Biển số:  </span>
-            <span style="width: 150px">Đã bán: <span class="fwb">{{ $bus_order->sold_seats }}</span></span>
+            <span style="width: 150px">Đã bán: <span class="fwb">{{ $bus_order->booked_seats }}</span></span>
+            <span style="width: 150px">Giữ chỗ: <span class="fwb">{{ $bus_order->reserved_seats }}</span></span>
             <span style="width: 150px">Còn trống: <span class="fwb">{{ $bus_order->remaining_seats }}</span></span>
         </div>
     </div>
-    @php($booked_seats = $bus_order->order_details->groupBy('seat_id'))
+    @php($booked_seats = $bus_order->available_order_details->groupBy('seat_id'))
     @foreach($seats_layout as $index => $layout_info)
         <div class="separator-item"></div>
         <table>

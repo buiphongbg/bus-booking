@@ -18,6 +18,9 @@ createApp({
                 if (this.routeHours[routeId] === undefined) {
                     this.loadRouteHours(routeId)
                 }
+                setTimeout(function () {
+                    $('select.select-select2').select2();
+                }, 200);
             }
         },
         loadRouteHours(id) {

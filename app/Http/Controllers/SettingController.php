@@ -34,7 +34,8 @@ class SettingController extends Controller
     public function update(Request $request)
     {
         $setting_keys = [
-            'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner'
+            'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner',
+            'allow_booking_time_ext'
         ];
         foreach ($setting_keys as $key) {
             if (is_array($request->input($key))) {
@@ -141,6 +142,72 @@ class SettingController extends Controller
                 return [
                     'success' => true,
                     'message' => ''
+                ];
+            default:
+                return [
+                    'success' => false,
+                    'message' => __('Invalid setting key')
+                ];
+        }
+    }
+
+    public function accessLimit()
+    {
+        $settings = Setting::whereIn('setting_key', ['limit_domains', 'limit_ips'])
+            ->pluck('setting_value', 'setting_key');
+        $settings = $settings->map(function ($value) {
+            return json_decode($value);
+        });
+        return view('setting.access_limit', compact('settings'));
+    }
+
+    public function addLimitItem(Request $request)
+    {
+        switch ($request->input('key')) {
+            case 'limit_ips':
+            case 'limit_domains':
+                $setting = $this->settingService->getSetting($request->input('key'), []);
+                $setting[] = $request->input('value');
+                Setting::updateOrCreate([
+                    'setting_key' => $request->input('key')
+                ], [
+                    'setting_value' => json_encode(array_unique($setting))
+                ]);
+                $this->settingService->clearCache();
+                return [
+                    'success' => true,
+                    'message' => ''
+                ];
+            default:
+                return [
+                    'success' => false,
+                    'message' => __('Invalid setting key')
+                ];
+        }
+    }
+
+    public function removeLimitItem(Request $request)
+    {
+        switch ($request->input('key')) {
+            case 'limit_domains':
+            case 'limit_ips':
+                $remove_value = $request->input('value');
+                if (!is_array($remove_value)) {
+                    $remove_value = [$remove_value];
+                }
+                $setting = $this->settingService->getSetting($request->input('key'), []);
+                $setting = array_diff($setting, $remove_value);
+                Setting::updateOrCreate([
+                    'setting_key' => $request->input('key')
+                ], [
+                    'setting_value' => json_encode($setting)
+                ]);
+                $this->settingService->clearCache();
+
+                return [
+                    'success' => true,
+                    'message' => '',
+                    'items' => $setting
                 ];
             default:
                 return [

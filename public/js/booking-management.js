@@ -14,10 +14,12 @@ createApp({
             selectedStatus: '',
             selectedCheckId: '',
             selectedBookingIds: [],
-            selectedOrderDetails: []
+            selectedOrderDetails: [],
+            processBookingIds: []
         }
     },
     mounted() {
+        const currentApp = this;
         $('#select-route-id').select2({
             ajax: {
                 url: '/booking-management/routes',
@@ -33,6 +35,9 @@ createApp({
                     return {results: data.items, more: page};
                 }
             }
+        });
+        $('#from-select-chosen').change(function() {
+            currentApp.loadToLocations();
         });
         dayjs.extend(window.dayjs_plugin_customParseFormat);
     },
@@ -80,8 +85,9 @@ createApp({
                     if (res.success) {
                         currentApp.agentCode = agentCode;
                         const orderDetailId = $(event.target).data('id');
+                        currentApp.processBookingIds = currentApp.selectedBookingIds;
                         if (orderDetailId) {
-                            currentApp.selectedBookingIds = [orderDetailId]
+                            currentApp.processBookingIds = [orderDetailId]
                         }
 
                         const modalItem = $('#modal-confirm-payment-booking');
@@ -90,7 +96,7 @@ createApp({
 
                         modalItem.modal('show');
                         modalItem.waitMe();
-                        $.get('/booking-management/bus-orders', {booking_ids: currentApp.selectedBookingIds}, function (res) {
+                        $.get('/booking-management/bus-orders', {booking_ids: currentApp.processBookingIds}, function (res) {
                             modalItem.waitMe('hide');
                             if (res.success) {
                                 if (res.order_details) {
@@ -140,7 +146,7 @@ createApp({
             if (form.get(0).checkValidity()) {
                 modal.waitMe();
                 let data = form.serializeArray();
-                this.selectedBookingIds.forEach(function (bookId) {
+                this.processBookingIds.forEach(function (bookId) {
                     data.push({name: 'order_detail_ids[]', value: bookId});
                 });
                 data.push({name: 'agent_code', value: this.agentCode});
@@ -301,6 +307,25 @@ createApp({
                     this.selectedCustomerId = 0;
                     this.selectedCheckId = '';
                 }
+            }
+        },
+        loadToLocations() {
+            if ($('[name=from_id]').val()) {
+                $.get('/booking/to-locations', {
+                    from_location_id: $('[name=from_id]').val()
+                }, function (result) {
+                    $('#to-select-chosen').empty();
+                    $('#to-select-chosen').append($('<option>',{
+                        value: "0",
+                        text : "Chon noi den"
+                    }));
+                    for (const [key, element] of Object.entries(result)) {
+                        $('#to-select-chosen').append($('<option>', {
+                            value: element.id,
+                            text : element.name
+                        }));
+                    }
+                });
             }
         }
     }

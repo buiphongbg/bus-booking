@@ -192,6 +192,7 @@ class BookingService
                 'start_location_id' => $request->start_location_id,
                 'midpoint_count' => $route_hour->route->midpoint_count,
                 'price' => $price,
+                'original_price' => $price,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
                 'time_to_end' => $time_to_end,
@@ -234,7 +235,7 @@ class BookingService
             /** @var BusOrderDetail $order_detail */
             $order_detail = BusOrderDetail::lockForUpdate()->find($id);
             if ($request->validate_owner == true) {
-                if (!$order_detail->canCancel()) {
+                if (!$this->canChangeBookingDetail($order_detail) || !$order_detail->canCancel()) {
                     Log::error('[CancelBooking] Permission check failed.', [
                         'seat_status' => $order_detail->seat_status,
                         'is_owner' => $order_detail->is_owner,
@@ -401,16 +402,12 @@ class BookingService
             }
 
             if ($seat_status == 'complete') {
-                $free_book_detail_index = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
-                if (!empty($free_book_detail_index)) {
+                $free_book_detail_ids = $this->customerService->checkForFreeTicket($request->book_detail_ids, $customer);
+                if (!empty($free_book_detail_ids)) {
                     Log::debug('[CheckForFreeTicket]', [
-                        'free_book_detail_index' => $free_book_detail_index
+                        'free_book_detail_ids' => $free_book_detail_ids
                     ]);
-                    $ids = [];
-                    foreach ($free_book_detail_index as $index) {
-                        $ids[] = $request->book_detail_ids[$index];
-                    }
-                    BusOrderDetail::whereIn('id', $ids)->update([
+                    BusOrderDetail::whereIn('id', $free_book_detail_ids)->update([
                         'price' => 0
                     ]);
                 }
@@ -521,12 +518,12 @@ class BookingService
                 $this->updateBusOrderStatistic($bus_order_id);
             }
 
-            $free_book_detail_indexes = $this->customerService->checkForFreeTicket(
+            $free_book_detail_ids = $this->customerService->checkForFreeTicket(
                 $order_details->pluck('id')->toArray(),
                 $customer
             );
-            if (!empty($free_book_detail_indexes)) {
-                BusOrderDetail::whereIn('id', $free_book_detail_indexes)->update([
+            if (!empty($free_book_detail_ids)) {
+                BusOrderDetail::whereIn('id', $free_book_detail_ids)->update([
                     'price' => 0
                 ]);
             }
@@ -579,6 +576,13 @@ class BookingService
             'request' => $request->input()
         ]);
 
+        if (!$this->canChangeBookingDetail($current_order_detail)) {
+            return [
+                'success' => false,
+                'message' => __('Đã quá thời gian khởi hành của chuyến xe, không thể thực hiện đổi ngày.')
+            ];
+        }
+
         DB::beginTransaction();
         try {
             /** @var ListBusOrder $bus_order */
@@ -613,10 +617,12 @@ class BookingService
                 'route_id' => $route_hour->route_id,
                 'seat_id' => $request->seat_id,
                 'time_to_start' => $route_hour->hour,
+                'original_price' => $current_order_detail->original_price,
                 'price' => $current_order_detail->price > 0 ? $route_hour->price : 0,
                 'start_location_id' => $current_order_detail->start_location_id,
                 'midpoint_count' => $current_order_detail->midpoint_count,
-                'seat_status' => $old_status
+                'seat_status' => $old_status,
+                'created_by' => $current_order_detail->created_by
             ]);
 
             $current_order_detail->update([
@@ -1143,18 +1149,26 @@ class BookingService
                 ->orderBy('created_at', 'DESC')
                 ->first();
             if (!empty($latest_free_ticket)) {
-                /** @var BusOrderDetail $has_price_ticket */
-                $has_price_ticket = BusOrderDetail::where('customer_book_id', $latest_free_ticket->customer_book_id)
-                    ->where('price', '>', 0)
-                    ->first();
-                if (!empty($has_price_ticket)) {
-                    $latest_free_ticket->price = $has_price_ticket->price;
-                    $latest_free_ticket->save();
-                    return true;
-                }
+                $latest_free_ticket->price = $latest_free_ticket->original_price;
+                $latest_free_ticket->save();
+                return true;
             }
         }
         return false;
+    }
+
+    public function getLimitBookingTime(): string
+    {
+        $time_extension = (int)$this->settingService->getSetting('allow_booking_time_ext', 0);
+        return Carbon::now()->subMinutes($time_extension)->toDateTimeString();
+    }
+
+    public function canChangeBookingDetail(BusOrderDetail $busOrderDetail): bool
+    {
+        if ($busOrderDetail->bus_order->date_to_start . ' ' . $busOrderDetail->time_to_start <= $this->getLimitBookingTime()) {
+            return false;
+        }
+        return true;
     }
 
     public function clearLocationCaches(): bool

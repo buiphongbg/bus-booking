@@ -1,6 +1,7 @@
 @extends('layouts.master')
 @section('title', 'Booking Management')
 @section('content')
+    @inject('bookingService', 'App\Services\BookingService')
     <div id="page-booking-management">
         <!-- Page Content -->
         <div id="page-content">
@@ -25,10 +26,27 @@
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    {{--<div class="col-md-3">
                         <label class="control-label">{{ __('Tuyến') }}</label>
                         <input type="hidden" name="route_id" id="select-route-id" style="width: 100%" placeholder="{{ $current_route }}"/>
+                    </div>--}}
+                    <div class="col-md-2">
+                        <label class="control-label">Chọn nơi đi</label>
+                        <select id="from-select-chosen" name="from_id" class="form-control">
+                            <option value="">{{ __('Chọn nơi đi') }}</option>
+                            @foreach($from_locations as $from_location)
+                                <option value="{{ $from_location->id }}"
+                                        @if($from_location->id == request('from_id')) selected @endif>{{ $from_location->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
+                    <div class="col-md-2">
+                        <label class="control-label">Chọn nơi đến</label>
+                        <select id="to-select-chosen" name="to_id" class="form-control">
+                            <option value="">{{ __('Chọn nơi đến') }}</option>
+                        </select>
+                    </div>
+
                     <div class="col-md-3">
                         <label class="control-label">{{ __('Tên khách hàng') }}</label>
                         <input type="text" class="form-control" name="customer_name" value="{{ request('customer_name') }}">
@@ -100,23 +118,25 @@
                         <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>
                         <td class="text-left">
-                            <div class="btn-group">
-                                <a href="javascript:void(0)"
-                                   data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Cancel"
-                                   class="btn btn-xs btn-danger"
-                                   @click="loadModalCancelBooking"
-                                >{{ __('Hủy chỗ') }}</a>
-                                @if($order_detail->seat_status != 'complete')
-                                    <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success"
-                                       data-id="{{ $order_detail->id }}"
-                                       @click="loadModalConfirmPaymentBooking"
-                                    >{{ __('Thanh toán') }}</a>
-                                @endif
-                                <a href="javascript:void(0)" data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Change date"
-                                   class="btn btn-xs btn-warning"
-                                   @click="loadModalChangeDate"
-                                >{{ __('Đổi ngày') }}</a>
-                            </div>
+                            @if($bookingService->canChangeBookingDetail($order_detail))
+                                <div class="btn-group">
+                                    <a href="javascript:void(0)"
+                                       data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Cancel"
+                                       class="btn btn-xs btn-danger"
+                                       @click="loadModalCancelBooking"
+                                    >{{ __('Hủy chỗ') }}</a>
+                                    @if($order_detail->seat_status != 'complete')
+                                        <a href="javascript:void(0)" data-toggle="tooltip" title="Confirm" class="btn btn-xs btn-success"
+                                           data-id="{{ $order_detail->id }}"
+                                           @click="loadModalConfirmPaymentBooking"
+                                        >{{ __('Thanh toán') }}</a>
+                                    @endif
+                                    <a href="javascript:void(0)" data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Change date"
+                                       class="btn btn-xs btn-warning"
+                                       @click="loadModalChangeDate"
+                                    >{{ __('Đổi ngày') }}</a>
+                                </div>
+                            @endif
                         </td>
                     </tr>
                 @endforeach
@@ -367,5 +387,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.0') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.3') }}"></script>
 @endpush

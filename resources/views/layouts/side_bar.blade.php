@@ -12,7 +12,7 @@
             'title' => __('Booking'),
             'route' => '#',
             'icon' => 'fa fa-calendar',
-            'section' => ['booking'],
+            'section' => ['booking', 'booking_management'],
             'child_items' => [
                 [
                     'title' => __('Create booking'),
@@ -202,6 +202,13 @@
             'route' => route('settings.restrictions'),
             'icon' => 'gi gi-ban',
             'section' => ['restrictions'],
+            'child_items' => [],
+        ],
+        [
+            'title' => __('Security & Access Limit'),
+            'route' => route('settings.access_limit'),
+            'icon' => 'gi gi-ban',
+            'section' => ['access_limit'],
             'child_items' => [],
         ]
     ];

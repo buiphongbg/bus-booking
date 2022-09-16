@@ -28,34 +28,6 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\InvoiceController;
 
-Route::middleware('guest')->group(function () {
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
-            ->name('login');
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
-    /*
-        Route::get('register', [RegisteredUserController::class, 'create'])
-                    ->name('register');
-
-        Route::post('register', [RegisteredUserController::class, 'store']);
-
-
-
-
-
-        Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-                    ->name('password.request');
-
-        Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-                    ->name('password.email');
-
-        Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-                    ->name('password.reset');
-
-        Route::post('reset-password', [NewPasswordController::class, 'store'])
-                    ->name('password.update');
-    */
-});
-
 Route::middleware('auth')->group(function () {
     /*
         Route::get('verify-email', [EmailVerificationPromptController::class, '__invoke'])
@@ -122,6 +94,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/assign/bus-listing', [BookingController::class, 'ajaxLoadAssignBus'])->name('booking.assign.listing');
         Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
+        Route::post('/send-e-ticket', [BookingController::class, 'sendETicket'])->name('booking.send_e_ticket');
     });
 
     Route::group(['prefix' => 'booking-management'], function () {
@@ -159,6 +132,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/restrictions', [SettingController::class, 'updateRestriction'])->name('settings.update_restriction');
         Route::post('/restrictions/item', [SettingController::class, 'addRestrictionItem'])->name('settings.update_restriction_item');
         Route::delete('/restrictions/item', [SettingController::class, 'removeRestrictionItem'])->name('settings.remove_restriction_item');
+        Route::get('/access-limit', [SettingController::class, 'accessLimit'])->name('settings.access_limit');
+        Route::post('/access-limit', [SettingController::class, 'addLimitItem'])->name('settings.access_limit.add_item');
+        Route::delete('/access-limit', [SettingController::class, 'removeLimitItem'])->name('settings.access_limit.delete_item');
     });
 
     Route::resource('roles', RoleController::class);

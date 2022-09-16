@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Log;
 
 class SettingService
 {
-    const ARRAY_KEYS = ['seat_color', 'floating_banner', 'only_book_from_locations', 'users_booking_from_location'];
+    const ARRAY_KEYS = ['seat_color', 'floating_banner', 'only_book_from_locations', 'users_booking_from_location',
+        'limit_domains', 'limit_ips'];
 
     public function getSetting(string $settingKey, $defaultValue = null)
     {
