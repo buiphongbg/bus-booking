@@ -358,14 +358,27 @@ class BookingController extends Controller
         $fromLocations = $this->bookingService->getFromLocations();
         $user = Auth::user();
         $routeFrom = $user->location_id;
+
         $from = Location::whereId($routeFrom)->first();
-        $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
-                                ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
-                                ->whereHas('route', function($q) use ($routeFrom){
-                                    $q->whereFrom($routeFrom);
-                                })
-                                ->whereStatus('pending')
-                                ->get();
+        if($request->toLocation){
+            $routeTo = $request->toLocation;
+            $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
+                                    ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
+                                    ->whereHas('route', function($q) use ($routeFrom, $routeTo){
+                                        $q->whereFrom($routeFrom)
+                                            ->whereTo($routeTo);
+                                    })
+                                    ->whereStatus('pending')
+                                    ->get();
+        }else{
+            $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
+                                    ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
+                                    ->whereHas('route', function($q) use ($routeFrom){
+                                        $q->whereFrom($routeFrom);
+                                    })
+                                    ->whereStatus('pending')
+                                    ->get();
+        }
 
         $listHour = [];
         $listTo = [];

@@ -9,6 +9,17 @@ $(document).ready(function() {
     });
 });
 
+function busConfirm(bus_order_id, route_time, route_hour, location_id){
+    $.get('/booking//assign/confirm', {
+        bus_order_id    : bus_order_id,
+        route_time      : route_time,
+        route_hour      : route_hour,
+        location_id     : bus_order_id
+    }, function (result) {
+        console.log('test');
+    });
+}
+
 function loadBusListing(from, to, hour) {
     $.get('/booking/assign/bus-listing', {
         from_location_id: from,
