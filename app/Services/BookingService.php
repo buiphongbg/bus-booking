@@ -269,7 +269,7 @@ class BookingService
                     if (!empty($order_detail->customer_book->customer)) {
                         if ($last_status == 'complete') {
                             $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
-                            $has_free_ticket = $this->cancelFreeTicketForScoreChange($order_detail->customer_book->customer_id);
+                            $has_free_ticket = $this->cancelFreeTicketForScoreChange($order_detail);
                         }
                         CustomerLog::create([
                             'customer_id' => $order_detail->customer_book->customer_id,
@@ -338,6 +338,11 @@ class BookingService
                 $customer = new Customer($request->customer_info);
                 $customer->save();
                 $this->customerService->updateCustomerVipNumber($customer);
+            } else {
+                $customer->update([
+                    'email' => $request->customer_info['email'] ?? '',
+                    'alt_phone' => $request->customer_info['alt_phone'] ?? '',
+                ]);
             }
         } elseif (!empty($request->booking_id)) {
             /** @var CustomerBookDetail $customer_book */
@@ -1132,13 +1137,12 @@ class BookingService
         return $seat_ids;
     }
 
-    public function cancelFreeTicketForScoreChange(int $customerId): bool
+    public function cancelFreeTicketForScoreChange(BusOrderDetail $orderDetail): bool
     {
-        /** @var Customer $customer */
-        $customer = Customer::find($customerId);
+        $customer = $orderDetail->customer_book->customer;
         if ($customer->booked_count == $customer->last_reset_score) {
             // Cancel free ticket
-            $customer_books = CustomerBookDetail::where('customer_id', $customerId)
+            $customer_books = CustomerBookDetail::where('customer_id', $customer->id)
                 ->limit(20)
                 ->orderBy('created_at', 'DESC')
                 ->pluck('id')
@@ -1150,6 +1154,7 @@ class BookingService
                 ->first();
             if (!empty($latest_free_ticket)) {
                 $latest_free_ticket->price = $latest_free_ticket->original_price;
+                $latest_free_ticket->created_by = $orderDetail->created_by;
                 $latest_free_ticket->save();
                 return true;
             }
