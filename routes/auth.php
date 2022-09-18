@@ -64,8 +64,16 @@ Route::middleware('auth')->group(function () {
     Route::get('routes/check-relation/{route}', [RouteController::class, 'checkRelateData'])->name('routes.check_relation');
     Route::resource('routes', RouteController::class);
 
+    Route::get('bus-driver/get-list-driver2', [BusDriverController::class, 'getDriver02'])->name('bus_driver.get_list_driver2');
     Route::resource('bus-driver', BusDriverController::class);
-
+    
+    Route::get('test/bus-driver', function(){
+        $listDirver = App\Models\BusDriver::whereWorkStatus('free')
+                                ->whereStatus(1)
+                                ->where('id', '<>', 1)
+                                ->pluck('name','id');
+        dd(json_encode($listDirver) );
+    });
     Route::resource('bus', BusController::class);
 
     Route::group(['prefix' => 'route-hours'], function () {

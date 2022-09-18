@@ -52,6 +52,7 @@
                                 <div class="col-md-3">
                                     <span>Chon Tai Xe 01:</span><br>
                                     <select class="form-control" id="listDriverId01" name="bus_driver1">
+                                        <option value="">Select Bus Driver 01</option>
                                         @foreach($listDriver as $driver)
                                             <option value="{{ $driver->id }}">{{ $driver->name }}</option>
                                         @endforeach
@@ -60,9 +61,11 @@
                                 <div class="col-md-3">
                                     <span>Chon Tai Xe 02 (optional):</span><br>
                                     <select class="form-control" id="listDriverId02" name="bus_driver2">
+                                        {{-- 
                                         @foreach($listDriver as $driver)
                                             <option value="{{ $driver->id }}">{{ $driver->name }}</option>
                                         @endforeach
+                                        --}}
                                     </select>
                                 </div>
                                 <div class="col-md-3">
@@ -75,7 +78,7 @@
                                 </div>
                                 <div class="col-md-3" style="margin-top: 20px;">
 
-                                <button type="submit" class="btn btn-primary" 
+                                <button type="submit" class="btn btn-primary" id="btn-confirm-{{ $bus_order->id }}"
                                         onclick="busConfirm('{{ $bus_order->id }}', 
                                                             '{{ $bus_order->route->timer }}', 
                                                             '{{ $bus_order->routeHour->hour }}', 
