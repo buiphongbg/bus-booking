@@ -229,7 +229,13 @@ class BookingService
                     'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
                 ];
             }
+        } else {
+            return [
+                'success' => false,
+                'message' => __('Mã nhân viên không đúng, vui lòng kiểm tra lại.')
+            ];
         }
+        Log::debug('[CancelBooking]', $request->input());
         DB::beginTransaction();
         try {
             /** @var BusOrderDetail $order_detail */
@@ -269,7 +275,7 @@ class BookingService
                     if (!empty($order_detail->customer_book->customer)) {
                         if ($last_status == 'complete') {
                             $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
-                            $has_free_ticket = $this->cancelFreeTicketForScoreChange($order_detail);
+                            $has_free_ticket = $this->cancelFreeTicketForScoreChange($order_detail, $agent);
                         }
                         CustomerLog::create([
                             'customer_id' => $order_detail->customer_book->customer_id,
@@ -1137,9 +1143,14 @@ class BookingService
         return $seat_ids;
     }
 
-    public function cancelFreeTicketForScoreChange(BusOrderDetail $orderDetail): bool
+    public function cancelFreeTicketForScoreChange(BusOrderDetail $orderDetail, Agent $agent): bool
     {
         $customer = $orderDetail->customer_book->customer;
+        $customer->refresh();
+        Log::debug('[CancelFreeTicket] bus_order_detail #' . $orderDetail->id, [
+            'customer_booked_count' => $customer->booked_count,
+            'last_reset_score' => $customer->last_reset_score
+        ]);
         if ($customer->booked_count == $customer->last_reset_score) {
             // Cancel free ticket
             $customer_books = CustomerBookDetail::where('customer_id', $customer->id)
@@ -1154,7 +1165,7 @@ class BookingService
                 ->first();
             if (!empty($latest_free_ticket)) {
                 $latest_free_ticket->price = $latest_free_ticket->original_price;
-                $latest_free_ticket->created_by = $orderDetail->created_by;
+                $latest_free_ticket->created_by = $agent->id;
                 $latest_free_ticket->save();
                 return true;
             }
