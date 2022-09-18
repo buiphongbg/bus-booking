@@ -78,13 +78,15 @@
                                 </div>
                                 <div class="col-md-3" style="margin-top: 20px;">
 
-                                <button type="submit" class="btn btn-primary" id="btn-confirm-{{ $bus_order->id }}"
+                                <button type="button" class="btn btn-primary" id="btn-confirm-{{ $bus_order->id }}"
                                         onclick="busConfirm('{{ $bus_order->id }}', 
                                                             '{{ $bus_order->route->timer }}', 
                                                             '{{ $bus_order->routeHour->hour }}', 
                                                             '{{ $bus_order->route->to_location->id }}' )">Xac Nhan</button>
                                 &nbsp;&nbsp;
-                                <button type="button" class="btn btn-primary">Khoi Hanh</button>
+                                <button type="button" class="btn btn-primary" 
+                                        id="btn-start-{{ $bus_order->id }}"
+                                        onclick="busStart('{{ $bus_order->id }}')">Khoi Hanh</button>
                                 </div>
                             </div>
                         </div>

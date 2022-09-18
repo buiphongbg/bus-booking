@@ -25,6 +25,22 @@ $(document).ready(function() {
     });
 });
 
+function busStart(bus_order_id){
+    $.post('/booking/assign/start', {
+        bus_order_id    : bus_order_id,
+    }, function (result) {
+        var data = $.parseJSON(result);
+       
+        if(data.code == 200){
+            var item = '#btn-start-' + bus_order_id;
+            $(item).addClass('disabled');
+            alert(data.msg);
+        }else{
+            alert("Bus Start Fail!! <br>Error: " + data.msg);
+        }
+    });
+}
+
 function busConfirm(bus_order_id, route_time, route_hour, location_id){
     $.post('/booking/assign/confirm', {
         bus_order_id    : bus_order_id,
@@ -39,7 +55,7 @@ function busConfirm(bus_order_id, route_time, route_hour, location_id){
        
         if(data.code == 200){
             var item = '#btn-confirm-' + bus_order_id;
-            $(item).disable();
+            $(item).addClass('disabled');
             alert(data.msg);
         }else{
             alert("Assign Fail!! <br>Error: " + data.msg);

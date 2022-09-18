@@ -468,12 +468,11 @@ class BookingController extends Controller
                             'work_status' => 'busy'
                         ]);
                 }
-
-                return json_encode([
-                    'code'  => 200,
-                    'msg'   => "Assign Bus Successful"
-                ]);
             });
+            return json_encode([
+                'code'  => 200,
+                'msg'   => "Assign Bus Successful"
+            ]);
         } catch (\Exception $e) {
             // return fail 
             return json_encode([
@@ -482,6 +481,23 @@ class BookingController extends Controller
             ]);
         }
         
+    }
+
+    public function assignBusStart(Request $request){
+        try {
+            BusAssign::where('bus_order_id', $request->bus_order_id)
+                        ->update(['status' => 'completed']);
+            return json_encode([
+                'code'  => 200,
+                'msg'   => "Bus Start Successful";
+            ]);
+        } catch (\Exception $e) {
+            // return fail 
+            return json_encode([
+                'code'  => 201,
+                'msg'   => $e->getMessage() 
+            ]);
+        }
     }
 
     public function printBusOrder(int $bus_order)

@@ -99,6 +99,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
         Route::get('/assign', [BookingController::class, 'assignBus'])->name('booking.assign');
         Route::post('/assign/confirm', [BookingController::class, 'assignBusConfirm'])->name('booking.assign.confirm');
+        Route::post('/assign/start', [BookingController::class, 'assignBusStart'])->name('booking.assign.start');
         Route::get('/assign/bus-listing', [BookingController::class, 'ajaxLoadAssignBus'])->name('booking.assign.listing');
         Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
