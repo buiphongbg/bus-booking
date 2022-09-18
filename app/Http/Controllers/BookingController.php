@@ -489,7 +489,7 @@ class BookingController extends Controller
                         ->update(['status' => 'completed']);
             return json_encode([
                 'code'  => 200,
-                'msg'   => "Bus Start Successful";
+                'msg'   => "Bus Start Successful"
             ]);
         } catch (\Exception $e) {
             // return fail 
