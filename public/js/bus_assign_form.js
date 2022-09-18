@@ -10,11 +10,14 @@ $(document).ready(function() {
 });
 
 function busConfirm(bus_order_id, route_time, route_hour, location_id){
-    $.get('/booking//assign/confirm', {
+    $.post('/booking/assign/confirm', {
         bus_order_id    : bus_order_id,
         route_time      : route_time,
         route_hour      : route_hour,
-        location_id     : bus_order_id
+        location_id     : bus_order_id,
+        bus_id          : $('#listBusId').val(),
+        bus_driver_01   : $('#listDriverId01').val(),
+        bus_driver_02   : $('#listDriverId02').val()
     }, function (result) {
         console.log('test');
     });

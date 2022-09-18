@@ -67,7 +67,7 @@
                                 </div>
                                 <div class="col-md-3">
                                     <span>Chon Bus:</span><br>
-                                    <select class="form-control" id="listHourId" name="bus_id">
+                                    <select class="form-control" id="listBusId" name="bus_id">
                                         @foreach($listBuses as $bus)
                                             <option value="{{ $bus->id }}">{{ $bus->plate_number }}</option>
                                         @endforeach
@@ -76,10 +76,10 @@
                                 <div class="col-md-3" style="margin-top: 20px;">
 
                                 <button type="submit" class="btn btn-primary" 
-                                        onclick="busConfirm({{ $bus_order->id }}, 
-                                                            {{ $bus_order->route->timer }}, 
-                                                            {{ $bus_order->routeHour->hour }}, 
-                                                            {{ $bus_order->route->to_location->id }} )">Xac Nhan</button>
+                                        onclick="busConfirm('{{ $bus_order->id }}', 
+                                                            '{{ $bus_order->route->timer }}', 
+                                                            '{{ $bus_order->routeHour->hour }}', 
+                                                            '{{ $bus_order->route->to_location->id }}' )">Xac Nhan</button>
                                 &nbsp;&nbsp;
                                 <button type="button" class="btn btn-primary">Khoi Hanh</button>
                                 </div>
