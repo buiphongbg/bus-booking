@@ -79,3 +79,8 @@
 - Book-44: update created_by for cancel free seat
 - Book-70: Add free status for booked seats
 - Book-58: update highlight selected items
+####V2.3.4 - 2022-09-18
+- Fix error auto-sync with reserved status
+- Fix error notify cancel has free ticket. Update agent_id for free ticket
+- Add total line for detail invoice
+- Update timer for location

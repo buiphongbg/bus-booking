@@ -15,6 +15,7 @@ $(document).ready(function () {
             deleteLocation(this);
         }
     });
+    $('.timer').inputmask("[-]99:99:99");
 });
 
 function editTableRow(elm) {
@@ -23,15 +24,22 @@ function editTableRow(elm) {
     tr.find('.btn-delete').attr('title', 'Cancel').attr('data-original-title', 'Cancel');
     tr.addClass('editing');
     tr.find('.editable').each(function () {
-        if ($(this).data('name') == 'main') {
-            $(this).html('<select class="form-control" name="main">\n' +
-                '<option value="1">Main</option>\n' +
-                '<option value="0">Sub</option>\n' +
-                '</select>');
-        } else {
-            $(this).html('<input name="' + $(this).data('name') + '" value="' + $(this).data('value') + '" class="form-control"/>');
+        switch ($(this).data('name')) {
+            case 'main':
+                $(this).html('<select class="form-control" name="main">\n' +
+                    '<option value="1">Main</option>\n' +
+                    '<option value="0">Sub</option>\n' +
+                    '</select>');
+                break;
+            case 'timer':
+                $(this).html('<input type="text" name="' + $(this).data('name') + '" value="' + $(this).attr('data-value') + '" class="form-control timer"/>');
+                break;
+            default:
+                $(this).html('<input name="' + $(this).data('name') + '" value="' + $(this).attr('data-value') + '" class="form-control"/>');
+                break;
         }
-    })
+    });
+    $('.timer').inputmask("[-]99:99:99");
 }
 
 function cancelEdit(elm) {

@@ -144,6 +144,9 @@
                                     </tbody>
                                 @endif
                             </table>
+                            <div class="text-right mb-10">
+                                <strong>{{ __('Tổng tiền:') }}</strong> <span>{{ number_format($order_details->sum('price')) }}</span>
+                            </div>
                             <div class="text-right invoice-buttons">
                                 <input type="hidden" name="email" value="{{ $customer->email }}"/>
                                 <input type="hidden" name="invoice_code" value="{{ $customer_book->code }}"/>
