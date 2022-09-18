@@ -39,6 +39,7 @@
                     <th>{{ __('Ngày sinh') }}</th>
                     <th>{{ __('ID') }}</th>
                     <th>{{ __('Số ĐT') }}</th>
+                    <th>{{ __('Email') }}</th>
                     <th>{{ __('VIP code') }}</th>
                     <th>{{ __('Total VIP Score') }}</th>
                     <th>{{ __('Current VIP Score') }}</th>
@@ -60,6 +61,7 @@
                         <td>{{ format_date('d-m-Y', $customer->dob) }}</td>
                         <td>{{ $customer->identity_number }}</td>
                         <td>{{ $customer->phone }}</td>
+                        <td>{{ $customer->email }}</td>
                         <td>{{ $customer->vip_number }}</td>
                         <td>{{ $customer->statistic->total_booked_count ?? 0 }}</td>
                         <td>{{ $customer->booked_count }}</td>

@@ -73,3 +73,9 @@
 ####V2.3.2 - 2022-09-15
 - BOOK-58: Access limit setting
 - BOOK-60: Access limit check in homepage
+####V2.3.3 - 2022-09-16
+- BOOK-65: update prompt send email with default value
+- BOOK-71: show customer's email. Update customer's email, alt_phone when make booking
+- Book-44: update created_by for cancel free seat
+- Book-70: Add free status for booked seats
+- Book-58: update highlight selected items

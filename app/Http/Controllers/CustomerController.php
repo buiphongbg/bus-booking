@@ -136,7 +136,7 @@ class CustomerController extends Controller
     {
         if (!is_null($request->input('phone_number'))) {
             $customers = Customer::where('phone', 'like', '%' . $request->input('phone_number') . '%')
-                ->select('id', 'name', 'phone', 'email')->limit(15)->get();
+                ->select('id', 'name', 'phone', 'email', 'vip_number', 'alt_phone')->limit(15)->get();
             return [
                 'success' => true,
                 'suggestions' => $customers->map(function ($customer) {
