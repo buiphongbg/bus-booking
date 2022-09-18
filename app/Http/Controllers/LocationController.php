@@ -31,7 +31,7 @@ class LocationController extends Controller
      */
     public function store(StoreLocationRequest $request): array
     {
-        Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address']));
+        Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer']));
         return [
             'success' => true
         ];
@@ -66,7 +66,7 @@ class LocationController extends Controller
      */
     public function update(UpdateLocationRequest $request, Location $location): array
     {
-        $location->update($request->only(['loc_id', 'name', 'code', 'main', 'address']));
+        $location->update($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer']));
         return [
             'success' => true
         ];
@@ -86,7 +86,7 @@ class LocationController extends Controller
 
     public function ajaxGetAllTo(Request $request)
     {
-        return Location::select(['id', 'name', 'loc_id', 'main'])
+        return Location::select(['id', 'name', 'loc_id', 'main', 'timer'])
             ->where('id', '<>', $request->from_id)
             ->where('main', 1)
             ->get();
