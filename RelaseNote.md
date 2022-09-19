@@ -84,3 +84,5 @@
 - Fix error notify cancel has free ticket. Update agent_id for free ticket
 - Add total line for detail invoice
 - Update timer for location
+####V2.3.5 - 2022-09-19
+- BOOK-75: add detail booking info for booked seat in booking form
