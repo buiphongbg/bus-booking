@@ -106,6 +106,14 @@ $(document).ready(function() {
         loadSeatLayout($(this).data('code'), $(this).data('route-hour-id'));
     });
 
+    $(document).on('keydown', '.booked-seat-note', function (event) {
+        if (event.keyCode === 13) {
+            event.preventDefault();
+            $(this).blur();
+            updateBookingNote(event.target);
+        }
+    });
+
     handleHolidayUpdate();
 });
 
@@ -271,6 +279,17 @@ function removeBookedSeat(bookId) {
     seatItem.find('input').remove();
     checkSeatInfo(seatItem.closest('.order-item').find('[name=bus_order_code]').val());
     checkCanMakeConfirm();
+}
+
+function updateBookingNote(noteElm) {
+    $.post('/booking/seat-note', {
+        book_id: $(noteElm).data('id'),
+        note: $(noteElm).html()
+    }, function (res) {
+        if (!res.success) {
+            alert(res.message);
+        }
+    });
 }
 
 function initSubscriber(bookingCode) {

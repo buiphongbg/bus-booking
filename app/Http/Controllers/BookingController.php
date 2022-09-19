@@ -12,9 +12,11 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Http\Requests\StoreBusAssign;
 
+use App\Http\Requests\UpdateSeatNoteRequest;
 use App\Jobs\SendBookingInvoiceMail;
 use App\Mail\BookingInvoice;
 use App\Models\Agent;
+use App\Models\BusOrderDetail;
 use App\Models\BusType;
 use App\Models\Bus;
 use App\Models\BusAssign;
@@ -313,6 +315,18 @@ class BookingController extends Controller
         return true;
     }
 
+    public function updateSeatNote(UpdateSeatNoteRequest $request): array
+    {
+        BusOrderDetail::where('id', $request->book_id)->update([
+            'note' => $request->note,
+            'last_updated_by' => session('booking_agent_id')
+        ]);
+        return [
+            'success' => true,
+            'message' => ''
+        ];
+    }
+
     public function summary(Request $request)
     {
         [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
@@ -446,7 +460,7 @@ class BookingController extends Controller
                     'hour_start'        => Carbon::parse(Carbon::now()->format('Y-m-d'). ' '.$request->route_hour),
                     'created_by'        => $user->id
                 ]);
-                
+
                 // update bus order status
                 ListBusOrder::whereId($request->bus_order_id)
                         ->update(['status' => 'finish']);
@@ -456,7 +470,7 @@ class BookingController extends Controller
                     ->update(['last_location' => $request->location_id,
                                 'work_status' => 'busy'
                             ]);
-                
+
                 // Update Bus Driver
                 BusDriver::whereId($request->bus_driver_id_01)
                         ->update(['last_location' => $request->location_id,
@@ -474,13 +488,13 @@ class BookingController extends Controller
                 'msg'   => "Assign Bus Successful"
             ]);
         } catch (\Exception $e) {
-            // return fail 
+            // return fail
             return json_encode([
                 'code'  => 201,
-                'msg'   => $e->getMessage() 
+                'msg'   => $e->getMessage()
             ]);
         }
-        
+
     }
 
     public function assignBusStart(Request $request){
@@ -492,10 +506,10 @@ class BookingController extends Controller
                 'msg'   => "Bus Start Successful"
             ]);
         } catch (\Exception $e) {
-            // return fail 
+            // return fail
             return json_encode([
                 'code'  => 201,
-                'msg'   => $e->getMessage() 
+                'msg'   => $e->getMessage()
             ]);
         }
     }

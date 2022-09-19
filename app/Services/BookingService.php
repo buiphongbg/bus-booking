@@ -736,14 +736,15 @@ class BookingService
         /** @var RouteHour $route_hour */
         $route_hour = RouteHour::find($route_hour_id);
         $time_to_end = $this->getEndTimeForRoute($route_hour->route, $route_hour->hour);
-        $query = BusOrderDetail::where([
-            ['seat_status', '<>', 'cancelled'],
-            ['bus_order_id', $bus_order->id],
-            [function ($query) use ($route_hour) {
-                $query->where('time_to_end', '>', $route_hour->hour)
-                    ->orWhere('time_to_end', null);
-            }]
-        ]);
+        $query = BusOrderDetail::with(['customer_book', 'customer_book.customer'])
+            ->where([
+                ['seat_status', '<>', 'cancelled'],
+                ['bus_order_id', $bus_order->id],
+                [function ($query) use ($route_hour) {
+                    $query->where('time_to_end', '>', $route_hour->hour)
+                        ->orWhere('time_to_end', null);
+                }]
+            ]);
         if (!empty($time_to_end)) {
             $query->where('time_to_start', '<', $time_to_end);
         }
