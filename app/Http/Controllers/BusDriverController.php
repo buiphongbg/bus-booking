@@ -8,6 +8,7 @@ use App\Http\Requests\StoreBusDriverRequest;
 use App\Http\Requests\UpdateBusDriverRequest;
 use Illuminate\Support\Facades\Validator;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class BusDriverController extends Controller
 {
@@ -141,5 +142,14 @@ class BusDriverController extends Controller
     public function destroy(BusDriver $busDriver)
     {
         //
+    }
+
+    public function getDriver02(Request $request){
+        $driver01 = $request->driver1;
+        $listDirver = BusDriver::whereWorkStatus('free')
+                                ->whereStatus(1)
+                                ->where('id', '<>', $driver01)
+                                ->pluck('name','id');
+        return json_encode($listDirver);
     }
 }

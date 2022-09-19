@@ -10,35 +10,33 @@
 
     <div class="jumbotron">
         <div class="row">
-            <div class="col-md-2">From:<br> {{ $from->name. ' - '. $from->code }}</div>
-            <input type="hidden" name="fromLocation" value="{{ $from->id }}" id="fromLocation" />
-            <div class="col-md-2">To:<br> 
-                <select class="form-control" id="listToId">
-                    @foreach($listTo as $key => $toItem)
-                        <option value="{{ $key }}">{{ $toItem }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-2">Hour To Start:<br>
-                <select class="form-control" id="listHourId">
-                    @foreach($listHour as $key2 => $hourItem)
-                        <option value="{{ $hourItem }}">{{ $hourItem }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-2"><br><button class="btn btn-success" id="load_bus_listing">Load</button></div>
+            <form method="GET" action="{{ route('booking.assign') }}">
+                <div class="col-md-2">From:<br> {{ $from->name. ' - '. $from->code }}</div>
+                <input type="hidden" name="fromLocation" value="{{ $from->id }}" id="fromLocation" />
+                <div class="col-md-2">To:<br> 
+                    <select class="form-control" id="listToId" name="toLocation">
+                        @foreach($listTo as $key => $toItem)
+                            <option value="{{ $key }}">{{ $toItem }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2">Hour To Start:<br>
+                    <select class="form-control" id="listHourId" name="hour">
+                        @foreach($listHour as $key2 => $hourItem)
+                            <option value="{{ $hourItem }}">{{ $hourItem }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2"><br><button class="btn btn-success" id="load_bus_listing">Load</button></div>
+            </form>
         </div>
     </div>
 
     <div class="container">
         
     </div>
-
-            {{-- 
             @if(!empty($busOrders))
                 @foreach($busOrders as $key => $bus_order)
-                <form method="POST" action="{{ route('booking.assign.confirm') }}">
-                    @csrf
                     <div class="row" style="margin: 20px;">
                         <div class="col-lg-2 col-md-3">
                             <div class="bus-order-item" data-code="{{ $bus_order->code }}">
@@ -54,6 +52,7 @@
                                 <div class="col-md-3">
                                     <span>Chon Tai Xe 01:</span><br>
                                     <select class="form-control" id="listDriverId01" name="bus_driver1">
+                                        <option value="">Select Bus Driver 01</option>
                                         @foreach($listDriver as $driver)
                                             <option value="{{ $driver->id }}">{{ $driver->name }}</option>
                                         @endforeach
@@ -62,14 +61,16 @@
                                 <div class="col-md-3">
                                     <span>Chon Tai Xe 02 (optional):</span><br>
                                     <select class="form-control" id="listDriverId02" name="bus_driver2">
+                                        {{-- 
                                         @foreach($listDriver as $driver)
                                             <option value="{{ $driver->id }}">{{ $driver->name }}</option>
                                         @endforeach
+                                        --}}
                                     </select>
                                 </div>
                                 <div class="col-md-3">
                                     <span>Chon Bus:</span><br>
-                                    <select class="form-control" id="listHourId" name="bus_id">
+                                    <select class="form-control" id="listBusId" name="bus_id">
                                         @foreach($listBuses as $bus)
                                             <option value="{{ $bus->id }}">{{ $bus->plate_number }}</option>
                                         @endforeach
@@ -77,23 +78,22 @@
                                 </div>
                                 <div class="col-md-3" style="margin-top: 20px;">
 
-                                <input type="hidden" name="bus_order_id" value="{{ $bus_order->id }}">
-                                <input type="hidden" name="timer" value="{{ $bus_order->route->timer }}">
-                                <input type="hidden" name="hour_start" value="{{ $bus_order->routeHour->hour }}">
-                                <input type="hidden" name="last_location" value="{{ $bus_order->route->to_location->id }}">
-
-                                <button type="submit" class="btn btn-primary">Xac Nhan</button>
+                                <button type="button" class="btn btn-primary" id="btn-confirm-{{ $bus_order->id }}"
+                                        onclick="busConfirm('{{ $bus_order->id }}', 
+                                                            '{{ $bus_order->route->timer }}', 
+                                                            '{{ $bus_order->routeHour->hour }}', 
+                                                            '{{ $bus_order->route->to_location->id }}' )">Xac Nhan</button>
                                 &nbsp;&nbsp;
-                                <button type="button" class="btn btn-primary">Khoi Hanh</button>
+                                <button type="button" class="btn btn-primary" 
+                                        id="btn-start-{{ $bus_order->id }}"
+                                        onclick="busStart('{{ $bus_order->id }}')">Khoi Hanh</button>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </form>
-                <hr>
+                    <hr>
                 @endforeach
             @endif
-            --}}
         
     </div>
 

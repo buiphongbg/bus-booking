@@ -1,6 +1,22 @@
 let isHoliday = false;
 
 $(document).ready(function() {
+    $('#listDriverId02').click(function(){
+        var driver01 = $('#listDriverId01').val();
+        if(driver01 == ""){
+            alert("Please choose bus dirver 01 first!!!");
+        }
+
+        $.get('/bus-driver/get-list-driver2', {
+            driver1 : driver01
+        }, function(result){
+            var list = $.parseJSON(result);
+            $.each(list, function(key, val){
+                $('#listDriverId02').append('<option value="' + key + '">' + val + '</option>')
+            });
+        });
+    });
+
     $('#load_bus_listing').click(function() {
         var toLocation = $('#listToId').val();
         var hourStart = $('#listHourId').val();
@@ -9,29 +25,41 @@ $(document).ready(function() {
     });
 });
 
-function loadBusListing(from, to, hour) {
-    $.get('/booking/assign/bus-listing', {
-        from_location_id: from,
-        to_location_id: to,
-        hour: hour,
+function busStart(bus_order_id){
+    $.post('/booking/assign/start', {
+        bus_order_id    : bus_order_id,
     }, function (result) {
-        console.log(result);
-        // let selectedItem = $('#to-select-chosen').data('value');
-        // $('#to-select-chosen').empty();
-        // $('#to-select-chosen').append($('<option>',{
-        //     value: "0",
-        //     text : "Chon noi den"
-        // }));
-        // for (const [key, element] of Object.entries(result)) {
-        //     $('#to-select-chosen').append($('<option>', {
-        //         value: element.id,
-        //         text : element.name
-        //     }));
-        // }
-        // if (selectedItem) {
-        //     $('#to-select-chosen option[value=' + selectedItem + ']').prop('selected', true);
-        // }
-        // $('[name=pickup_date]').trigger('change');
+        var data = $.parseJSON(result);
+       
+        if(data.code == 200){
+            var item = '#btn-start-' + bus_order_id;
+            $(item).addClass('disabled');
+            alert(data.msg);
+        }else{
+            alert("Bus Start Fail!! <br>Error: " + data.msg);
+        }
+    });
+}
+
+function busConfirm(bus_order_id, route_time, route_hour, location_id){
+    $.post('/booking/assign/confirm', {
+        bus_order_id    : bus_order_id,
+        route_time      : route_time,
+        route_hour      : route_hour,
+        location_id     : location_id,
+        bus_id          : $('#listBusId').val(),
+        bus_driver_id_01   : $('#listDriverId01').val(),
+        bus_driver_id_02   : $('#listDriverId02').val()
+    }, function (result) {
+        var data = $.parseJSON(result);
+       
+        if(data.code == 200){
+            var item = '#btn-confirm-' + bus_order_id;
+            $(item).addClass('disabled');
+            alert(data.msg);
+        }else{
+            alert("Assign Fail!! <br>Error: " + data.msg);
+        }
     });
 }
 

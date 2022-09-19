@@ -64,8 +64,16 @@ Route::middleware('auth')->group(function () {
     Route::get('routes/check-relation/{route}', [RouteController::class, 'checkRelateData'])->name('routes.check_relation');
     Route::resource('routes', RouteController::class);
 
+    Route::get('bus-driver/get-list-driver2', [BusDriverController::class, 'getDriver02'])->name('bus_driver.get_list_driver2');
     Route::resource('bus-driver', BusDriverController::class);
-
+    
+    Route::get('test/bus-driver', function(){
+        $listDirver = App\Models\BusDriver::whereWorkStatus('free')
+                                ->whereStatus(1)
+                                ->where('id', '<>', 1)
+                                ->pluck('name','id');
+        dd(json_encode($listDirver) );
+    });
     Route::resource('bus', BusController::class);
 
     Route::group(['prefix' => 'route-hours'], function () {
@@ -91,6 +99,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{id}', [BookingController::class, 'cancelBooking'])->name('booking.cancel');
         Route::get('/assign', [BookingController::class, 'assignBus'])->name('booking.assign');
         Route::post('/assign/confirm', [BookingController::class, 'assignBusConfirm'])->name('booking.assign.confirm');
+        Route::post('/assign/start', [BookingController::class, 'assignBusStart'])->name('booking.assign.start');
         Route::get('/assign/bus-listing', [BookingController::class, 'ajaxLoadAssignBus'])->name('booking.assign.listing');
         Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');

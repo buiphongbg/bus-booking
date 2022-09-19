@@ -156,8 +156,8 @@ class SettingController extends Controller
         $settings = Setting::whereIn('setting_key', ['limit_domains', 'limit_ips'])
             ->pluck('setting_value', 'setting_key');
         $settings = $settings->map(function ($value) {
-            return json_decode($value);
-        });
+            return array_values(json_decode($value, true));
+        })->toArray();
         return view('setting.access_limit', compact('settings'));
     }
 
@@ -171,7 +171,7 @@ class SettingController extends Controller
                 Setting::updateOrCreate([
                     'setting_key' => $request->input('key')
                 ], [
-                    'setting_value' => json_encode(array_unique($setting))
+                    'setting_value' => json_encode(array_unique(array_values($setting)))
                 ]);
                 $this->settingService->clearCache();
                 return [
@@ -196,7 +196,7 @@ class SettingController extends Controller
                     $remove_value = [$remove_value];
                 }
                 $setting = $this->settingService->getSetting($request->input('key'), []);
-                $setting = array_diff($setting, $remove_value);
+                $setting = array_values(array_diff($setting, $remove_value));
                 Setting::updateOrCreate([
                     'setting_key' => $request->input('key')
                 ], [
