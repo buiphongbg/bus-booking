@@ -101,7 +101,8 @@ class BookingService
                         ->orderBy('route_id')->get();
                 }
             }
-            if (empty($list_bus_orders)) {
+
+            if (empty($list_bus_orders) || $list_bus_orders->count() == 0) {
                 $list_bus_orders = ListBusOrder::whereIn('id', collect($bus_orders)->pluck('id')->toArray())
                     ->with('route', 'route.from_location', 'route.to_location', 'bus_type')
                     ->orderBy('route_id')->get();
@@ -1192,6 +1193,13 @@ class BookingService
         Cache::tags('from_locations')->flush();
         Cache::forget('to_locations');
         return true;
+    }
+
+    public function getAllBusTypes()
+    {
+        return Cache::remember('bus_types', 10, function () {
+            return BusType::all();
+        });
     }
 
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
