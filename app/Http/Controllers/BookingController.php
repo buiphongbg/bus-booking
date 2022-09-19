@@ -10,20 +10,17 @@ use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
-use App\Http\Requests\StoreBusAssign;
-
 use App\Jobs\SendBookingInvoiceMail;
-use App\Mail\BookingInvoice;
 use App\Models\Agent;
 use App\Models\BusType;
 use App\Models\Bus;
 use App\Models\BusAssign;
 use App\Models\BusDriver;
-
 use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\RouteHour;
+use App\Models\User;
 use App\Services\BookingService;
 use App\Services\RouteService;
 use App\Services\SettingService;
@@ -31,11 +28,8 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Cache;
-use JetBrains\PhpStorm\ArrayShape;
 
 use Illuminate\Support\Facades\DB;
 
@@ -56,6 +50,7 @@ class BookingController extends Controller
 
     public function viewBusForm(Request $request)
     {
+        /** @var User $user */
         $user = Auth::user();
         $busTypes = BusType::all();
         $from_locations = $this->bookingService->getFromLocations();
@@ -446,7 +441,7 @@ class BookingController extends Controller
                     'hour_start'        => Carbon::parse(Carbon::now()->format('Y-m-d'). ' '.$request->route_hour),
                     'created_by'        => $user->id
                 ]);
-                
+
                 // update bus order status
                 ListBusOrder::whereId($request->bus_order_id)
                         ->update(['status' => 'finish']);
@@ -456,7 +451,7 @@ class BookingController extends Controller
                     ->update(['last_location' => $request->location_id,
                                 'work_status' => 'busy'
                             ]);
-                
+
                 // Update Bus Driver
                 BusDriver::whereId($request->bus_driver_id_01)
                         ->update(['last_location' => $request->location_id,
@@ -474,13 +469,13 @@ class BookingController extends Controller
                 'msg'   => "Assign Bus Successful"
             ]);
         } catch (\Exception $e) {
-            // return fail 
+            // return fail
             return json_encode([
                 'code'  => 201,
-                'msg'   => $e->getMessage() 
+                'msg'   => $e->getMessage()
             ]);
         }
-        
+
     }
 
     public function assignBusStart(Request $request){
@@ -492,10 +487,10 @@ class BookingController extends Controller
                 'msg'   => "Bus Start Successful"
             ]);
         } catch (\Exception $e) {
-            // return fail 
+            // return fail
             return json_encode([
                 'code'  => 201,
-                'msg'   => $e->getMessage() 
+                'msg'   => $e->getMessage()
             ]);
         }
     }

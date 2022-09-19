@@ -32,10 +32,11 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @php($color_index = 0)
                     @foreach($group_permissions as $group => $permissions)
-                        <tr>
-                            <td rowspan="{{ count($permissions) + 1 }}">{{ $group }}</td>
-                            <td></td>
+                        <tr style="border-top: 2px solid #4f4f4f">
+                            <td rowspan="{{ count($permissions) + 1 }}" style="border-right: 2px solid #4f4f4f">{{ $group }}</td>
+                            <td style="height: 38px"></td>
                             @if(!empty($roles))
                                 @foreach($roles as $role)
                                     <td></td>
@@ -43,11 +44,12 @@
                             @endif
                         </tr>
                         @foreach($permissions as $permission)
-                            <tr>
-                                <td>{{ $permission['title'] ?? $permission['name'] }}</td>
+                            @php($background_color = $colors[$color_index] ?? '#fff')
+                            <tr data-color="{{ $colors[$color_index] ?? '' }}">
+                                <td style="background-color: {{ $background_color }}">{{ $permission['title'] ?? $permission['name'] }}</td>
                                 @if(!empty($roles))
                                     @foreach($roles as $role)
-                                        <td>
+                                        <td style="background-color: {{ $role->hasPermissionTo($permission['name']) ? $background_color : '#fff' }}">
                                             <input type="checkbox"
                                                    @if($role->hasPermissionTo($permission['name']))
                                                    checked
@@ -59,6 +61,7 @@
                                 @endif
                             </tr>
                         @endforeach
+                        @php($color_index++)
                     @endforeach
                 </tbody>
             </table>

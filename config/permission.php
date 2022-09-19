@@ -185,16 +185,16 @@ return [
             ['name' => 'booking.assign'], // bus assignment
             ['name' => 'bus-driver.*'], // driver listing
             ['name' => 'bus.*'], // bus listing
-            ['name' => 'bus_orders.*'], // lock/unlock bus
-            ['name' => 'bus-types.*'], // bus type
+            ['name' => 'bus_orders.index'], // lock/unlock bus
+            ['name' => 'bus-types'], // bus type
         ],
         'Routing & Location' => [
-            ['name' => 'route_hours.*'], // route hours
-            ['name' => 'locations.*'], // location management
-            ['name' => 'routes.*'], // route listing
+            ['name' => 'route_hours'], // route hours
+            ['name' => 'locations'], // location management
+            ['name' => 'routes'], // route listing
         ],
         'Holiday Management' => [
-            ['name' => 'holidays.*'], // create holiday
+            ['name' => 'holidays.create'], // create holiday
             ['name' => 'holidays.index'], // listing
         ]
         // customer management

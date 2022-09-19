@@ -71,8 +71,10 @@ class RoleController extends Controller
     public function rolePermissions()
     {
         $roles = Role::all();
+        $colors = ['#fff2cc', '#dbdbdb', '#ddebf7', '#d0cece', '#fce4d6', '#e2efda', '#f4b083', '#d0cece', '#9bc2e6',
+            '#c65911'];
         $group_permissions = config('permission.permissions');
-        return view('route.role_permissions', compact('roles', 'group_permissions'));
+        return view('route.role_permissions', compact('roles', 'group_permissions', 'colors'));
     }
 
     public function updateRolePermissions(Request $request)
