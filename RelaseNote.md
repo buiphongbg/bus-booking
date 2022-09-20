@@ -84,11 +84,13 @@
 - Fix error notify cancel has free ticket. Update agent_id for free ticket
 - Add total line for detail invoice
 - Update timer for location
-<<<<<<< HEAD
 - BOOK-44: Update refund alert
 - BOOK-81: Update booked by for cancelled with free ticket
 - BOOK-77: View/Print Form - Not listing buses
-=======
 ####V2.3.5 - 2022-09-19
 - BOOK-75: add detail booking info for booked seat in booking form
->>>>>>> e43a279f7cbc62711c6d2a3a45e3904a92bc58a8
+####V2.3.6 - 2022-09-20
+- BOOK-80: update load booking form from booking detail
+- BOOK-74: update total line for invoice
+- BOOK-76: add agents name to invoice management
+- BOOK-83: add button Huy chon for form confirm change-date
