@@ -403,6 +403,7 @@ class BookingService
                 $customer_book->status = CustomerBookDetail::STATUS_BOOKED;
             }
             $customer_book->note = $request->note;
+            $customer_book->created_by = session('booking_agent_id');
             $customer_book->save();
 
             BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
@@ -512,7 +513,8 @@ class BookingService
                         'time_to_start' => $route_order_items->first()->time_to_start,
                         'status' => CustomerBookDetail::STATUS_BOOKED,
                         'payment_method' => $request->payment_method,
-                        'note' => $request->note
+                        'note' => $request->note,
+                        'created_by' => $agent->id
                     ]);
                     foreach ($route_order_items as $order_detail) {
                         $last_status = $order_detail->seat_status;

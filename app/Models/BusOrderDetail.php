@@ -83,6 +83,11 @@ class BusOrderDetail extends Model
         return $this->belongsTo(Agent::class, 'last_booked_by');
     }
 
+    public function canceled_agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'cancelled_by');
+    }
+
     public function canConfirm(): bool
     {
         return $this->seat_status == 'hold' && $this->is_owner;
