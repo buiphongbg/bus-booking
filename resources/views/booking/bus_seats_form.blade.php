@@ -77,10 +77,22 @@
                                                              data-book-id="{{ $order_detail->id ?? '' }}"
                                                             @endif
                                                         >
-                                                            @if(!empty($order_detail) && $order_detail->canConfirm())
-                                                                <input type="hidden" name="book_ids[]" value="{{ $order_detail->id }}"/>
+                                                            <div class="seat-index">{{ $seat_index }}</div>
+                                                            @if(!empty($order_detail))
+                                                                <div class="seat-info">
+                                                                    <span>{{ $order_detail->customer_book->customer->name }}</span>
+                                                                    <span>{{ $order_detail->customer_book->customer->phone }}</span>
+                                                                    <span>{{ __('Note:') }}&nbsp;
+                                                                        <span class="booked-seat-note"
+                                                                              data-id="{{ $order_detail->id }}"
+                                                                              contenteditable="true">{{ $order_detail->note }}</span>
+                                                                    </span>
+                                                                </div>
+                                                                @if($order_detail->canConfirm())
+                                                                    <input type="hidden" name="book_ids[]" value="{{ $order_detail->id }}"/>
+                                                                @endif
                                                             @endif
-                                                            {{ $seat_index }}
+                                                            <div class="clearfix"></div>
                                                         </div>
                                                         {!! $end_wrapper !!}
                                                     @endif

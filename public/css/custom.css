@@ -33,6 +33,17 @@
     padding: 5px;
     position: relative;
 }
+.seat-item .seat-index {
+    float: left;
+    width: 25px;
+}
+.seat-item .seat-info {
+    float: left;
+    width: calc(100% - 30px);
+}
+.seat-item .seat-info > span {
+    display: block;
+}
 .seat-item:hover {
     cursor: pointer;
 }

@@ -66,7 +66,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('bus-driver/get-list-driver2', [BusDriverController::class, 'getDriver02'])->name('bus_driver.get_list_driver2');
     Route::resource('bus-driver', BusDriverController::class);
-    
+
     Route::get('test/bus-driver', function(){
         $listDirver = App\Models\BusDriver::whereWorkStatus('free')
                                 ->whereStatus(1)
@@ -104,6 +104,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
         Route::post('/send-e-ticket', [BookingController::class, 'sendETicket'])->name('booking.send_e_ticket');
+        Route::post('/seat-note', [BookingController::class, 'updateSeatNote'])->name('booking.update_seat_note');
     });
 
     Route::group(['prefix' => 'booking-management'], function () {

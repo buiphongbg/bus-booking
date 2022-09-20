@@ -12,9 +12,11 @@ use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Http\Requests\StoreBusAssign;
 
+use App\Http\Requests\UpdateSeatNoteRequest;
 use App\Jobs\SendBookingInvoiceMail;
 use App\Mail\BookingInvoice;
 use App\Models\Agent;
+use App\Models\BusOrderDetail;
 use App\Models\BusType;
 use App\Models\Bus;
 use App\Models\BusAssign;
@@ -321,6 +323,18 @@ class BookingController extends Controller
             session(['booking_agent_id' => $request->input('agent_id')]);
         }
         return true;
+    }
+
+    public function updateSeatNote(UpdateSeatNoteRequest $request): array
+    {
+        BusOrderDetail::where('id', $request->book_id)->update([
+            'note' => $request->note,
+            'last_updated_by' => session('booking_agent_id')
+        ]);
+        return [
+            'success' => true,
+            'message' => ''
+        ];
     }
 
     public function summary(Request $request)
