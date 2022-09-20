@@ -218,6 +218,7 @@ class BookingService
     public function cancelBooking(int $id, CancelConfirmedBookingRequest $request = null): array
     {
         if (!empty($request->agent_code)) {
+            /** @var Agent $agent */
             $agent = Agent::where('code', $request->agent_code)->first();
             if (empty($agent)) {
                 return [
@@ -271,6 +272,7 @@ class BookingService
                     }
                 } else {
                     $order_detail->seat_status = 'cancelled';
+                    $order_detail->cancelled_by = $agent->id;
                     $order_detail->save();
 
                     if (!empty($order_detail->customer_book->customer)) {
@@ -1144,11 +1146,11 @@ class BookingService
         return $seat_ids;
     }
 
-    public function cancelFreeTicketForScoreChange(BusOrderDetail $orderDetail, Agent $agent): bool
+    public function cancelFreeTicketForScoreChange(BusOrderDetail $cancelledOrderDetail, Agent $agent): bool
     {
-        $customer = $orderDetail->customer_book->customer;
+        $customer = $cancelledOrderDetail->customer_book->customer;
         $customer->refresh();
-        Log::debug('[CancelFreeTicket] bus_order_detail #' . $orderDetail->id, [
+        Log::debug('[CancelFreeTicket] bus_order_detail #' . $cancelledOrderDetail->id, [
             'customer_booked_count' => $customer->booked_count,
             'last_reset_score' => $customer->last_reset_score
         ]);
@@ -1166,7 +1168,8 @@ class BookingService
                 ->first();
             if (!empty($latest_free_ticket)) {
                 $latest_free_ticket->price = $latest_free_ticket->original_price;
-                $latest_free_ticket->created_by = $agent->id;
+                $latest_free_ticket->last_booked_by = $latest_free_ticket->created_by;
+                $latest_free_ticket->created_by = $cancelledOrderDetail->created_by;
                 $latest_free_ticket->save();
                 return true;
             }
