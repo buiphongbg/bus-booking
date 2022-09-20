@@ -376,6 +376,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        <button type="button" class="btn btn-default waves-effect" data-dismiss="modal">{{ __('Hủy chọn') }}</button>
                         <button type="button" class="btn btn-primary waves-effect" @click="submitChangeDate(selectedSeatId, selectedBusOrder.code, selectedBusOrder.route_hour_id)">{{ __('Xác nhận đổi') }}</button>
                     </div>
                 </div>
