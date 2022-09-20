@@ -31,7 +31,7 @@ class LocationController extends Controller
      */
     public function store(StoreLocationRequest $request): array
     {
-        Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer']));
+        Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
         return [
             'success' => true
         ];
@@ -66,7 +66,7 @@ class LocationController extends Controller
      */
     public function update(UpdateLocationRequest $request, Location $location): array
     {
-        $location->update($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer']));
+        $location->update($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
         return [
             'success' => true
         ];

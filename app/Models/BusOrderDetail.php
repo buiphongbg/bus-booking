@@ -26,19 +26,24 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $start_location_id
  * @property int $midpoint_count
  * @property int $change_to_id
+ * @property int $last_booked_by
+ * @property int $cancelled_by
  * @property string $status_text
  * @property bool $can_change
+ * @property string $sold_by
  * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
  * @property Location $start_location
  * @property Agent $create_agent
+ * @property Agent $last_booked_agent
  */
 class BusOrderDetail extends Model
 {
     protected $fillable = [
         'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_book_id', 'time_to_start', 'time_to_end',
-        'price', 'seat_status', 'created_by', 'start_location_id', 'change_to_id', 'original_price'
+        'price', 'seat_status', 'created_by', 'start_location_id', 'change_to_id', 'original_price', 'last_booked_by',
+        'cancelled_by'
     ];
 
     public function bus_order(): BelongsTo
@@ -69,6 +74,11 @@ class BusOrderDetail extends Model
     public function create_agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class, 'created_by');
+    }
+
+    public function last_booked_agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'last_booked_by');
     }
 
     public function canConfirm(): bool
@@ -106,5 +116,14 @@ class BusOrderDetail extends Model
             return false;
         }
         return true;
+    }
+
+    public function getSoldByAttribute(): string
+    {
+        if (empty($this->last_booked_by)) {
+            return $this->create_agent->name;
+        } else {
+            return $this->last_booked_agent->name . ' -> ' . $this->create_agent->name;
+        }
     }
 }

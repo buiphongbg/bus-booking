@@ -136,9 +136,21 @@ class BookingManagementController extends Controller
     {
         $result = $this->bookingService->cancelBooking($order_detail->id, $request);
         if ($result['success']) {
+            $message = '';
+            if ($result['has_free_ticket']) {
+                if (!empty($result['price_diff'])) {
+                    if ($result['price_diff'] > 0) {
+                        $message = __('01 Vé Miễn Phí sẽ được thu hồi. Phụ thu +' . number_format($result['price_diff']) . ' khi hủy vé này!');
+                    } else {
+                        $message = __('01 Vé Miễn Phí sẽ được thu hồi. Hoàn phí ' . number_format($result['price_diff']) . ' khi hủy vé này!');
+                    }
+                } else {
+                    $message = __('01 Vé miễn phí sẽ được thu hồi. Không hoàn tiền khi huỷ vé này!');
+                }
+            }
             return [
                 'success' => true,
-                'message' => $result['has_free_ticket'] ? __('01 Vé miễn phí sẽ được thu hồi. Không hoàn tiền khi huỷ vé này!') : ''
+                'message' => $message
             ];
         }
         return [
