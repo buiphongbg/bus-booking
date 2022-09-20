@@ -60,30 +60,31 @@
                             <div class="col-md-2">
                                 <div class="radio">
                                     <label for="earning-point-enable">
-                                        No <input type="radio" id="earning-point-enable" name="earning_point_stop" value="0" class="ml-10" v-model="stopEarningPoint">
+                                        No <input type="radio" id="earning-point-enable" name="earning_point_stop" value="0" class="ml-15" v-model="stopEarningPoint">
                                     </label>
                                 </div>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-md-2">
-                                <div class="radio">
+                                <div class="radio pt-15">
                                     <label for="earning-point-disable">
                                         Yes <input type="radio" id="earning-point-disable" name="earning_point_stop" value="1" class="ml-10" v-model="stopEarningPoint">
                                     </label>
                                 </div>
                             </div>
                             <div class="col-md-8">
-                                <template v-if="stopEarningPoint">
+                                <template v-if="stopEarningPoint === 1">
                                     <div class="form-group">
                                         <label class="control-label col-md-3" for="stop-earning-from">{{ __('Starting on') }}</label>
                                         <div class="col-md-6">
+                                            @php($stopDate = !empty($settings['stop_earning_point_from']) ? \Carbon\Carbon::parse($settings['stop_earning_point_from'])->format('d-m-Y') : \Carbon\Carbon::now()->format('d-m-Y'))
                                             <div class="input-group date input-datepicker"
-                                                 data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
+                                                 data-date="{{ $stopDate }}"
                                                  data-date-format="dd-mm-yyyy"
                                                  data-date-min-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
                                             >
-                                                <input type="text" id="stop-earning-from" name="stop_earning_point_from" class="form-control can-check-price-input" required>
+                                                <input type="text" id="stop-earning-from" name="stop_earning_point_from" class="form-control" required value="{{ $stopDate }}">
                                                 <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                             </div>
                                         </div>

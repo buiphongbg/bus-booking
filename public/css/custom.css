@@ -13,11 +13,20 @@
 .mt-10 {
     margin-top: 10px;
 }
+.mt-15 {
+    margin-top: 15px !important;
+}
 .mr-10 {
     margin-right: 10px;
 }
 .ml-10 {
     margin-left: 10px !important;
+}
+.ml-15 {
+    margin-left: 15px !important;
+}
+.pt-15 {
+    padding-top: 15px !important;
 }
 .d-inline {
     display: inline-block;
