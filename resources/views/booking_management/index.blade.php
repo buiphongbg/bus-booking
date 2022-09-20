@@ -113,7 +113,7 @@
                         <td>{{ $order_detail->time_to_start }}</td>
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                         <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                        <td>{{ $order_detail->seat_id }}</td>
+                        <td><a href="javascript:" data-url="{{ route('booking.create') }}" @click="loadBookingForm({{ $order_detail->id }}, $event)">{{ $order_detail->seat_id }}</a></td>
                         <td>{{ $order_detail->status_text . ($order_detail->price == 0 ? ' (Free)' : '')}}</td>
                         <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>
@@ -388,5 +388,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.3') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.4') }}"></script>
 @endpush

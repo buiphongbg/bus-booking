@@ -10,18 +10,14 @@ use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
-use App\Http\Requests\StoreBusAssign;
-
 use App\Http\Requests\UpdateSeatNoteRequest;
 use App\Jobs\SendBookingInvoiceMail;
-use App\Mail\BookingInvoice;
 use App\Models\Agent;
 use App\Models\BusOrderDetail;
 use App\Models\BusType;
 use App\Models\Bus;
 use App\Models\BusAssign;
 use App\Models\BusDriver;
-
 use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
@@ -33,12 +29,8 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Cache;
-use JetBrains\PhpStorm\ArrayShape;
-
 use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
@@ -108,7 +100,7 @@ class BookingController extends Controller
     /**
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function create()
+    public function create(Request $request)
     {
         $user = Auth::user();
         $busTypes = BusType::all();
@@ -118,8 +110,38 @@ class BookingController extends Controller
         $floating_banner = $this->settingService->getSetting('floating_banner');
         $limit_date = $this->bookingService->getLimitBookingDate();
 
+        $preload_data = [
+            'from_id' => 0,
+            'to_id' => 0,
+            'pickup_date' => '',
+            'bus_type_id' => 0,
+            'start_hour' => '',
+            'agent_code' => '',
+            'bus_code' => ''
+        ];
+        $route_hours = [];
+        if (!empty($request->input('booking_id')) && !empty($request->input('agent_id'))) {
+            /** @var BusOrderDetail $booking_detail */
+            $booking_detail = BusOrderDetail::find($request->input('booking_id'));
+            $agent = Agent::find($request->input('agent_id'));
+
+            $preload_data = [
+                'from_id' => $booking_detail->route->from,
+                'to_id' => $booking_detail->route->to,
+                'pickup_date' => !empty($booking_detail->bus_order->date_to_start) ?
+                    Carbon::parse($booking_detail->bus_order->date_to_start)->format('d-m-Y') : '',
+                'bus_type_id' => $booking_detail->bus_order->bus_type_id,
+                'start_hour' => $booking_detail->time_to_start,
+                'agent_code' => $agent->code,
+                'bus_code' => $booking_detail->bus_order->code
+            ];
+
+            $route_hours = $this->routeService->getRouteHoursByRoute($booking_detail->route_id,
+                $booking_detail->bus_order->bus_type_id, $booking_detail->bus_order->date_to_start);
+        }
+
         return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents',
-            'seat_colors', 'floating_banner', 'limit_date'));
+            'seat_colors', 'floating_banner', 'limit_date', 'preload_data', 'route_hours'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array
