@@ -86,8 +86,10 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        @php($changedValue = 0)
                                         @foreach($order_details as $index => $order_detail)
                                             @if(!empty($order_detail->change_from))
+                                                @php($changedValue += $order_detail->change_from->price)
                                                 <tr class="danger">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th>-</th>
@@ -118,6 +120,13 @@
                                                 </tr>
                                             @endif
                                         @endforeach
+                                        <tr>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
+                                            <td>{{ number_format($order_details->sum('price') - $changedValue) }}</td>
+                                            <td></td>
+                                        </tr>
                                     </tbody>
                                 @else
                                     <thead>
@@ -141,12 +150,15 @@
                                                 <td>{{ $order_detail->time_to_start }}</td>
                                             </tr>
                                         @endforeach
+                                        <tr>
+                                            <td></td>
+                                            <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
+                                            <td>{{ number_format($order_details->sum('price')) }}</td>
+                                            <td></td>
+                                        </tr>
                                     </tbody>
                                 @endif
                             </table>
-                            <div class="text-right mb-10">
-                                <strong>{{ __('Tổng tiền:') }}</strong> <span>{{ number_format($order_details->sum('price')) }}</span>
-                            </div>
                             <div class="text-right invoice-buttons">
                                 <input type="hidden" name="email" value="{{ $customer->email }}"/>
                                 <input type="hidden" name="invoice_code" value="{{ $customer_book->code }}"/>
