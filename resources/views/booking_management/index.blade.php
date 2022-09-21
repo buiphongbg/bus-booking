@@ -134,7 +134,7 @@
                                     <a href="javascript:void(0)" data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Change date"
                                        class="btn btn-xs btn-warning"
                                        @click="loadModalChangeDate"
-                                    >{{ __('Đổi ngày') }}</a>
+                                    >{{ __('Đổi vé') }}</a>
                                 </div>
                             @endif
                         </td>
@@ -255,7 +255,7 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Đổi ngày') }}</h5>
+                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Đổi vé cho tuyến: ') }} <span class="route-name">@{{ currentOrderDetail.route_name }}</span></h5>
                     </div>
                     <div class="modal-body">
                         <form>
