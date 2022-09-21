@@ -639,7 +639,8 @@ class BookingService
                 'start_location_id' => $current_order_detail->start_location_id,
                 'midpoint_count' => $current_order_detail->midpoint_count,
                 'seat_status' => $old_status,
-                'created_by' => $current_order_detail->created_by
+                'created_by' => $current_order_detail->created_by,
+                'note' => $current_order_detail->note
             ]);
 
             $current_order_detail->update([

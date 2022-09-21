@@ -349,8 +349,15 @@ class BookingController extends Controller
 
     public function updateSeatNote(UpdateSeatNoteRequest $request): array
     {
+        $note = strip_tags(html_entity_decode($request->note));
+        if (Str::length($note) > 100) {
+            return [
+                'success' => false,
+                'message' => __('Ghi chú không được quá 100 ký tự')
+            ];
+        }
         BusOrderDetail::where('id', $request->book_id)->update([
-            'note' => $request->note,
+            'note' => strip_tags(html_entity_decode($request->note)),
             'last_updated_by' => session('booking_agent_id')
         ]);
         return [

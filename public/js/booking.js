@@ -122,6 +122,12 @@ $(document).ready(function() {
         }
     });
 
+    $(document).on('keyup', '.booked-seat-note', function (event) {
+        if (event.which !== 8 && $(this).text().length > 100) {
+            event.preventDefault();
+        }
+    });
+
     handleHolidayUpdate();
 
     if ($('[name=agent_code]').val()) {
