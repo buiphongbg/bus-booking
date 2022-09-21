@@ -59,7 +59,7 @@ class BookingController extends Controller
     public function viewBusForm(Request $request)
     {
         $user = Auth::user();
-        $busTypes = BusType::all();
+        $busTypes = $this->bookingService->getAllBusTypes();
         $from_locations = $this->bookingService->getFromLocations();
         $seats_layout = $this->_getBusSeatsLayout();
         $seat_colors = $this->settingService->getSetting('seat_color');
@@ -81,6 +81,16 @@ class BookingController extends Controller
                 if (empty($parent_hours) || $parent_hours->count() == 0) {
                     $error = __('Thông tin thời gian chuyến xe không đúng, vui lòng kiểm tra lại route-hours');
                 }
+
+                $booking_order_request = new GetBookingOrderRequest([
+                    'from_id' => $request->input('from_id', 0),
+                    'to_id' => $request->input('to_id', 0),
+                    'bus_type_id' => $request->input('bus_type_id', 0),
+                    'pickup_date' => $request->input('pickup_date', ''),
+                    'route_hour_id' => $request->input('route_hour_id', 0)
+                ]);
+                // Check to create new ListBusOrder item
+                $this->bookingService->getOrder($booking_order_request, 0);
 
                 $bus_orders = ListBusOrder::with(['bus_type', 'available_order_details', 'available_order_details.customer_book',
                         'available_order_details.customer_book.customer', 'available_order_details.route',
@@ -543,7 +553,7 @@ class BookingController extends Controller
 
     private function _getBusSeatsLayout()
     {
-        $bus_types = BusType::all();
+        $bus_types = $this->bookingService->getAllBusTypes();
         $seats_layout = [];
         foreach ($bus_types as $bus_type) {
             $layout = $this->bookingService->getSeatsLayout($bus_type);
