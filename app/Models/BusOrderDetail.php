@@ -42,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class BusOrderDetail extends Model
 {
+    const SEAT_STATUS_COMPLETE = 'complete';
+
     protected $fillable = [
         'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_book_id', 'time_to_start', 'time_to_end',
         'price', 'seat_status', 'created_by', 'start_location_id', 'change_to_id', 'original_price', 'note',
