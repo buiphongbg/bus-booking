@@ -94,3 +94,6 @@
 - BOOK-74: update total line for invoice
 - BOOK-76: add agents name to invoice management
 - BOOK-83: add button Huy chon for form confirm change-date
+- BOOK-85: update title button "Doi Ve"
+- BOOK-75: remove html tags, check limit for seat's note
+- BOOK-44: cancel free ticket
