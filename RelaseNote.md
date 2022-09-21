@@ -97,3 +97,5 @@
 - BOOK-85: update title button "Doi Ve"
 - BOOK-75: remove html tags, check limit for seat's note
 - BOOK-44: cancel free ticket
+####V2.3.7 - 2022-09-21
+- BOOK-82: invoice for canceled seat
