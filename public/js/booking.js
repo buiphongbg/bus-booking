@@ -37,6 +37,7 @@ $(document).ready(function() {
                         if (!res.success && res.message) {
                             alert(res.message);
                         }
+                        $('[name=agent_code]').val('');
                     }
                 }).fail(function (error) {
                     $('#filter-booking-form').waitMe('hide');
@@ -188,7 +189,7 @@ function makeBooking(seatId, orderCode) {
     }, function (res) {
         formWrapper.waitMe('hide');
         if (res.success) {
-            updateSeatStatus(seatId, 'hold', res.id, orderCode, true);
+            updateSeatStatus(seatId, 'hold', res.id, orderCode, null, true);
             checkCanMakeConfirm();
         } else {
             alert(res.message);
@@ -262,7 +263,7 @@ function confirmBooking() {
     }
 }
 
-function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
+function updateSeatStatus(seatId, status, bookId, orderCode, seatInfo, isOwner) {
     let seatItem = $('#booking-order-' + orderCode + ' .seat-item[data-id="' + seatId + '"]');
     switch (status) {
         case 'complete':
@@ -288,6 +289,9 @@ function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
             }
             break;
     }
+    if (seatInfo && seatInfo.customer_name) {
+        seatItem.find('.seat-info').html('<span>' + seatInfo.customer_name + '</span><span>' + seatInfo.customer_phone + '</span>');
+    }
     checkSeatInfo($('.order-item [name=bus_order_code]').val());
     checkCanMakeConfirm();
 }
@@ -297,6 +301,7 @@ function removeBookedSeat(bookId) {
     seatItem.attr('data-status', '').attr('data-book-id', '');
     seatItem.removeClass('booked-item hold complete confirm').addClass('available');
     seatItem.find('input').remove();
+    seatItem.find('.seat-info').html('');
     checkSeatInfo(seatItem.closest('.order-item').find('[name=bus_order_code]').val());
     checkCanMakeConfirm();
 }
@@ -318,7 +323,7 @@ function initSubscriber(bookingCode) {
         .listen('.booking.updated', (data) => {
             console.log('Booking updated.', data);
             if (data.start_time <= currentStartTime && (!data.end_time || data.end_time > currentStartTime)) {
-                updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code, false);
+                updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code, data.seat_info,false);
             }
         })
         .listen('.booking.cancelled', (data) => {

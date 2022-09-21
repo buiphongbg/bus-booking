@@ -150,6 +150,7 @@ class BookingManagementController extends Controller
             }
             return [
                 'success' => true,
+                'invoice_url' => !empty($result['invoice_code']) ? route('booking.summary', ['booking_code' => $result['invoice_code']]) : '',
                 'message' => $message
             ];
         }
