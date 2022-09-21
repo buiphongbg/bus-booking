@@ -1159,6 +1159,9 @@ class BookingService
             'last_reset_score' => $customer->last_reset_score
         ]);
         if ($customer->booked_count == $customer->last_reset_score) {
+            if ($cancelledOrderDetail->price == 0) {
+                return [false, 0];
+            }
             // Cancel free ticket
             $customer_books = CustomerBookDetail::where('customer_id', $customer->id)
                 ->limit(20)
