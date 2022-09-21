@@ -327,6 +327,18 @@ createApp({
                     }
                 });
             }
+        },
+        loadBookingForm(bookingId, event) {
+            let agentCode = prompt('Mã nhân viên:');
+            if (agentCode) {
+                $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
+                    if (res.success) {
+                        window.open($(event.target).data('url') + '?' + 'agent_id=' + res.agent_id + '&booking_id=' + bookingId);
+                    } else {
+                        alert(res.message);
+                    }
+                });
+            }
         }
     }
 }).mount('#page-booking-management');

@@ -13,7 +13,10 @@ $(document).ready(function() {
 
     $('#filter-booking-form').submit(function () {
         if (this.checkValidity()) {
-            let agentCode = prompt('Mã nhân viên đặt vé:');
+            let agentCode = $('[name=agent_code]').val();
+            if (!agentCode) {
+                agentCode = prompt('Mã nhân viên đặt vé:');
+            }
             if (agentCode) {
                 $('#filter-booking-form [name=agent_code]').val(agentCode);
                 $('#filter-booking-form').waitMe();
@@ -25,6 +28,11 @@ $(document).ready(function() {
                         $('#booking-seats-form').html(res.list_bus);
                         $('#booking-seats-form .bus-order-item:first-child').trigger('click');
                         checkCanMakeConfirm();
+
+                        const preloadBusCode = $('[name=preload_bus_code]').val();
+                        if (preloadBusCode) {
+                            $('.bus-order-item[data-code="' + preloadBusCode + '"]').click();
+                        }
                     } else {
                         if (!res.success && res.message) {
                             alert(res.message);
@@ -114,7 +122,19 @@ $(document).ready(function() {
         }
     });
 
+    $(document).on('keyup', '.booked-seat-note', function (event) {
+        if (event.which !== 8 && $(this).text().length > 100) {
+            event.preventDefault();
+        }
+    });
+
     handleHolidayUpdate();
+
+    if ($('[name=agent_code]').val()) {
+        setTimeout(function () {
+            $('#filter-booking-form').submit();
+        }, 500);
+    }
 });
 
 $(window).scroll(function(e){
@@ -414,6 +434,7 @@ function loadToLocations() {
                     text : element.name
                 }));
             }
+            $('#to-select-chosen').val($('#to-select-chosen').attr('data-id'));
         });
     }
 }

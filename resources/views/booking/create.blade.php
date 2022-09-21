@@ -90,25 +90,27 @@
         <!-- Text Inputs -->
         <form action="" method="post" class="form-horizontal form-box" id="filter-booking-form">
             @csrf
-            <input type="hidden" name="agent_code"/>
-            <h4 class="form-box-header">Booking Form <small>v2.0.4</small></h4>
+            <input type="hidden" name="agent_code" value="{{ $preload_data['agent_code'] }}"/>
+            <input type="hidden" name="preload_bus_code" value="{{ $preload_data['bus_code'] }}"/>
+            <h4 class="form-box-header">Booking Form</h4>
             <div class="form-box-content">
                 <!-- Input Sizes -->
                 <div class="form-group">
                     <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn nơi đi</label>
                     <div class="col-md-2 col-sm-4">
+                        @php($from_id = !empty($preload_data['from_id']) ? $preload_data['from_id'] : $user->location->id)
                         <select id="from-select-chosen" name="from_id" class="form-control can-check-price-input" required>
                             <option value="">{{ __('Chọn nơi đi') }}</option>
                             @foreach($from_locations as $from_location)
                                 <option value="{{ $from_location->id }}"
-                                        @if($from_location->id == $user->location->id) selected @endif>{{ $from_location->name }}</option>
+                                        @if($from_location->id == $from_id) selected @endif>{{ $from_location->name }}</option>
                             @endforeach
                         </select>
 
                     </div>
                     <label class="control-label col-md-1 col-sm-2" for="example-select-chosen">Chọn nơi đến</label>
                     <div class="col-md-2 col-sm-4">
-                        <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input" required>
+                        <select id="to-select-chosen" name="to_id" class="form-control can-check-price-input" required data-id="{{ $preload_data['to_id'] }}">
                             <option value="">{{ __('Chọn nơi đến') }}</option>
                         </select>
                     </div>
@@ -116,7 +118,7 @@
                     <div class="col-md-2 col-sm-4">
                         <select id="bus-select-chosen" name="bus_type_id" class="form-control can-check-price-input">
                             @foreach($busTypes as $busItem)
-                                <option value="{{ $busItem->id }}">{{ $busItem->name }}</option>
+                                <option value="{{ $busItem->id }}" @if($preload_data['bus_type_id'] == $busItem->id) selected @endif>{{ $busItem->name }}</option>
                             @endforeach
                         </select>
 
@@ -132,14 +134,19 @@
                              data-date-min-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
                              data-end-date="{{ !empty($limit_date) ? format_date('d-m-Y', $limit_date) : '' }}"
                         >
-                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control can-check-price-input" required>
+                            <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control can-check-price-input" required value="{{ $preload_data['pickup_date'] }}">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                         </div>
                     </div>
 
                     <label class="control-label col-md-1 col-sm-2" for="example-input-timepicker">Chọn giờ đi</label>
                     <div class="col-md-2 col-sm-4">
-                        <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input" required>
+                        <select id="hour-select-choosen" name="route_hour_id" class="form-control can-check-price-input" required data-hour="{{ $preload_data['start_hour'] }}">
+                            @if(!empty($route_hours))
+                                @foreach($route_hours as $hour => $id)
+                                    <option value="{{ $id }}" @if($preload_data['start_hour'] == $hour) selected @endif>{{ $hour }}</option>
+                                @endforeach
+                            @endif
                         </select>
                     </div>
                 </div>
@@ -270,5 +277,5 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.2.0') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.2.2') }}"></script>
 @endpush

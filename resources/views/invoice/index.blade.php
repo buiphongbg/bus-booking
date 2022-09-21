@@ -49,6 +49,8 @@
                     <th>{{ __('Giờ K/H') }}</th>
                     <th>{{ __('Status') }}</th>
                     <th>{{ __('Seat #') }}</th>
+                    <th>{{ __('Booking Agent') }}</th>
+                    <th>{{ __('Canceled By') }}</th>
                     <th></th>
                 </tr>
             </thead>
@@ -71,7 +73,12 @@
                                 @if(!empty($invoice->order_details))
                                     {{ implode(', ', $invoice->order_details->where('seat_status', 'complete')->pluck('seat_id')->toArray()) }}
                                 @endif
+                                @if(!empty($invoice->canceled_seats))
+                                    ({{ implode(', ', $invoice->canceled_seats) }})
+                                @endif
                             </td>
+                            <td>{{ !empty($invoice->booking_agents) ? implode(', ', $invoice->booking_agents) : '' }}</td>
+                            <td>{{ !empty($invoice->canceled_agents) ? implode(', ', $invoice->canceled_agents) : '' }}</td>
                             <td>
                                 <a href="{{ route('booking.summary', ['booking_code' => $invoice->code]) }}" class="btn btn-sm btn-default"><i class="gi gi-eye_open"></i></a>
                             </td>

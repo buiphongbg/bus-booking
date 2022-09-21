@@ -113,7 +113,7 @@
                         <td>{{ $order_detail->time_to_start }}</td>
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                         <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                        <td>{{ $order_detail->seat_id }}</td>
+                        <td><a href="javascript:" data-url="{{ route('booking.create') }}" @click="loadBookingForm({{ $order_detail->id }}, $event)">{{ $order_detail->seat_id }}</a></td>
                         <td>{{ $order_detail->status_text . ($order_detail->price == 0 ? ' (Free)' : '')}}</td>
                         <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>
@@ -134,7 +134,7 @@
                                     <a href="javascript:void(0)" data-id="{{ $order_detail->id }}" data-toggle="tooltip" title="Change date"
                                        class="btn btn-xs btn-warning"
                                        @click="loadModalChangeDate"
-                                    >{{ __('Đổi ngày') }}</a>
+                                    >{{ __('Đổi vé') }}</a>
                                 </div>
                             @endif
                         </td>
@@ -255,7 +255,7 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Đổi ngày') }}</h5>
+                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Đổi vé cho tuyến: ') }} <span class="route-name">@{{ currentOrderDetail.route_name }}</span></h5>
                     </div>
                     <div class="modal-body">
                         <form>
@@ -376,6 +376,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
+                        <button type="button" class="btn btn-default waves-effect" data-dismiss="modal">{{ __('Hủy chọn') }}</button>
                         <button type="button" class="btn btn-primary waves-effect" @click="submitChangeDate(selectedSeatId, selectedBusOrder.code, selectedBusOrder.route_hour_id)">{{ __('Xác nhận đổi') }}</button>
                     </div>
                 </div>
@@ -387,5 +388,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.3') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.4') }}"></script>
 @endpush

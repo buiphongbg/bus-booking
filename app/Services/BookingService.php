@@ -403,6 +403,7 @@ class BookingService
                 $customer_book->status = CustomerBookDetail::STATUS_BOOKED;
             }
             $customer_book->note = $request->note;
+            $customer_book->created_by = session('booking_agent_id');
             $customer_book->save();
 
             BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
@@ -512,7 +513,8 @@ class BookingService
                         'time_to_start' => $route_order_items->first()->time_to_start,
                         'status' => CustomerBookDetail::STATUS_BOOKED,
                         'payment_method' => $request->payment_method,
-                        'note' => $request->note
+                        'note' => $request->note,
+                        'created_by' => $agent->id
                     ]);
                     foreach ($route_order_items as $order_detail) {
                         $last_status = $order_detail->seat_status;
@@ -637,7 +639,8 @@ class BookingService
                 'start_location_id' => $current_order_detail->start_location_id,
                 'midpoint_count' => $current_order_detail->midpoint_count,
                 'seat_status' => $old_status,
-                'created_by' => $current_order_detail->created_by
+                'created_by' => $current_order_detail->created_by,
+                'note' => $current_order_detail->note
             ]);
 
             $current_order_detail->update([
@@ -1157,6 +1160,9 @@ class BookingService
             'last_reset_score' => $customer->last_reset_score
         ]);
         if ($customer->booked_count == $customer->last_reset_score) {
+            if ($cancelledOrderDetail->price == 0) {
+                return [false, 0];
+            }
             // Cancel free ticket
             $customer_books = CustomerBookDetail::where('customer_id', $customer->id)
                 ->limit(20)

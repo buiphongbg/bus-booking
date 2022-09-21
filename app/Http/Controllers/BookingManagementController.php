@@ -302,7 +302,8 @@ class BookingManagementController extends Controller
                 ];
             }
             return [
-                'success' => true
+                'success' => true,
+                'agent_id' => $agent->id
             ];
         } else {
             return [

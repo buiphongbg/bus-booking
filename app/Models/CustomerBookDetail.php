@@ -27,12 +27,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $created_at
  * @property string $status_text
  * @property string $start_time
+ * @property array $canceled_agents
+ * @property array $canceled_seats
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
  * @property BusOrderDetail[] $available_order_details
  * @property Route $route
  * @property Route $bus_route
+ * @property Agent $create_agent
  */
 class CustomerBookDetail extends Model
 {
@@ -70,6 +73,11 @@ class CustomerBookDetail extends Model
         return $this->belongsTo(Route::class, 'bus_route_id');
     }
 
+    public function create_agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'created_by');
+    }
+
     public function available_order_details()
     {
         return $this->order_details()->where('seat_status', '<>', 'cancelled');
@@ -96,5 +104,31 @@ class CustomerBookDetail extends Model
     public function getStartTimeAttribute(): string
     {
         return $this->date_to_start . ' ' . $this->time_to_start;
+    }
+
+    public function getBookingAgentsAttribute()
+    {
+        if (!empty($this->available_order_details)) {
+            return array_unique($this->available_order_details->pluck('create_agent.name')->toArray());
+        }
+        return [];
+    }
+
+    public function getCanceledAgentsAttribute(): array
+    {
+        $canceledSeats = $this->order_details->where('seat_status', 'cancelled');
+        if (!empty($canceledSeats) && $canceledSeats->count() > 0) {
+            return array_unique($canceledSeats->pluck('canceled_agent.name')->toArray());
+        }
+        return [];
+    }
+
+    public function getCanceledSeatsAttribute()
+    {
+        $canceledSeats = $this->order_details->where('seat_status', 'cancelled');
+        if (!empty($canceledSeats) && $canceledSeats->count() > 0) {
+            return array_filter($canceledSeats->pluck('seat_id')->toArray());
+        }
+        return [];
     }
 }
