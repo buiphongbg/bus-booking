@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
 use App\Models\CustomerStatistic;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -24,33 +25,37 @@ class CustomerService
     {
         $statistic = CustomerStatistic::where('customer_id', $customerBookDetail->customer_id)->first();
         $totalSeats = count($complete_order_detail_ids);
-        $settingDiscount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count'));
-        $freeBookedCount = $settingDiscount + 1;
 
         $customer = $customerBookDetail->customer;
-        if (!empty($customer)) {
-            $customer->increment('booked_count', $totalSeats);
-        }
-        $freeOffer = 0;
-        if ($customer->booked_count >= $freeBookedCount) {
-            $bookedCount = $customer->booked_count;
-            $usedBookedCount = 0;
-            while ($bookedCount >= $freeBookedCount) {
-                $freeOffer++;
-                $usedBookedCount += $freeBookedCount;
-                $bookedCount -= $freeBookedCount;
 
+        $freeOffer = 0;
+        if ($this->earningPointEnable()) {
+            $settingDiscount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count'));
+            $freeBookedCount = $settingDiscount + 1;
+            if (!empty($customer)) {
+                $customer->increment('booked_count', $totalSeats);
             }
-            Log::debug('[UpdateStatisticForBookingComplete] Has free ticket', [
-                'free_booked_count' => $freeBookedCount,
-                'used_booked_count' => $usedBookedCount,
-                'free_offer' => $freeOffer,
-                'customer_booked_count' => $customer->booked_count
-            ]);
-            $customer->update([
-                'booked_count' => DB::raw('booked_count - ' . $usedBookedCount),
-                'last_reset_score' => $settingDiscount
-            ]);
+
+            if ($customer->booked_count >= $freeBookedCount) {
+                $bookedCount = $customer->booked_count;
+                $usedBookedCount = 0;
+                while ($bookedCount >= $freeBookedCount) {
+                    $freeOffer++;
+                    $usedBookedCount += $freeBookedCount;
+                    $bookedCount -= $freeBookedCount;
+
+                }
+                Log::debug('[UpdateStatisticForBookingComplete] Has free ticket', [
+                    'free_booked_count' => $freeBookedCount,
+                    'used_booked_count' => $usedBookedCount,
+                    'free_offer' => $freeOffer,
+                    'customer_booked_count' => $customer->booked_count
+                ]);
+                $customer->update([
+                    'booked_count' => DB::raw('booked_count - ' . $usedBookedCount),
+                    'last_reset_score' => $settingDiscount
+                ]);
+            }
         }
 
         if (!empty($statistic)) {
@@ -128,24 +133,36 @@ class CustomerService
 
     public function checkForFreeTicket(array $order_detail_ids, Customer $customer): bool|array
     {
-        $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count')) + 1;
-        $availableBookedCount = $customer->booked_count + count($order_detail_ids);
-        if ($availableBookedCount >= $freeBookedCount) {
-            $checkValue = $freeBookedCount;
-            $freeIds = [];
-            while ($checkValue <= $availableBookedCount) {
-                $freeIds[] = $order_detail_ids[$checkValue - $freeBookedCount];
-                $checkValue += $freeBookedCount;
+        if ($this->earningPointEnable()) {
+            $freeBookedCount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count')) + 1;
+            $availableBookedCount = $customer->booked_count + count($order_detail_ids);
+            if ($availableBookedCount >= $freeBookedCount) {
+                $checkValue = $freeBookedCount;
+                $freeIds = [];
+                while ($checkValue <= $availableBookedCount) {
+                    $freeIds[] = $order_detail_ids[$checkValue - $freeBookedCount];
+                    $checkValue += $freeBookedCount;
+                }
+                Log::debug('[CheckForFreeTicket]', [
+                    'order_detail_ids' => $order_detail_ids,
+                    'free_booked_count' => $freeBookedCount,
+                    'customer_booked_count' => $customer->booked_count,
+                    'available_booked_count' => $availableBookedCount,
+                    'free_ids' => $freeIds
+                ]);
+                return $freeIds;
             }
-            Log::debug('[CheckForFreeTicket]', [
-                'order_detail_ids' => $order_detail_ids,
-                'free_booked_count' => $freeBookedCount,
-                'customer_booked_count' => $customer->booked_count,
-                'available_booked_count' => $availableBookedCount,
-                'free_ids' => $freeIds
-            ]);
-            return $freeIds;
         }
+
         return false;
+    }
+
+    public function earningPointEnable(): bool
+    {
+        $stopFromDate = $this->settingService->getSetting('stop_earning_point_from');
+        if (!empty($stopFromDate) && Carbon::now()->toDateString() >= $stopFromDate) {
+            return false;
+        }
+        return true;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\SettingService;
 use Carbon\Carbon;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -37,11 +38,29 @@ class SettingController extends Controller
             'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner',
             'allow_booking_time_ext'
         ];
+        $date_keys = [
+            'stop_earning_point_from'
+        ];
         foreach ($setting_keys as $key) {
             if (is_array($request->input($key))) {
                 $setting_value = json_encode($request->input($key));
             } else {
                 $setting_value = $request->input($key);
+            }
+            Setting::updateOrCreate([
+                'setting_key' => $key
+            ], [
+                'setting_value' => $setting_value
+            ]);
+        }
+        foreach ($date_keys as $key) {
+            $setting_value = $request->input($key);
+            if (!empty($setting_value)) {
+                try {
+                    $setting_value = Carbon::createFromFormat('d-m-Y', $request->input($key))->toDateString();
+                } catch (InvalidFormatException $e) {
+                    $setting_value = '';
+                }
             }
             Setting::updateOrCreate([
                 'setting_key' => $key

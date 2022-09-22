@@ -23,7 +23,18 @@ createApp({
             floatingBannerFreeTextFontSize: floatingBannerSetting.free_text_font_size || 14,
             floatingBannerRouteTextFontSize: floatingBannerSetting.route_text_font_size || 14,
             floatingBannerDateTextFontSize: floatingBannerSetting.date_text_font_size || 14,
-            floatingBannerStartTimeTextFontSize: floatingBannerSetting.start_time_text_font_size || 14
+            floatingBannerStartTimeTextFontSize: floatingBannerSetting.start_time_text_font_size || 14,
+            stopEarningPoint: SETTINGS.stop_earning_point_from ? 1 : 0,
+            stopEarningFrom: ''
+        }
+    },
+    watch: {
+        stopEarningPoint() {
+            if (this.stopEarningPoint === 1) {
+                setTimeout(function () {
+                    $('.input-datepicker').datepicker();
+                }, 200);
+            }
         }
     },
     methods: {
