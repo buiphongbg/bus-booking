@@ -15,37 +15,11 @@ $(document).ready(function() {
         if (this.checkValidity()) {
             let agentCode = $('[name=agent_code]').val();
             if (!agentCode) {
-                agentCode = prompt('Mã nhân viên đặt vé:');
-            }
-            if (agentCode) {
-                $('#filter-booking-form [name=agent_code]').val(agentCode);
-                $('#filter-booking-form').waitMe();
-                $.post('/booking/create', $(this).serialize(), function (res) {
-                    $('#filter-booking-form').waitMe('hide');
-                    if (res.list_bus) {
-                        currentStartTime = $('#hour-select-choosen option:selected').text();
-                        initSubscriber(res.booking_code);
-                        $('#booking-seats-form').html(res.list_bus);
-                        $('#booking-seats-form .bus-order-item:first-child').trigger('click');
-                        checkCanMakeConfirm();
-
-                        const preloadBusCode = $('[name=preload_bus_code]').val();
-                        if (preloadBusCode) {
-                            $('.bus-order-item[data-code="' + preloadBusCode + '"]').click();
-                        }
-                    } else {
-                        if (!res.success && res.message) {
-                            alert(res.message);
-                        }
-                    }
-                }).fail(function (error) {
-                    $('#filter-booking-form').waitMe('hide');
-                    if (error.status == 422) {
-                        alert(error.responseJSON.message);
-                    } else {
-                        alert('Có lỗi xảy ra, vui lòng thử lại sau');
-                    }
-                });
+                modalConfirmAgentCode(function (res, agentCode) {
+                    submitBookingForm(agentCode)
+                })
+            } else {
+                submitBookingForm(agentCode)
             }
             return false;
         } else {
@@ -147,6 +121,39 @@ $(window).scroll(function(e){
         $el.removeClass('fixed').css('width', 'auto');
     }
 });
+
+function submitBookingForm(agentCode) {
+    $('#filter-booking-form [name=agent_code]').val(agentCode);
+    $('#filter-booking-form').waitMe();
+    $.post('/booking/create', $('#filter-booking-form').serialize(), function (res) {
+        $('#filter-booking-form').waitMe('hide');
+        $('[name=agent_code]').val('');
+        if (res.list_bus) {
+            currentStartTime = $('#hour-select-choosen option:selected').text();
+            initSubscriber(res.booking_code);
+            $('#booking-seats-form').html(res.list_bus);
+            $('#booking-seats-form .bus-order-item:first-child').trigger('click');
+            checkCanMakeConfirm();
+
+            const preloadBusCode = $('[name=preload_bus_code]').val();
+            if (preloadBusCode) {
+                $('.bus-order-item[data-code="' + preloadBusCode + '"]').click();
+            }
+        } else {
+            if (!res.success && res.message) {
+                alert(res.message);
+            }
+        }
+    }).fail(function (error) {
+        $('[name=agent_code]').val('');
+        $('#filter-booking-form').waitMe('hide');
+        if (error.status == 422) {
+            alert(error.responseJSON.message);
+        } else {
+            alert('Có lỗi xảy ra, vui lòng thử lại sau');
+        }
+    });
+}
 
 function loadSeatLayout(bookingCode, routeHourId) {
     $.get('/booking/seat-layout', {
