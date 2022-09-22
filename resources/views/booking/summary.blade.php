@@ -120,10 +120,11 @@
                                                 </tr>
                                             @endif
                                         @endforeach
+                                        @php($summary_price = $order_details->sum('price') - $changedValue)
                                         <tr>
                                             <td></td>
                                             <td></td>
-                                            <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
+                                            <td colspan="3"><strong>{{ $summary_price < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
                                             <td>{{ number_format($order_details->sum('price') - $changedValue) }}</td>
                                             <td></td>
                                         </tr>
