@@ -126,6 +126,9 @@ createApp({
                             if (res.message) {
                                 alert(res.message);
                             }
+                            if (res.invoice_url) {
+                                window.open(res.invoice_url);
+                            }
                             window.location.reload();
                         } else {
                             alert(res.message);

@@ -388,5 +388,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.4') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.5') }}"></script>
 @endpush

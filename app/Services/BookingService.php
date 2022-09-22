@@ -207,7 +207,9 @@ class BookingService
                 'id' => $order_detail->id
             ];
         } catch (\Exception $exception) {
-            Log::error('[BookSeat] ' . $exception->getMessage());
+            Log::error('[BookSeat] ' . $exception->getMessage(), [
+                'file' => $exception->getFile() . ':' . $exception->getLine()
+            ]);
             return [
                 'success' => false,
                 'message' => __('The reservation could not be made, please try again')
@@ -303,6 +305,7 @@ class BookingService
                 DB::commit();
                 return [
                     'success' => true,
+                    'invoice_code' => $order_detail->customer_book->code,
                     'has_free_ticket' => $has_free_ticket ?? false,
                     'price_diff' => $price_diff ?? 0
                 ];
@@ -711,7 +714,7 @@ class BookingService
             ->first();
         return [
             $customer_book_detail->bus_route,
-            $customer_book_detail->available_order_details,
+            $customer_book_detail->order_details,
             $customer_book_detail->customer,
             $customer_book_detail
         ];

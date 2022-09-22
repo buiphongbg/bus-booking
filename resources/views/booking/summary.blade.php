@@ -141,19 +141,19 @@
                                     </thead>
                                     <tbody>
                                         @foreach($order_details as $index => $order_detail)
-                                            <tr class="success">
+                                            <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
                                                 <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                 <td>{{ $order_detail->seat_id }}</td>
-                                                <td>{{ $order_detail->price > 0 ? number_format($order_detail->price) : 'Free' }}</td>
+                                                <td>{{ $order_detail->price > 0 ? ($order_detail->seat_status == 'cancelled' ? '-' : '') . number_format($order_detail->price) : 'Free' }}</td>
                                                 <td>{{ $order_detail->time_to_start }}</td>
                                             </tr>
                                         @endforeach
                                         <tr>
                                             <td></td>
                                             <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
-                                            <td>{{ number_format($order_details->sum('price')) }}</td>
+                                            <td>{{ number_format($order_details->sum(fn($item) => $item->seat_status == 'cancelled' ? -1 * $item->price : $item->price)) }}</td>
                                             <td></td>
                                         </tr>
                                     </tbody>
