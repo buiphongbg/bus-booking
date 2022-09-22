@@ -12,16 +12,22 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $name
  * @property int $seat_quantity
  * @property int $status
+ * @property array $layout_config
  */
 class BusType extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'name', 'seat_quantity', 'status'
+        'name', 'seat_quantity', 'status', 'layout_config'
     ];
 
-    public function getCode(){
+    protected $casts = [
+        'layout_config' => 'array'
+    ];
+
+    public function getCode(): string
+    {
         if($this->id == 1){
             return "STANDARD";
         }else{

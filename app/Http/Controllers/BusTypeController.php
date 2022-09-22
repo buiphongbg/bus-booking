@@ -66,4 +66,21 @@ class BusTypeController extends Controller
         $bus_type->delete();
         return redirect()->route('bus-types.index')->withSuccess(__('Bus type delete successfully.'));
     }
+
+    public function draw(int $bus_type_id)
+    {
+        $bus_type = BusType::find($bus_type_id);
+        return view('bus_type.draw', compact('bus_type'));
+    }
+
+    public function updateLayout(Request $request, int $bus_type_id): array
+    {
+        $bus_type = BusType::find($bus_type_id);
+        $bus_type->update([
+            'layout_config' => $request->only(['levels', 'rows', 'columns', 'back_seats', 'seat_ids', 'cells_type'])
+        ]);
+        return [
+            'success' => true
+        ];
+    }
 }

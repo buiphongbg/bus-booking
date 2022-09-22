@@ -140,3 +140,16 @@
 .list-item-wrapper .selectable-item.selected {
     background: #eee;
 }
+
+#build-bus-layout .cell-item.selected {
+    background-color: #C09853 !important;
+}
+#build-bus-layout .cell-item.aisle {
+    background-color: #3c763d;
+    color: #fff;
+}
+
+#build-bus-layout .cell-item.non-seat {
+    background-color: #9e9e9e;
+    color: #fff;
+}
