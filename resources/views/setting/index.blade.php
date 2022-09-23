@@ -74,7 +74,7 @@
                                 </div>
                             </div>
                             <div class="col-md-8">
-                                <template v-if="stopEarningPoint === 1">
+                                <template v-if="stopEarningPoint == 1">
                                     <div class="form-group">
                                         <label class="control-label col-md-3" for="stop-earning-from">{{ __('Starting on') }}</label>
                                         <div class="col-md-6">
@@ -265,5 +265,5 @@
         const SETTINGS = JSON.parse(atob('{{ base64_encode(json_encode($settings)) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/settings.js?v=1.0.2') }}"></script>
+    <script src="{{ asset('js/settings.js?v=1.0.3') }}"></script>
 @endpush

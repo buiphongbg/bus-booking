@@ -29,7 +29,9 @@ class CustomerService
         $customer = $customerBookDetail->customer;
 
         $freeOffer = 0;
+        $bookedCount = 0;
         if ($this->earningPointEnable()) {
+            $bookedCount = $totalSeats;
             $settingDiscount = (int)$this->settingService->getSetting('free_booked_count', config('system.free_booked_count'));
             $freeBookedCount = $settingDiscount + 1;
             if (!empty($customer)) {
@@ -60,7 +62,7 @@ class CustomerService
 
         if (!empty($statistic)) {
             $statistic->update([
-                'total_booked_count' => DB::raw('total_booked_count + ' . $totalSeats),
+                'total_booked_count' => DB::raw('total_booked_count + ' . $bookedCount),
                 'number_of_offers' => DB::raw('number_of_offers + ' . $freeOffer),
                 'booking_count' => DB::raw('booking_count + 1'),
                 'last_order_time' => $customerBookDetail->created_at,
@@ -70,7 +72,7 @@ class CustomerService
         } else {
             CustomerStatistic::create([
                 'customer_id' => $customerBookDetail->customer_id,
-                'total_booked_count' => $totalSeats,
+                'total_booked_count' => $bookedCount,
                 'number_of_offers' => $freeOffer,
                 'booking_count' => 1,
                 'last_order_time' => $customerBookDetail->created_at,
