@@ -12,8 +12,8 @@
 
             </div>
         </div>
-        <div id="build-bus-layout" class="bus-seat-layout">
-            <div class="row" :class="{view: preview}">
+        <div id="build-bus-layout">
+            <div class="row bus-seat-layout" :class="{view: preview}">
                 <div class="col-md-8">
                     <template v-for="(level) in levels">
                         <div v-if="upperRows > 0">@{{ level.title }}</div>

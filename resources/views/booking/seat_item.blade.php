@@ -1,7 +1,7 @@
 @php
     $cell_type = !empty($layout_config['cells_type'][$id]) ? $layout_config['cells_type'][$id] : '';
     $seat_id = $layout_config['seat_ids'][$id] ?? '';
-    $order_detail = $booked_seats->where('seat_id', $seat_id)->first();
+    $order_detail = !empty($booked_seats) ? $booked_seats->where('seat_id', $seat_id)->first() : null;
     $class = $cell_type . ' seat-item';
     if (!empty($order_detail)) {
         $class .= ' ' . $order_detail->seat_status;

@@ -182,25 +182,25 @@
     color: #fff;
 }
 
-.bus-seat-layout .view .cell-item {
+.bus-seat-layout.view .cell-item {
     height: auto;
     min-height: 50px;
     position: relative;
 }
-.bus-seat-layout .view .cell-item.aisle {
+.bus-seat-layout.view .cell-item.aisle {
     width: 80px;
     border-bottom: 0;
     flex: 0 0 auto;
     background-color: #fff;
 }
-.bus-seat-layout .view .cell-item.non-seat svg {
+.bus-seat-layout.view .cell-item.non-seat svg {
     width: 100%;
     height: 100%;
     position: absolute;
     top: 0;
     left: 0;
 }
-.bus-seat-layout .view .cell-item.non-seat svg line {
+.bus-seat-layout.view .cell-item.non-seat svg line {
     stroke: rgb(255, 0, 0);
     stroke-width: 1;
 }

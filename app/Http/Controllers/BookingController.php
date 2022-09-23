@@ -209,14 +209,6 @@ class BookingController extends Controller
                     ];
                 }
 
-                $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
-                if (empty($seats_layout)) {
-                    return [
-                        'success' => false,
-                        'message' => __('Lại xe không được hỗ trợ. Không tìm thấy danh sách ghế ngồi.')
-                    ];
-                }
-
                 return [
                     'list_bus' => View::make('booking.list_bus', compact('bus_orders', 'order_route_hours'))->render(),
                     'booking_code' => $bus_orders->first()->booking_code
@@ -558,16 +550,13 @@ class BookingController extends Controller
         $bus_order = ListBusOrder::with(['order_details', 'order_details.route', 'order_details.route.from_location',
             'order_details.route.to_location'])
             ->where('id', $bus_order)->first();
-        $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
-        return view('booking.bus_order', compact('bus_order', 'seats_layout'));
+        return view('booking.bus_order', compact('bus_order'));
     }
 
     public function printBusLayout(BusType $bus_type)
     {
-        $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
-
         return view('booking.bus_seats_layout', compact(
-            'seats_layout'));
+            'bus_type'));
     }
 
     public function quickLoadBookingForm(Request $request)
