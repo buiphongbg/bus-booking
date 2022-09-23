@@ -648,7 +648,8 @@ class BookingService
 
             $current_order_detail->update([
                 'seat_status' => 'cancelled',
-                'change_to_id' => $new_order_detail->id
+                'change_to_id' => $new_order_detail->id,
+                'cancelled_by' => $agent->id
             ]);
 
             event(new BookingUpdated($new_order_detail));
