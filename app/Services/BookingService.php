@@ -1174,6 +1174,7 @@ class BookingService
                 ->toArray();
             /** @var BusOrderDetail $latest_free_ticket */
             $latest_free_ticket = BusOrderDetail::where('price', 0)
+                ->where('seat_status', BusOrderDetail::SEAT_STATUS_COMPLETE)
                 ->whereIn('customer_book_id', $customer_books)
                 ->orderBy('created_at', 'DESC')
                 ->first();
