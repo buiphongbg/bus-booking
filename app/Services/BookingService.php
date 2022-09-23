@@ -305,7 +305,7 @@ class BookingService
                 DB::commit();
                 return [
                     'success' => true,
-                    'invoice_code' => $order_detail->customer_book->code,
+                    'invoice_code' => $order_detail->customer_book->code ?? '',
                     'has_free_ticket' => $has_free_ticket ?? false,
                     'price_diff' => $price_diff ?? 0
                 ];
