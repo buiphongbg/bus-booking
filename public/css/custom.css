@@ -152,3 +152,7 @@
 .list-item-wrapper .selectable-item.selected {
     background: #eee;
 }
+
+tr.underline td {
+    border-bottom: 2px solid #ddd;
+}
