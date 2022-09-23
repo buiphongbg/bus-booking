@@ -39,7 +39,7 @@ class BusTypeController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $bus_type_data = $request->only(['name', 'seat_quantity']);
+            $bus_type_data = $request->only(['name', 'seat_quantity', 'status']);
             $bus_type = new BusType($bus_type_data);
             $bus_type->save();
             return redirect()->route('bus-types.index')->withSuccess(__('Create bus type successfully.'));
@@ -63,7 +63,7 @@ class BusTypeController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $update_data = $request->only(['name', 'seat_quantity']);
+            $update_data = $request->only(['name', 'seat_quantity', 'status']);
             $bus_type->update($update_data);
             return redirect(route('bus-types.index'));
         }

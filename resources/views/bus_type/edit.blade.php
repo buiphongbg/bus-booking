@@ -42,36 +42,12 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Number of columns') }}</label>
+                    <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Status') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="number" min="1" max="100" step="1" id="bus-type-quantity" name="columns" class="form-control input-sm" value="">
-                    </div>
-                    <div class="col-md-7">
-
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Number of rows (upper level)') }}</label>
-                    <div class="col-md-3">
-                        <input type="number" min="1" max="100" step="1" id="bus-type-quantity" name="upper_rows" class="form-control input-sm" value="">
-                    </div>
-                    <div class="col-md-7">
-
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Number of rows (lower level') }}</label>
-                    <div class="col-md-3">
-                        <input type="number" min="1" max="100" step="1" id="bus-type-quantity" name="lower_rows" class="form-control input-sm" value="">
-                    </div>
-                    <div class="col-md-7">
-
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Number of back seats') }} (*)</label>
-                    <div class="col-md-3">
-                        <input type="number" min="1" max="100" step="1" id="bus-type-quantity" name="back_seats" class="form-control input-sm" value="">
+                        <select name="status" class="form-control">
+                            <option value="1">{{ __('Active') }}</option>
+                            <option value="0" @if($bus_type->status == 0) selected @endif>{{ __('Inactive') }}</option>
+                        </select>
                     </div>
                     <div class="col-md-7">
 
@@ -79,7 +55,7 @@
                 </div>
                 <div class="form-group form-actions">
                     <div class="col-md-10 col-md-offset-2">
-                        <a href="{{ route('bus-types.draw', $bus_type->id) }}" class="btn btn-primary">{{ __('Draw') }}</a>
+                        <a href="{{ route('bus-types.draw', $bus_type->id) }}" class="btn btn-primary">{{ __('Seat map builder') }}</a>
                         <input type="submit" class="btn btn-success" value="{{ __('Save changes') }}">
                     </div>
                 </div>

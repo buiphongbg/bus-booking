@@ -103,7 +103,7 @@ class BookingController extends Controller
     public function create(Request $request)
     {
         $user = Auth::user();
-        $busTypes = BusType::all();
+        $busTypes = BusType::where('status', 1)->get();
         $from_locations = $this->bookingService->getFromLocations();
         $agents = Agent::all();
         $seat_colors = $this->settingService->getSetting('seat_color');
@@ -239,11 +239,12 @@ class BookingController extends Controller
         /** @var ListBusOrder $bus_order */
         $bus_order = ListBusOrder::where('code', $request->booking_code)
             ->with('route', 'route.from_location', 'route.to_location')->first();
-        $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
+
+        $layout_config = $bus_order->bus_type->layout_config;
         $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
         $agent_id = session('booking_agent_id');
         $view = View::make('booking.bus_seats_form', compact(
-            'seats_layout', 'bus_order', 'booked_seats', 'agent_id'));
+            'layout_config', 'bus_order', 'booked_seats', 'agent_id'));
 
         $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
 

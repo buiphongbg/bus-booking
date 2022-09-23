@@ -12,8 +12,8 @@
 
             </div>
         </div>
-        <div id="build-bus-layout">
-            <div class="row" :class="{preview: preview}">
+        <div id="build-bus-layout" class="bus-seat-layout">
+            <div class="row" :class="{view: preview}">
                 <div class="col-md-8">
                     <template v-for="(level) in levels">
                         <div v-if="upperRows > 0">@{{ level.title }}</div>
@@ -91,9 +91,9 @@
                     </div>
                 </div>
                 <div class="col-md-8 text-center mt-10">
-                    <button type="button" class="btn btn-primary" @click="previewBusLayout">{{ __('Preview') }}</button>
-                    <button type="button" class="btn btn-primary" @click="editBusLayout">{{ __('Edit') }}</button>
-                    <button type="button" class="btn btn-primary" @click="buildBusLayout">{{ __('Save') }}</button>
+                    <button type="button" class="btn btn-warning" v-if="!preview" @click="previewBusLayout">{{ __('Preview') }}</button>
+                    <button type="button" class="btn btn-warning" v-if="preview" @click="editBusLayout">{{ __('Edit') }}</button>
+                    <button type="button" class="btn btn-primary ml-10" @click="buildBusLayout">{{ __('Save') }}</button>
                 </div>
             </div>
         </div>

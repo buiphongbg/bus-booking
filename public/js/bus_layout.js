@@ -100,7 +100,7 @@ createApp({
                 for (let row = level.rows; row >= 1; row--) {
                     for (let column = this.columns; column >= 1; column--) {
                         const cellId = level.id + '' + row + '' + column;
-                        if (this.cellsType[cellId] === undefined || this.cellsType[cellId] !== 'aisle') {
+                        if (this.cellsType[cellId] === undefined || (this.cellsType[cellId] !== 'aisle' && this.cellsType[cellId] !== 'non-seat')) {
                             this.seatIds[cellId] = level.id + seatIndex;
                             seatIndex++;
                         }
