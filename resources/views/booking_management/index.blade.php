@@ -113,7 +113,14 @@
                         <td>{{ $order_detail->time_to_start }}</td>
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                         <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                        <td><a href="javascript:" data-url="{{ route('booking.create') }}" @click="loadBookingForm({{ $order_detail->id }}, $event)">{{ $order_detail->seat_id }}</a></td>
+                        <td>
+                            <form method="post" action="{{ route('booking.quick_load_form') }}">
+                                @csrf
+                                <input type="hidden" name="agent_code">
+                                <input type="hidden" name="booking_id" value="{{ $order_detail->id }}">
+                            </form>
+                            <a href="javascript:" data-url="{{ route('booking.create') }}" @click="loadBookingForm({{ $order_detail->id }}, $event)">{{ $order_detail->seat_id }}</a>
+                        </td>
                         <td>{{ $order_detail->status_text . ($order_detail->price == 0 ? ' (Free)' : '')}}</td>
                         <td>{{ $order_detail->bus_order->bus_type->name ?? '' }}</td>
                         <td>{{ $order_detail->bus_order->bus_index }}</td>

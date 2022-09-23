@@ -120,10 +120,9 @@ class BookingController extends Controller
             'bus_code' => ''
         ];
         $route_hours = [];
-        if (!empty($request->input('booking_id')) && !empty($request->input('agent_id'))) {
+        if (!empty($request->session()->get('booking_id')) && !empty($request->session()->get('agent_code'))) {
             /** @var BusOrderDetail $booking_detail */
-            $booking_detail = BusOrderDetail::find($request->input('booking_id'));
-            $agent = Agent::find($request->input('agent_id'));
+            $booking_detail = BusOrderDetail::find($request->session()->get('booking_id'));
 
             $preload_data = [
                 'from_id' => $booking_detail->route->from,
@@ -132,7 +131,7 @@ class BookingController extends Controller
                     Carbon::parse($booking_detail->bus_order->date_to_start)->format('d-m-Y') : '',
                 'bus_type_id' => $booking_detail->bus_order->bus_type_id,
                 'start_hour' => $booking_detail->time_to_start,
-                'agent_code' => $agent->code,
+                'agent_code' => $request->session()->get('agent_code'),
                 'bus_code' => $booking_detail->bus_order->code
             ];
 
@@ -568,6 +567,13 @@ class BookingController extends Controller
 
         return view('booking.bus_seats_layout', compact(
             'seats_layout'));
+    }
+
+    public function quickLoadBookingForm(Request $request)
+    {
+        $request->session()->flash('agent_code', $request->input('agent_code'));
+        $request->session()->flash('booking_id', $request->input('booking_id'));
+        return redirect(route('booking.create'));
     }
 
     private function _getCurrentBookingId($bus_order_id)
