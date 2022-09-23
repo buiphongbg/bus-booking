@@ -108,8 +108,8 @@ class CustomerBookDetail extends Model
 
     public function getBookingAgentsAttribute()
     {
-        if (!empty($this->available_order_details)) {
-            return array_unique($this->available_order_details->pluck('create_agent.name')->toArray());
+        if (!empty($this->order_details)) {
+            return array_unique($this->order_details->pluck('create_agent.name')->toArray());
         }
         return [];
     }

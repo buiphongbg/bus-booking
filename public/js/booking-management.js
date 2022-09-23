@@ -52,8 +52,7 @@ createApp({
         },
         loadModalCancelBooking(event) {
             const currentApp = this;
-            let agentCode = prompt('Mã nhân viên đặt vé:');
-            if (agentCode) {
+            modalConfirmAgentCode(function (res, agentCode) {
                 $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
                     if (res.success) {
                         currentApp.agentCode = agentCode;
@@ -74,13 +73,12 @@ createApp({
                         alert(res.message);
                     }
                 });
-            }
+            })
         },
         loadModalConfirmPaymentBooking(event) {
             const currentApp = this;
 
-            let agentCode = prompt('Mã nhân viên đặt vé:');
-            if (agentCode) {
+            modalConfirmAgentCode(function (res, agentCode) {
                 $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
                     if (res.success) {
                         currentApp.agentCode = agentCode;
@@ -108,7 +106,7 @@ createApp({
                         alert(res.message);
                     }
                 });
-            }
+            });
         },
         confirmCancelBooking() {
             const modal = $('#modal-cancel-booking');
@@ -125,6 +123,9 @@ createApp({
                         if (res.success) {
                             if (res.message) {
                                 alert(res.message);
+                            }
+                            if (res.invoice_url) {
+                                window.open(res.invoice_url);
                             }
                             window.location.reload();
                         } else {
@@ -185,8 +186,7 @@ createApp({
         },
         loadModalChangeDate(event) {
             const currentApp = this;
-            let agentCode = prompt('Mã nhân viên đặt vé:');
-            if (agentCode) {
+            modalConfirmAgentCode(function (res, agentCode) {
                 $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
                     if (res.success) {
                         currentApp.agentCode = agentCode;
@@ -198,7 +198,7 @@ createApp({
                         alert(res.message);
                     }
                 });
-            }
+            });
         },
         getListRouteHours() {
             const currentApp = this;
@@ -329,16 +329,17 @@ createApp({
             }
         },
         loadBookingForm(bookingId, event) {
-            let agentCode = prompt('Mã nhân viên:');
-            if (agentCode) {
+            const form = $(event.target).parent().find('form');
+            modalConfirmAgentCode(function (res, agentCode) {
                 $.post('/booking-management/verify-agent-code', {code: agentCode}, function (res) {
                     if (res.success) {
-                        window.open($(event.target).data('url') + '?' + 'agent_id=' + res.agent_id + '&booking_id=' + bookingId);
+                        form.find('[name=agent_code]').val(agentCode);
+                        form.submit();
                     } else {
                         alert(res.message);
                     }
                 });
-            }
+            });
         }
     }
 }).mount('#page-booking-management');

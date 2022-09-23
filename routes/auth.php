@@ -107,6 +107,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
         Route::post('/send-e-ticket', [BookingController::class, 'sendETicket'])->name('booking.send_e_ticket');
         Route::post('/seat-note', [BookingController::class, 'updateSeatNote'])->name('booking.update_seat_note');
+        Route::post('/quick-load-form', [BookingController::class, 'quickLoadBookingForm'])->name('booking.quick_load_form');
     });
 
     Route::group(['prefix' => 'booking-management'], function () {

@@ -80,13 +80,15 @@
                                                             <div class="seat-index">{{ $seat_index }}</div>
                                                             @if(!empty($order_detail))
                                                                 <div class="seat-info">
-                                                                    <span>{{ $order_detail->customer_book->customer->name }}</span>
-                                                                    <span>{{ $order_detail->customer_book->customer->phone }}</span>
-                                                                    <span>{{ __('Note:') }}&nbsp;
-                                                                        <span class="booked-seat-note"
-                                                                              data-id="{{ $order_detail->id }}"
-                                                                              contenteditable="true">{{ $order_detail->note }}</span>
-                                                                    </span>
+                                                                    @if(!empty($order_detail->customer_book))
+                                                                        <span>{{ $order_detail->customer_book->customer->name }}</span>
+                                                                        <span>{{ $order_detail->customer_book->customer->phone }}</span>
+                                                                        <span>{{ __('Note:') }}&nbsp;
+                                                                            <span class="booked-seat-note"
+                                                                                  data-id="{{ $order_detail->id }}"
+                                                                                  contenteditable="true">{{ $order_detail->note }}</span>
+                                                                        </span>
+                                                                    @endif
                                                                 </div>
                                                                 @if($order_detail->canConfirm())
                                                                     <input type="hidden" name="book_ids[]" value="{{ $order_detail->id }}"/>
