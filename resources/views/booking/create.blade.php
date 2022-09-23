@@ -277,5 +277,5 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.2.3') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.2.4') }}"></script>
 @endpush
