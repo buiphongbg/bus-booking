@@ -50,7 +50,7 @@
                             <!-- Addresses -->
                             <div class="row">
                                 <div class="col-md-6">
-                                    <div><strong>{{ __('Số hóa đơn') }}:</strong>{{ $customer_book->code }}</div>
+                                    <div><strong>{{ __('Số hóa đơn') }}: </strong>{{ $customer_book->code }}</div>
                                     <div><strong>{{ __('Thông tin khách hàng') }}:</strong></div>
                                     <div><strong>{{ __('Họ tên') }}: </strong>{{ $customer->name }}</div>
                                     <div><strong>{{ __('Email') }}: </strong>{{ $customer->email }}</div>
@@ -60,14 +60,15 @@
                                     <div><strong>{{ __('Thông tin chuyến xe') }}:</strong></div>
                                     <div><strong>{{ __('Tuyến') }}: </strong>{{ !empty($bus_route) ? $routeService->getRouteName($bus_route) : '' }}</div>
                                     <div><strong>{{ __('Ngày khởi hành') }}: </strong>{{ !empty($customer_book->start_time) ? date('H:i d/m/Y', strtotime($customer_book->start_time)) : '' }}</div>
-                                    <div><strong>{{ __('Score(s)') }}:{{ $customer_book->score }}</strong></div>
+                                    <div><strong>{{ __('Score(s)') }}: {{ $customer_book->score }}</strong></div>
                                 </div>
                             </div>
                             <!-- END Addresses -->
-                            @if($order_details->where('price', 0)->count() > 0)
+                            @php($free_ticket = $order_details->where('price', 0)->where('seat_status', 'complete')->count())
+                            @if($free_ticket > 0)
                                 <div class="row">
                                     <div class="col-md-12 text-center">
-                                        <h4 class="text-success">{{ __('Chúc mừng quí khách đã nhận được :free_ticket vé miễn phí!', ['free_ticket' => $order_details->where('price', 0)->count()]) }}</h4>
+                                        <h4 class="text-success">{{ __('Chúc mừng quí khách đã nhận được :free_ticket vé miễn phí!', ['free_ticket' => $free_ticket]) }}</h4>
                                     </div>
                                 </div>
                             @endif
@@ -151,10 +152,20 @@
                                                 <td>{{ $order_detail->time_to_start }}</td>
                                             </tr>
                                         @endforeach
+                                        @php($return_value = $order_details->sum(fn($item) => $item->seat_status == 'cancelled' ? $item->price : 0))
+                                        @php($total_value = $order_details->sum(fn($item) => $item->seat_status == 'complete' ? $item->price : 0))
+                                        @if($return_value > 0)
+                                            <tr class="underline text-danger">
+                                                <td></td>
+                                                <td colspan="3"><strong>{{ __('Hoàn trả') }}</strong></td>
+                                                <td>-{{ number_format($return_value) }}</td>
+                                                <td></td>
+                                            </tr>
+                                        @endif
                                         <tr>
                                             <td></td>
                                             <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
-                                            <td>{{ number_format($order_details->sum(fn($item) => $item->seat_status == 'cancelled' ? -1 * $item->price : $item->price)) }}</td>
+                                            <td>{{ number_format($total_value) }}</td>
                                             <td></td>
                                         </tr>
                                     </tbody>

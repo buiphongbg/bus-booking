@@ -111,12 +111,6 @@ $(document).ready(function() {
     });
 
     handleHolidayUpdate();
-
-    if ($('[name=agent_code]').val()) {
-        setTimeout(function () {
-            $('#filter-booking-form').submit();
-        }, 500);
-    }
 });
 
 $(window).scroll(function(e){
@@ -461,6 +455,12 @@ function loadToLocations() {
                 }));
             }
             $('#to-select-chosen').val($('#to-select-chosen').attr('data-id'));
+
+            if ($('[name=agent_code]').val()) {
+                setTimeout(function () {
+                    $('#filter-booking-form').submit();
+                }, 300);
+            }
         });
     }
 }
