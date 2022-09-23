@@ -183,22 +183,24 @@
 
         <div id="modal-confirm-agent-code" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="modal-confirm-agent-code" aria-hidden="true">
             <div class="modal-dialog modal-sm">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Xác nhận mã nhân viên') }}</h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <input type="password" name="agent_code" class="form-control">
+                <form>
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Xác nhận mã nhân viên') }}</h5>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <input type="password" name="agent_code" class="form-control" autocomplete=”off” readonly onfocus="this.removeAttribute('readonly');" >
+                                </div>
                             </div>
                         </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-default waves-effect" data-dismiss="modal">{{ __('Hủy') }}</button>
+                            <button type="submit" class="btn btn-primary waves-effect">{{ __('Xác nhận') }}</button>
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-default waves-effect" data-dismiss="modal">{{ __('Hủy') }}</button>
-                        <button type="submit" class="btn btn-primary waves-effect">{{ __('Xác nhận') }}</button>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
 
@@ -220,7 +222,7 @@
         <script src="{{ asset('plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}"></script>
         <script src="{{ asset('uadmin/js/main.js') }}"></script>
         <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
-        <script src="{{ asset('js/common.js') }}"></script>
+        <script src="{{ asset('js/common.js?v=1.0.1') }}"></script>
         <script src="//{{ config('services.laravel_echo.host') }}/socket.io/socket.io.js"></script>
         <script type="text/javascript">
             $.ajaxSetup({
