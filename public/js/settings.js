@@ -30,7 +30,7 @@ createApp({
     },
     watch: {
         stopEarningPoint() {
-            if (this.stopEarningPoint === 1) {
+            if (this.stopEarningPoint == 1) {
                 setTimeout(function () {
                     $('.input-datepicker').datepicker();
                 }, 200);
