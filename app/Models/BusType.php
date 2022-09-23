@@ -16,6 +16,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BusType extends Model
 {
+    const LEVELS = [
+        'B' => 'upper_level',
+        'A' => 'lower_level'
+    ];
+
     use HasFactory;
 
     protected $fillable = [

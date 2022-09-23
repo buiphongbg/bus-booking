@@ -153,6 +153,33 @@
     background: #eee;
 }
 
+#build-bus-layout .columns-wrapper {
+    margin-bottom: 20px;
+}
+#build-bus-layout .back-seats-wrapper {
+    display: flex;
+    border: 1px solid #333;
+    border-bottom: 0;
+    border-right: 0;
+}
+#build-bus-layout .back-seats-wrapper .cell-item {
+    flex: 1 1 0;
+    border-right: 1px solid #333;
+}
+#build-bus-layout .columns-wrapper {
+    /*border-right: 1px solid #333;*/
+}
+#build-bus-layout .cells-wrapper {
+    display: flex;
+    border-left: 1px solid #333;
+}
+#build-bus-layout .cell-item {
+    flex: 1 1 0;
+    height: 30px;
+    border: 1px solid #333;
+    border-top: 0;
+    border-left: 0;
+}
 #build-bus-layout .cell-item.selected {
     background-color: #C09853 !important;
 }
@@ -160,8 +187,13 @@
     background-color: #3c763d;
     color: #fff;
 }
-
 #build-bus-layout .cell-item.non-seat {
     background-color: #9e9e9e;
     color: #fff;
+}
+
+#build-bus-layout .preview .cell-item.aisle {
+    width: 80px;
+    border: 0;
+    flex: 0 0 auto;
 }

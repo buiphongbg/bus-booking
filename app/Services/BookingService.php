@@ -305,7 +305,7 @@ class BookingService
                 DB::commit();
                 return [
                     'success' => true,
-                    'invoice_code' => $order_detail->customer_book->code,
+                    'invoice_code' => $order_detail->customer_book->code ?? '',
                     'has_free_ticket' => $has_free_ticket ?? false,
                     'price_diff' => $price_diff ?? 0
                 ];
@@ -1215,6 +1215,14 @@ class BookingService
         return Cache::remember('bus_types', 10, function () {
             return BusType::all();
         });
+    }
+
+    public function getBusLevel()
+    {
+        $levels = BusType::LEVELS;
+        return array_map(function ($title) {
+            return __($title);
+        }, $levels);
     }
 
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
