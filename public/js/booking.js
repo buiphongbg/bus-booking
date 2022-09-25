@@ -91,34 +91,26 @@ $(document).ready(function() {
     $(document).on('keydown', '.booked-seat-note', function (event) {
         if (event.keyCode === 13) {
             event.preventDefault();
-            $(this).blur();
-            updateBookingNote(event.target);
+            if ($(this).text().length > 100) {
+                alert('Nội dung ghi chú không quá 100 ký tự. Ghi chú chưa được lưu!');
+            } else {
+                $(this).blur();
+                updateBookingNote(event.target);
+            }
         } else {
-            if (event.which !== 8 && $(this).text().length > 100) {
+            if (event.which !== 8 && $(this).text().length >= 100) {
                 event.preventDefault();
             }
         }
     });
 
     $(document).on('keyup', '.booked-seat-note', function (event) {
-        if (event.which !== 8 && $(this).text().length > 100) {
+        if (event.which !== 8 && $(this).text().length >= 100) {
             event.preventDefault();
         }
     });
 
-    $(document).on('blur', '.booked-seat-note', function (event) {
-        if ($(this).text().length > 100) {
-            alert('Nội dung ghi chú không quá 100 ký tự');
-        }
-    });
-
     handleHolidayUpdate();
-
-    if ($('[name=agent_code]').val()) {
-        setTimeout(function () {
-            $('#filter-booking-form').submit();
-        }, 500);
-    }
 });
 
 $(window).scroll(function(e){
@@ -465,6 +457,12 @@ function loadToLocations() {
                 }));
             }
             $('#to-select-chosen').val($('#to-select-chosen').attr('data-id'));
+
+            if ($('[name=agent_code]').val()) {
+                setTimeout(function () {
+                    $('#filter-booking-form').submit();
+                }, 300);
+            }
         });
     }
 }

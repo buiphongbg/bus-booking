@@ -3,10 +3,10 @@ function modalConfirmAgentCode(callback) {
     setTimeout(function () {
         $('#modal-confirm-agent-code [name=agent_code]').focus();
     }, 500);
-    let submitBtn = $('#modal-confirm-agent-code [type=submit]');
+    let form = $('#modal-confirm-agent-code form');
     let agentCodeInput = $('#modal-confirm-agent-code [name=agent_code]');
-    submitBtn.off();
-    submitBtn.click(function () {
+    form.off();
+    form.submit(function () {
         $.post('/booking-management/verify-agent-code', {code: agentCodeInput.val()}, function (res) {
             if (res.success) {
                 $('#modal-confirm-agent-code').modal('hide');
@@ -16,6 +16,7 @@ function modalConfirmAgentCode(callback) {
                 alert(res.message);
                 $('#modal-confirm-agent-code [name=agent_code]').val('');
             }
-        })
+        });
+        return false;
     });
 }

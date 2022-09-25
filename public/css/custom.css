@@ -142,6 +142,10 @@
     background: #eee;
 }
 
+tr.underline td {
+    border-bottom: 2px solid #ddd;
+}
+
 .bus-seat-layout .columns-wrapper {
     margin-bottom: 20px;
 }

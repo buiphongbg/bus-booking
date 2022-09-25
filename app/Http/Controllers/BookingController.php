@@ -345,7 +345,7 @@ class BookingController extends Controller
         if (Str::length($note) > 100) {
             return [
                 'success' => false,
-                'message' => __('Ghi chú không được quá 100 ký tự')
+                'message' => __('Ghi chú không được quá 100 ký tự. Ghi chú chưa được lưu!')
             ];
         }
         BusOrderDetail::where('id', $request->book_id)->update([
