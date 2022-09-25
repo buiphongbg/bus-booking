@@ -18,8 +18,8 @@
                     <template v-for="(level) in levels">
                         <div v-if="upperRows > 0">@{{ level.title }}</div>
                         <div class="level-wrapper">
-                            <div v-if="backSeats > 0" class="back-seats-wrapper">
-                                <div class="cell-item" v-for="backSeat in backSeats"
+                            <div v-if="level.back_seats > 0" class="back-seats-wrapper">
+                                <div class="cell-item" v-for="backSeat in level.back_seats"
                                      v-bind:data-id="level.id + backSeat"
                                      v-bind:data-index="selectedCells.indexOf( level.id + backSeat)"
                                      :class="{
@@ -29,10 +29,15 @@
                                     }"
                                      @click="selectCell($event)"
                                 >
-                                    @{{ seatIds[level.id + backSeat] }}
+                                    <template v-if="preview || selectedAction !== 'seat_id'">@{{ seatIds[level.id + backSeat] }}</template>
+                                    <svg v-if="cellsType[level.id + backSeat] === 'non-seat' && preview">
+                                        <line x1="0" y1="100%" x2="100%" y2="0" />
+                                        <line x1="0" y1="0" x2="100%" y2="100%" />
+                                    </svg>
+                                    <input type="text" v-model="seatIds[level.id + backSeat]" v-if="!cellsType[level.id + backSeat] && selectedAction === 'seat_id' && !preview"/>
                                 </div>
                             </div>
-                            <div class="columns-wrapper">
+                            <div class="columns-wrapper" :class="{'has-back-seat': level.back_seats > 0}">
                                 <div class="cells-wrapper" v-for="row in level.rows">
                                     <div class="cell-item" v-for="column in columns"
                                          v-bind:data-id="level.id + row + '' + column"
@@ -44,11 +49,12 @@
                                     }"
                                          @click="selectCell($event)"
                                     >
-                                        @{{ seatIds[level.id + row + '' + column] }}
+                                        <template v-if="preview || selectedAction !== 'seat_id'">@{{ seatIds[level.id + row + '' + column] }}</template>
                                         <svg v-if="cellsType[level.id + row + '' + column] === 'non-seat' && preview">
                                             <line x1="0" y1="100%" x2="100%" y2="0" />
                                             <line x1="0" y1="0" x2="100%" y2="100%" />
                                         </svg>
+                                        <input type="text" v-model="seatIds[level.id + row + '' + column]" v-if="!cellsType[level.id + row + '' + column] && selectedAction === 'seat_id' && !preview"/>
                                     </div>
                                 </div>
                             </div>
@@ -76,9 +82,15 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="control-label col-md-5" for="bus-type-quantity">{{ __('Number of back seats') }} (*)</label>
+                            <label class="control-label col-md-5" for="bus-type-quantity">{{ __('Number of back seats (upper)') }} (*)</label>
                             <div class="col-md-7">
-                                <input type="number" min="1" max="100" step="1" name="back_seats" class="form-control input-sm" v-model="backSeats">
+                                <input type="number" min="1" max="100" step="1" name="upper_back_seats" class="form-control input-sm" v-model="upperBackSeats">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label col-md-5" for="bus-type-quantity">{{ __('Number of back seats (lower)') }} (*)</label>
+                            <div class="col-md-7">
+                                <input type="number" min="1" max="100" step="1" name="lower_back_seats" class="form-control input-sm" v-model="lowerBackSeats">
                             </div>
                         </div>
                     </div>
@@ -102,8 +114,7 @@
 @push('scripts')
     <script>
         const BUS_TYPE_ID = '{{ $bus_type->id }}';
-        const LAYOUT_CONFIG = JSON.parse(atob('{{ base64_encode(json_encode($bus_type->layout_config)) }}'));
-        const BUS_LEVELS = JSON.parse(atob('{{ base64_encode(json_encode($bus_levels)) }}'));
+        const LAYOUT_CONFIG = JSON.parse(atob('{{ base64_encode(json_encode($bus_type->layout_config ?? [])) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
     <script src="{{ asset('js/bus_layout.js?v=1.0.0') }}"></script>

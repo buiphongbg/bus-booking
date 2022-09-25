@@ -3,20 +3,21 @@ createApp({
     data() {
         return {
             levels: {},
-            upperRows: parseInt(LAYOUT_CONFIG.upper_rows) || 0,
-            lowerRows: parseInt(LAYOUT_CONFIG.lower_rows) || 0,
-            columns: parseInt(LAYOUT_CONFIG.columns) || 0,
-            //backSeats: parseInt(LAYOUT_CONFIG.back_seats),
-            backSeats: 5,
+            upperRows: parseInt(LAYOUT_CONFIG.upper_rows) || 6,
+            lowerRows: parseInt(LAYOUT_CONFIG.lower_rows) || 6,
+            columns: parseInt(LAYOUT_CONFIG.columns) || 5,
+            upperBackSeats: parseInt(LAYOUT_CONFIG.upper_back_seats) || 5,
+            lowerBackSeats: parseInt(LAYOUT_CONFIG.lower_back_seats) || 0,
             selectedAction: '',
             selectedCells: [],
-            seatIds: LAYOUT_CONFIG.seat_ids,
-            cellsType: LAYOUT_CONFIG.cells_type,
+            seatIds: LAYOUT_CONFIG.seat_ids || {},
+            cellsType: LAYOUT_CONFIG.cells_type || {},
             preview: false
         }
     },
     created() {
         this.loadBusLevels();
+        console.log(this.levels);
     },
     watch: {
         upperRows() {
@@ -32,7 +33,8 @@ createApp({
                 {
                     id: 'A',
                     title: 'Tầng dưới',
-                    rows: this.lowerRows
+                    rows: this.lowerRows,
+                    back_seats: this.lowerBackSeats
                 }
             ];
             if (this.upperRows > 0) {
@@ -40,24 +42,30 @@ createApp({
                     {
                         id: 'B',
                         title: 'Tầng trên',
-                        rows: this.upperRows
+                        rows: this.upperRows,
+                        back_seats: this.upperBackSeats
                     },
                     {
                         id: 'A',
                         title: 'Tầng dưới',
-                        rows: this.lowerRows
+                        rows: this.lowerRows,
+                        back_seats: this.lowerBackSeats
                     }
                 ];
             }
             this.levels = levels;
         },
         selectCell(event) {
-            const id = $(event.target).data('id').toString();
-            const key = this.selectedCells.indexOf(id);
-            if (key === -1) {
-                this.selectedCells.push(id);
+            if (this.selectedAction !== 'seat_id') {
+                const id = $(event.target).data('id').toString();
+                const key = this.selectedCells.indexOf(id);
+                if (key === -1) {
+                    this.selectedCells.push(id);
+                } else {
+                    this.selectedCells.splice(key, 1);
+                }
             } else {
-                this.selectedCells.splice(key, 1);
+
             }
         },
         applySelectedCells() {
@@ -94,6 +102,7 @@ createApp({
             this.selectedCells = [];
         },
         setSeatId() {
+            this.seatIds = {};
             for (let key in this.levels) {
                 let level = this.levels[key];
                 let seatIndex = 1;
@@ -106,8 +115,8 @@ createApp({
                         }
                     }
                 }
-                if (this.backSeats > 0) {
-                    for (let index = this.backSeats; index >= 1; index--) {
+                if (level.backSeats > 0) {
+                    for (let index = level.backSeats; index >= 1; index--) {
                         const cellId = level.id + '' + index;
                         if (this.cellsType[cellId] === undefined || this.cellsType[cellId] !== 'aisle') {
                             this.seatIds[cellId] = level.id + seatIndex;
