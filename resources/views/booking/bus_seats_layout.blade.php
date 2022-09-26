@@ -49,8 +49,8 @@
         flex: 1 1 0;
         border-right: 1px solid #333;
     }
-    .bus-seat-layout .columns-wrapper {
-        /*border-right: 1px solid #333;*/
+    .bus-seat-layout .cells-wrapper:first-child .cell-item {
+        border-top: 1px solid #333;
     }
     .bus-seat-layout .cells-wrapper {
         display: flex;
@@ -76,6 +76,15 @@
         color: #fff;
     }
 
+    .bus-seat-layout .back-seats-wrapper .cell-item {
+        flex: 1 1 0;
+        border-right: 1px solid #333;
+        border-bottom: 0;
+    }
+
+    .bus-seat-layout.view .has-back-seat .cells-wrapper:first-child .cell-item.aisle {
+        border-top: 1px solid #333 !important;
+    }
     .bus-seat-layout.view .cell-item {
         height: auto;
         min-height: 50px;
@@ -84,6 +93,7 @@
     .bus-seat-layout.view .cell-item.aisle {
         width: 80px;
         border-bottom: 0;
+        border-top: 0;
         flex: 0 0 auto;
         background-color: #fff;
     }

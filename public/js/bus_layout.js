@@ -115,8 +115,8 @@ createApp({
                         }
                     }
                 }
-                if (level.backSeats > 0) {
-                    for (let index = level.backSeats; index >= 1; index--) {
+                if (level.back_seats > 0) {
+                    for (let index = level.back_seats; index >= 1; index--) {
                         const cellId = level.id + '' + index;
                         if (this.cellsType[cellId] === undefined || this.cellsType[cellId] !== 'aisle') {
                             this.seatIds[cellId] = level.id + seatIndex;
@@ -132,7 +132,8 @@ createApp({
                 upper_rows: this.upperRows,
                 lower_rows: this.lowerRows,
                 columns: this.columns,
-                back_seats: this.backSeats,
+                upper_back_seats: this.upperBackSeats,
+                lower_back_seats: this.lowerBackSeats,
                 seat_ids: this.seatIds,
                 cells_type: this.cellsType
             }, function (res) {
