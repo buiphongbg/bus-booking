@@ -45,6 +45,15 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label class="control-label col-md-2" for="alert-email">{{ __('Email alert to') }}</label>
+                    <div class="col-md-3">
+                        <input type="text" id="alert-email" name="alert_email" class="form-control input-sm" value="{{ $settings['alert_email'] ?? '' }}">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="control-label col-md-2" for="free-booked-count-input">{{ __('Discount (Free ticket)') }}</label>
                     <div class="col-md-3">
                         <input type="number" min="0" step="1" id="free-booked-count-input" name="free_booked_count" class="form-control input-sm" value="{{ $settings['free_booked_count'] ?? '' }}">

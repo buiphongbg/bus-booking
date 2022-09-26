@@ -35,6 +35,7 @@ class TrustIPs
         }
         if (!empty($limitIPs)) {
             if (!in_array($requestIP, $limitIPs)) {
+                $this->settingService->addWatchListIp($requestIP);
                 return redirect(route('welcome'));
             }
         }
