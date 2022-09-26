@@ -555,3 +555,8 @@ function handleHolidayChanged(fromDate, toDate) {
     }
 }
 
+function printBookingForm() {
+    $('header, #page-sidebar, #filter-booking-form, footer, .list-bus-wrapper, #page-content h5, #nav-info').addClass('hide-print');
+    javascript:window.print();
+}
+

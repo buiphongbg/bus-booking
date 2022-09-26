@@ -38,11 +38,11 @@
             <div class="seat-info">
                 @if(!empty($order_detail->customer_book))
                     <span>{{ $order_detail->customer_book->customer->name }}</span>
-                    <span>{{ $order_detail->customer_book->customer->phone }}</span>
+                    <span>{{ $order_detail->customer_book->customer->phone }} ({{ $order_detail->short_status_text }})</span>
                     <span>{{ __('Note:') }}&nbsp;
                                     <span class="booked-seat-note"
                                           data-id="{{ $order_detail->id }}"
-                                          contenteditable="true">{{ $order_detail->note }}</span>
+                                          contenteditable="true">{{ !empty($order_detail->note) ? $order_detail->note : $order_detail->customer_book->note }}</span>
                                 </span>
                 @endif
             </div>

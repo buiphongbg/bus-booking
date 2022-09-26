@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $status_text
  * @property bool $can_change
  * @property string $sold_by
+ * @property string $short_status_text
  * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
@@ -134,5 +135,16 @@ class BusOrderDetail extends Model
         } else {
             return $this->last_booked_agent->name . ' -> ' . $this->create_agent->name;
         }
+    }
+
+    public function getShortStatusTextAttribute(): string
+    {
+        switch ($this->seat_status) {
+            case 'complete':
+                return 'B';
+            case 'confirm':
+                return 'R';
+        }
+        return '';
     }
 }
