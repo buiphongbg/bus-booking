@@ -1241,7 +1241,7 @@ class BookingService
 
     private function _getCodeCustomerBook(Route $bookedRoute, int $busRouteId, string $startDate): string
     {
-        $code = $bookedRoute->from_location->code . $bookedRoute->to_location->code .
+        $code = $bookedRoute->from_location->loc_id . $bookedRoute->to_location->loc_id .
             Carbon::parse($startDate)->format('dmY');
         $countKey = 'booked_count_' . $bookedRoute . '_' . $startDate;
         Cache::remember($countKey, 60*60*24*15, function () use ($busRouteId, $startDate) {
