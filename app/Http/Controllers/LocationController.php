@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\LocationUpdated;
 use App\Models\Location;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreLocationRequest;
@@ -31,7 +32,8 @@ class LocationController extends Controller
      */
     public function store(StoreLocationRequest $request): array
     {
-        Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
+        $location = Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
+        event(new LocationUpdated($location));
         return [
             'success' => true
         ];
@@ -67,6 +69,7 @@ class LocationController extends Controller
     public function update(UpdateLocationRequest $request, Location $location): array
     {
         $location->update($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
+        event(new LocationUpdated($location));
         return [
             'success' => true
         ];
@@ -79,6 +82,7 @@ class LocationController extends Controller
     public function destroy(Location $location): array
     {
         $location->delete();
+        event(new LocationUpdated($location));
         return [
             'success' => true
         ];
