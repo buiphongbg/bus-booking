@@ -79,6 +79,7 @@ function updateLocation(elm) {
                         $(this).closest('td').attr('data-value', $(this).val());
                     });
                     cancelEdit(elm);
+                    window.location.reload();
                 }
             }, error: function () {
 
