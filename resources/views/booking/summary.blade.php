@@ -64,7 +64,9 @@
                                 </div>
                             </div>
                             <!-- END Addresses -->
-                            @php($free_ticket = $order_details->where('price', 0)->where('seat_status', 'complete')->count())
+                            @php
+                                $free_ticket = $order_details->where('price', 0)->where('seat_status', 'complete')->count()
+                            @endphp
                             @if($free_ticket > 0)
                                 <div class="row">
                                     <div class="col-md-12 text-center">
@@ -87,10 +89,16 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php($changedValue = 0)
+                                        @php
+                                            $oldPrice = 0;
+                                            $newPrice = 0;
+                                        @endphp
                                         @foreach($order_details as $index => $order_detail)
                                             @if(!empty($order_detail->change_from))
-                                                @php($changedValue += $order_detail->change_from->price)
+                                                @php
+                                                    $oldPrice += $order_detail->change_from->price;
+                                                    $newPrice += $order_detail->price;
+                                                @endphp
                                                 <tr class="danger">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th>-</th>
@@ -121,12 +129,18 @@
                                                 </tr>
                                             @endif
                                         @endforeach
-                                        @php($summary_price = $order_details->sum('price') - $changedValue)
+                                        <tr class="underline">
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"><strong>{{ ($newPrice - $oldPrice) < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
+                                            <td>{{ number_format($newPrice - $oldPrice) }}</td>
+                                            <td></td>
+                                        </tr>
                                         <tr>
                                             <td></td>
                                             <td></td>
-                                            <td colspan="3"><strong>{{ $summary_price < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
-                                            <td>{{ number_format($order_details->sum('price') - $changedValue) }}</td>
+                                            <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
+                                            <td>{{ number_format($order_details->sum('price')) }}</td>
                                             <td></td>
                                         </tr>
                                     </tbody>

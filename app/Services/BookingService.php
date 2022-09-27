@@ -610,29 +610,34 @@ class BookingService
             /** @var ListBusOrder $old_bus_order */
             $old_bus_order = ListBusOrder::where('id', $old_bus_order_id)->lockForUpdate()->first();
 
-            // todo: check to remove old book detail?
-            //$old_customer_book_detail = $current_order_detail->customer_book;
             $old_status = $current_order_detail->seat_status;
             $current_order_detail->seat_status = 'cancelled';
 
-            /** @var CustomerBookDetail $new_customer_book_detail */
-            $new_customer_book_detail = CustomerBookDetail::create([
-                'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order->route_id, $bus_order->date_to_start),
-                'list_bus_order_id' => $bus_order->id,
-                'customer_id' => $current_order_detail->customer_book->customer_id,
-                'payment_method' => $current_order_detail->customer_book->payment_method,
-                'note' => $current_order_detail->customer_book->note,
-                'created_by' => $agent->id,
-                'score' => $current_order_detail->customer_book->customer->booked_count,
-                'bus_route_id' => $bus_order->route_id,
-                'date_to_start' => $bus_order->date_to_start,
-                'route_id' => $route_hour->route_id,
-                'time_to_start' => $route_hour->hour,
-                'status' => $old_status == 'complete' ? CustomerBookDetail::STATUS_BOOKED : 0
-            ]);
+            $customer_book_id = $current_order_detail->customer_book_id;
+            $booking_code = $current_order_detail->customer_book->code;
+
+            if ($bus_order->id != $old_bus_order_id || $route_hour->route_id != $current_order_detail->route_id || $route_hour->hour != $current_order_detail->time_to_start) {
+                /** @var CustomerBookDetail $new_customer_book_detail */
+                $new_customer_book_detail = CustomerBookDetail::create([
+                    'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order->route_id, $bus_order->date_to_start),
+                    'list_bus_order_id' => $bus_order->id,
+                    'customer_id' => $current_order_detail->customer_book->customer_id,
+                    'payment_method' => $current_order_detail->customer_book->payment_method,
+                    'note' => $current_order_detail->customer_book->note,
+                    'created_by' => $agent->id,
+                    'score' => $current_order_detail->customer_book->customer->booked_count,
+                    'bus_route_id' => $bus_order->route_id,
+                    'date_to_start' => $bus_order->date_to_start,
+                    'route_id' => $route_hour->route_id,
+                    'time_to_start' => $route_hour->hour,
+                    'status' => $old_status == 'complete' ? CustomerBookDetail::STATUS_BOOKED : 0
+                ]);
+                $customer_book_id = $new_customer_book_detail->id;
+                $booking_code = $new_customer_book_detail->code;
+            }
 
             $new_order_detail = BusOrderDetail::create([
-                'customer_book_id' => $new_customer_book_detail->id,
+                'customer_book_id' => $customer_book_id,
                 'bus_order_id' => $bus_order->id,
                 'route_id' => $route_hour->route_id,
                 'seat_id' => $request->seat_id,
@@ -694,7 +699,7 @@ class BookingService
             return [
                 'success' => true,
                 'status' => $last_status,
-                'booking_code' => $new_customer_book_detail->code
+                'booking_code' => $booking_code
             ];
         } catch (\Exception $exception) {
             Log::error('[ChangeDate] failed: ' . $exception->getMessage(), [
