@@ -1159,10 +1159,13 @@ class BookingService
     {
         $customer = $cancelledOrderDetail->customer_book->customer;
         $customer->refresh();
+        $cancelledOrderDetail->customer_book->update(['score' => $customer->booked_count]);
+
         Log::debug('[CancelFreeTicket] bus_order_detail #' . $cancelledOrderDetail->id, [
             'customer_booked_count' => $customer->booked_count,
             'last_reset_score' => $customer->last_reset_score
         ]);
+
         if ($customer->booked_count == $customer->last_reset_score) {
             if ($cancelledOrderDetail->price == 0) {
                 return [false, 0];
