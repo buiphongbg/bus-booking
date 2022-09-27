@@ -4,6 +4,7 @@
 namespace App\Services;
 
 
+use App\Jobs\SendIPWatchlistLimitMail;
 use App\Models\Location;
 use App\Models\Route;
 use App\Models\Setting;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 class SettingService
 {
     const ARRAY_KEYS = ['seat_color', 'floating_banner', 'only_book_from_locations', 'users_booking_from_location',
-        'limit_domains', 'limit_ips'];
+        'limit_domains', 'limit_ips', 'ip_watchlist'];
 
     public function getSetting(string $settingKey, $defaultValue = null)
     {
@@ -25,6 +26,27 @@ class SettingService
     {
         Cache::forget('settings');
         Cache::tags('from_locations')->flush();
+    }
+
+    public function addWatchListIp($ip)
+    {
+        $watchList = $this->getSetting('ip_watchlist', []);
+        $limit = $this->getSetting('ip_watchlist_limit', 100);
+        Log::debug('[Watchlist] ' . count($watchList), $watchList);
+        if (count($watchList) >= $limit) {
+            if (!Cache::has('ip_watchlist_warning')) {
+                Cache::add('ip_watchlist_warning', 1);
+                dispatch(new SendIPWatchlistLimitMail($this->getSetting('alert_email')));
+            }
+        } else {
+            array_unshift($watchList, $ip);
+            Setting::updateOrCreate([
+                'setting_key' => 'ip_watchlist'
+            ], [
+                'setting_value' => json_encode($watchList)
+            ]);
+            $this->clearCache();
+        }
     }
 
     private function _getAllSettings()

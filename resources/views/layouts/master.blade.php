@@ -222,6 +222,7 @@
         <script src="{{ asset('plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}"></script>
         <script src="{{ asset('uadmin/js/main.js') }}"></script>
         <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
+        <script src="{{ asset('plugins/notify.min.js') }}"></script>
         <script src="{{ asset('js/common.js?v=1.0.1') }}"></script>
         <script src="//{{ config('services.laravel_echo.host') }}/socket.io/socket.io.js"></script>
         <script type="text/javascript">
