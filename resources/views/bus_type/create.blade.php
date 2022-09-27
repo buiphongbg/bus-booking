@@ -40,6 +40,18 @@
 
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Status') }} (*)</label>
+                    <div class="col-md-3">
+                        <select name="status" class="form-control">
+                            <option value="1">{{ __('Active') }}</option>
+                            <option value="0">{{ __('Inactive') }}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
                 <div class="form-group form-actions">
                     <div class="col-md-10 col-md-offset-2">
                         <input type="submit" class="btn btn-success" value="{{ __('Create') }}">
