@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="order-item" id="booking-order-{{ $bus_order->code }}" data-midpoint-count="{{ $bus_order->route->midpoint_count }}" data-create-id="{{ $agent_id }}">
-            <a href="javascript:printBookingForm()" class="pull-right hide-print"><i class="fa fa-print"></i> {{ __('Print Form') }}</a>
+            <a href="javascript:printBookingForm()" class="pull-right hide-print fs-20"><i class="fa fa-print"></i> {{ __('Print Form') }}</a>
             <h3>Xe {{ $bus_order->bus_index }} ({{ $bus_order->route->from_location->name ?? '' }} - {{ $bus_order->route->to_location->name ?? '' }})</h3>
             <input type="hidden" name="bus_order_code" value="{{ $bus_order->code }}">
             @include('booking.seats_layout', compact('layout_config', 'booked_seats'))

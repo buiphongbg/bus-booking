@@ -28,6 +28,9 @@
 .pt-15 {
     padding-top: 15px !important;
 }
+.fs-20 {
+    font-size: 20px;
+}
 .d-inline {
     display: inline-block;
 }
