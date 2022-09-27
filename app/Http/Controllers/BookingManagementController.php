@@ -40,12 +40,9 @@ class BookingManagementController extends Controller
         $current_route = '';
         $limit_date = $this->bookingService->getLimitBookingDate();
         $from_locations = $this->bookingService->getFromLocations();
-        $from_location_ids = $this->bookingService->getLimitFromLocation();
+        $from_location_ids = $from_locations->pluck('id')->toArray();
         if (!empty($from_location_ids)) {
             $availableRoutes = $this->routeService->listByFromLocations($from_location_ids);
-            $from_locations = $from_locations->filter(function ($location) use ($from_location_ids) {
-                return $location->main == 0 || in_array($location->id, $from_location_ids);
-            });
         }
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);

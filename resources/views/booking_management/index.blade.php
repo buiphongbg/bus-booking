@@ -42,7 +42,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="control-label">Chọn nơi đến</label>
-                        <select id="to-select-chosen" name="to_id" class="form-control">
+                        <select id="to-select-chosen" name="to_id" class="form-control" data-id="{{ request('to_id') }}">
                             <option value="">{{ __('Chọn nơi đến') }}</option>
                         </select>
                     </div>
@@ -395,5 +395,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.5') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.6') }}"></script>
 @endpush
