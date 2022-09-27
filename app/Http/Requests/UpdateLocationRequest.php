@@ -4,6 +4,12 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Class UpdateLocationRequest
+ * @package App\Http\Requests
+ * @property int $loc_id
+ * @property int $main
+ */
 class UpdateLocationRequest extends FormRequest
 {
     /**

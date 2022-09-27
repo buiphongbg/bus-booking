@@ -84,5 +84,5 @@
 @stop
 @push('scripts')
     <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
-    <script src="{{ asset('js/locations.js?v=1.0.1') }}"></script>
+    <script src="{{ asset('js/locations.js?v=1.0.2') }}"></script>
 @endpush
