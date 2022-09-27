@@ -79,13 +79,17 @@
             <span style="width: 150px">Còn trống: <span class="fwb">{{ $bus_order->remaining_seats }}</span></span>
         </div>
     </div>
-    @php($booked_seats = $bus_order->available_order_details->groupBy('seat_id'))
-    @foreach($seats_layout as $index => $layout_info)
+    @php
+        $booked_seats = $bus_order->available_order_details->groupBy('seat_id');
+        $layout_config = $bus_order->bus_type->layout_config;
+        $i = 0;
+    @endphp
+    @foreach($layout_config['levels'] as $level)
         <div class="separator-item"></div>
         <table>
             <thead>
                 <tr>
-                    <th style="width: 100px">Ghế {{ $index }}</th>
+                    <th style="width: 100px">Ghế {{ $level['id'] }}</th>
                     <th style="width: 300px">Tên</th>
                     <th style="width: 150px">Số ĐT</th>
                     <th style="width: 300px">Code chặng</th>
@@ -93,12 +97,17 @@
                 </tr>
             </thead>
             <tbody>
-                @for($i = 1; $i <= $layout_info['total']; $i++)
-                    @php($seat_id = $index . $i)
+            @if(!empty($layout_config['back_seats']))
+                <div class="back-seats-wrapper">
+                @for($back_seat = 1; $back_seat <= $layout_config['back_seats']; $back_seat++)
+                    @php
+                        $id = $level['id'] . $back_seat;
+                        $seat_id = $layout_config['seat_ids'][$id] ?? '';
+                    @endphp
                     @if(isset($booked_seats[$seat_id]))
                         @foreach($booked_seats[$seat_id] as $order_detail)
                             <tr>
-                                <td class="text-center">{{ $i }}</td>
+                                <td class="text-center">{{ $seat_id }}</td>
                                 <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                                 <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
                                 <td>{{ $order_detail->route->name }}</td>
@@ -107,6 +116,26 @@
                         @endforeach
                     @endif
                 @endfor
+            @endif
+            @for($row = 1; $row <= $level['rows']; $row++)
+                @for($column = 1; $column <= $layout_config['columns']; $column++)
+                    @php
+                        $id = $level['id'] . $row . $column;
+                        $seat_id = $layout_config['seat_ids'][$id] ?? '';
+                    @endphp
+                    @if(isset($booked_seats[$seat_id]))
+                        @foreach($booked_seats[$seat_id] as $order_detail)
+                            <tr>
+                                <td class="text-center">{{ $seat_id }}</td>
+                                <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
+                                <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
+                                <td>{{ $order_detail->route->name }}</td>
+                                <td>{{ $order_detail->customer_book->note ?? '' }}</td>
+                            </tr>
+                        @endforeach
+                    @endif
+                @endfor
+            @endfor
             </tbody>
         </table>
     @endforeach

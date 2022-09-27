@@ -172,7 +172,7 @@
                                         <td></td>
                                         <td>{{ $orderDetail->seat_id }}</td>
                                         <td>{{ $routeService->getRouteName($orderDetail->route) }}</td>
-                                        <td>{{ $orderDetail->create_agent->name ?? '' }}</td>
+                                        <td>{{ $orderDetail->sold_by ?? '' }}</td>
                                         <td>{{ $orderDetail->seat_status == 'complete' ? ($orderDetail->price == 0 ? 'Free' : number_format($orderDetail->price)) : 0 }}</td>
                                         <td class="text-right"></td>
                                         <td></td>

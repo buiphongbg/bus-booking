@@ -30,33 +30,81 @@
     .col-md-4 {
         width: 33.33333333%;
     }
-    .seat-item {
-        border: 1px solid #ddd;
-        min-height: 50px;
-        padding: 5px;
-        position: relative;
-    }
-    .flex-row-seats {
-        display: flex;
-        flex-flow: row wrap;
-    }
-    .flex-row-seats .seat-item {
-        flex: 1;
-    }
     h4 {
         margin: 10px 0 5px;
     }
     .mb-10 {
         margin-bottom: 10px;
     }
-    .seat-item.disabled svg {
+    .bus-seat-layout .columns-wrapper {
+        margin-bottom: 20px;
+    }
+    .bus-seat-layout .back-seats-wrapper {
+        display: flex;
+        border: 1px solid #333;
+        border-bottom: 0;
+        border-right: 0;
+    }
+    .bus-seat-layout .back-seats-wrapper .cell-item {
+        flex: 1 1 0;
+        border-right: 1px solid #333;
+    }
+    .bus-seat-layout .cells-wrapper:first-child .cell-item {
+        border-top: 1px solid #333;
+    }
+    .bus-seat-layout .cells-wrapper {
+        display: flex;
+        border-left: 1px solid #333;
+    }
+    .bus-seat-layout .cell-item {
+        flex: 1 1 0;
+        height: 40px;
+        border: 1px solid #333;
+        border-top: 0;
+        border-left: 0;
+        padding: 5px;
+    }
+    .bus-seat-layout .cell-item.selected {
+        background-color: #C09853 !important;
+    }
+    .bus-seat-layout .cell-item.aisle {
+        background-color: #3c763d;
+        color: #fff;
+    }
+    .bus-seat-layout .cell-item.non-seat {
+        background-color: #9e9e9e;
+        color: #fff;
+    }
+
+    .bus-seat-layout .back-seats-wrapper .cell-item {
+        flex: 1 1 0;
+        border-right: 1px solid #333;
+        border-bottom: 0;
+    }
+
+    .bus-seat-layout.view .has-back-seat .cells-wrapper:first-child .cell-item.aisle {
+        border-top: 1px solid #333 !important;
+    }
+    .bus-seat-layout.view .cell-item {
+        height: auto;
+        min-height: 50px;
+        position: relative;
+    }
+    .bus-seat-layout.view .cell-item.aisle {
+        width: 80px;
+        border-bottom: 0;
+        border-top: 0;
+        flex: 0 0 auto;
+        background-color: #fff;
+    }
+    .bus-seat-layout.view .cell-item.non-seat svg {
         width: 100%;
         height: 100%;
         position: absolute;
         top: 0;
         left: 0;
     }
-    .seat-item.disabled svg line {
+    .bus-seat-layout.view .cell-item.non-seat svg line {
         stroke: rgb(255, 0, 0);
         stroke-width: 1;
     }
@@ -72,53 +120,7 @@
             </div>
         </div>
     </div>
-    @foreach($seats_layout as $floor => $seat_layouts)
-        @php $seat_index = $seat_layouts['total'] @endphp
-        <h4>Tầng {{ $seat_layouts['floor_index'] == 'up' ? ' trên ' : ' dưới ' }} {{ $floor }}</h4>
-        <div class="row mb-10">
-            @foreach($seat_layouts['columns'] as $column)
-                <div class="col-md-12">
-                    @for($row = 1; $row <= $column[1]; $row++)
-                        <div class="row">
-                            @if($column[0] == 3)
-                                @php $wrapper = '<div class="col-md-4">'; $end_wrapper = '</div>'; @endphp
-                            @else
-                                @php $wrapper = ''; $end_wrapper = '' @endphp
-                                <div class="col-md-12">
-                                    <div class="flex-row-seats">
-                                        @endif
-                                        @for($seat = 1; $seat <= $column[0]; $seat++)
-                                            @if(in_array($seat_index, $seat_layouts['disable']))
-                                                {!! $wrapper !!}
-                                                <div class="seat-item disabled">
-                                                    <svg>
-                                                        <line x1="0" y1="100%" x2="100%" y2="0" />
-                                                        <line x1="0" y1="0" x2="100%" y2="100%" />
-                                                    </svg>
-                                                </div>
-                                                {!! $end_wrapper !!}
-                                            @else
-                                                {!! $wrapper !!}
-                                                @php
-                                                    $cssClass = 'available';
-                                                @endphp
-                                                <div class="seat-item {{ $cssClass }}" data-id="{{ $floor . $seat_index }}">
-                                                    {{ $seat_index }}
-                                                </div>
-                                                {!! $end_wrapper !!}
-                                            @endif
-                                            @php $seat_index-- @endphp
-                                        @endfor
-                                        @if($column[0] != 3)
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                    @endfor
-                </div>
-            @endforeach
-        </div>
-    @endforeach
+    @include('booking.seats_layout', ['layout_config' => $bus_type->layout_config, 'booked_seats' => null])
     <div class="row">
         <div class="col-md-12">
             <div class="mb-10">

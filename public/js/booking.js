@@ -13,31 +13,13 @@ $(document).ready(function() {
 
     $('#filter-booking-form').submit(function () {
         if (this.checkValidity()) {
-            let agentCode = prompt('Mã nhân viên đặt vé:');
-            if (agentCode) {
-                $('#filter-booking-form [name=agent_code]').val(agentCode);
-                $('#filter-booking-form').waitMe();
-                $.post('/booking/create', $(this).serialize(), function (res) {
-                    $('#filter-booking-form').waitMe('hide');
-                    if (res.list_bus) {
-                        currentStartTime = $('#hour-select-choosen option:selected').text();
-                        initSubscriber(res.booking_code);
-                        $('#booking-seats-form').html(res.list_bus);
-                        $('#booking-seats-form .bus-order-item:first-child').trigger('click');
-                        checkCanMakeConfirm();
-                    } else {
-                        if (!res.success && res.message) {
-                            alert(res.message);
-                        }
-                    }
-                }).fail(function (error) {
-                    $('#filter-booking-form').waitMe('hide');
-                    if (error.status == 422) {
-                        alert(error.responseJSON.message);
-                    } else {
-                        alert('Có lỗi xảy ra, vui lòng thử lại sau');
-                    }
-                });
+            let agentCode = $('[name=agent_code]').val();
+            if (!agentCode) {
+                modalConfirmAgentCode(function (res, agentCode) {
+                    submitBookingForm(agentCode)
+                })
+            } else {
+                submitBookingForm(agentCode)
             }
             return false;
         } else {
@@ -106,6 +88,28 @@ $(document).ready(function() {
         loadSeatLayout($(this).data('code'), $(this).data('route-hour-id'));
     });
 
+    $(document).on('keydown', '.booked-seat-note', function (event) {
+        if (event.keyCode === 13) {
+            event.preventDefault();
+            if ($(this).text().length > 100) {
+                alert('Nội dung ghi chú không quá 100 ký tự. Ghi chú chưa được lưu!');
+            } else {
+                $(this).blur();
+                updateBookingNote(event.target);
+            }
+        } else {
+            if (event.which !== 8 && $(this).text().length >= 100) {
+                event.preventDefault();
+            }
+        }
+    });
+
+    $(document).on('keyup', '.booked-seat-note', function (event) {
+        if (event.which !== 8 && $(this).text().length >= 100) {
+            event.preventDefault();
+        }
+    });
+
     handleHolidayUpdate();
 });
 
@@ -119,6 +123,39 @@ $(window).scroll(function(e){
         $el.removeClass('fixed').css('width', 'auto');
     }
 });
+
+function submitBookingForm(agentCode) {
+    $('#filter-booking-form [name=agent_code]').val(agentCode);
+    $('#filter-booking-form').waitMe();
+    $.post('/booking/create', $('#filter-booking-form').serialize(), function (res) {
+        $('#filter-booking-form').waitMe('hide');
+        $('[name=agent_code]').val('');
+        if (res.list_bus) {
+            currentStartTime = $('#hour-select-choosen option:selected').text();
+            initSubscriber(res.booking_code);
+            $('#booking-seats-form').html(res.list_bus);
+            $('#booking-seats-form .bus-order-item:first-child').trigger('click');
+            checkCanMakeConfirm();
+
+            const preloadBusCode = $('[name=preload_bus_code]').val();
+            if (preloadBusCode) {
+                $('.bus-order-item[data-code="' + preloadBusCode + '"]').click();
+            }
+        } else {
+            if (!res.success && res.message) {
+                alert(res.message);
+            }
+        }
+    }).fail(function (error) {
+        $('[name=agent_code]').val('');
+        $('#filter-booking-form').waitMe('hide');
+        if (error.status == 422) {
+            alert(error.responseJSON.message);
+        } else {
+            alert('Có lỗi xảy ra, vui lòng thử lại sau');
+        }
+    });
+}
 
 function loadSeatLayout(bookingCode, routeHourId) {
     $.get('/booking/seat-layout', {
@@ -139,6 +176,15 @@ function loadSeatLayout(bookingCode, routeHourId) {
                 loadCustomerInfo(res.customer);
             }
             checkSeatInfo(res.booking_code);
+
+            var ce = document.querySelector('[contenteditable]')
+            if (ce) {
+                ce.addEventListener('paste', function (e) {
+                    e.preventDefault()
+                    var text = e.clipboardData.getData('text/plain')
+                    document.execCommand('insertText', false, text)
+                })
+            }
         } else {
             if (!res.success && res.message) {
                 alert(res.message);
@@ -160,7 +206,7 @@ function makeBooking(seatId, orderCode) {
     }, function (res) {
         formWrapper.waitMe('hide');
         if (res.success) {
-            updateSeatStatus(seatId, 'hold', res.id, orderCode, true);
+            updateSeatStatus(seatId, 'hold', res.id, orderCode, null, true);
             checkCanMakeConfirm();
         } else {
             alert(res.message);
@@ -234,7 +280,7 @@ function confirmBooking() {
     }
 }
 
-function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
+function updateSeatStatus(seatId, status, bookId, orderCode, seatInfo, isOwner) {
     let seatItem = $('#booking-order-' + orderCode + ' .seat-item[data-id="' + seatId + '"]');
     switch (status) {
         case 'complete':
@@ -260,6 +306,9 @@ function updateSeatStatus(seatId, status, bookId, orderCode, isOwner) {
             }
             break;
     }
+    if (seatInfo && seatInfo.customer_name) {
+        seatItem.find('.seat-info').html('<span>' + seatInfo.customer_name + '</span><span>' + seatInfo.customer_phone + '</span>');
+    }
     checkSeatInfo($('.order-item [name=bus_order_code]').val());
     checkCanMakeConfirm();
 }
@@ -269,8 +318,20 @@ function removeBookedSeat(bookId) {
     seatItem.attr('data-status', '').attr('data-book-id', '');
     seatItem.removeClass('booked-item hold complete confirm').addClass('available');
     seatItem.find('input').remove();
+    seatItem.find('.seat-info').html('');
     checkSeatInfo(seatItem.closest('.order-item').find('[name=bus_order_code]').val());
     checkCanMakeConfirm();
+}
+
+function updateBookingNote(noteElm) {
+    $.post('/booking/seat-note', {
+        book_id: $(noteElm).data('id'),
+        note: $(noteElm).html()
+    }, function (res) {
+        if (!res.success) {
+            alert(res.message);
+        }
+    });
 }
 
 function initSubscriber(bookingCode) {
@@ -279,7 +340,7 @@ function initSubscriber(bookingCode) {
         .listen('.booking.updated', (data) => {
             console.log('Booking updated.', data);
             if (data.start_time <= currentStartTime && (!data.end_time || data.end_time > currentStartTime)) {
-                updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code, false);
+                updateSeatStatus(data.seat_id, data.status, data.book_detail_id, data.order_code, data.seat_info,false);
             }
         })
         .listen('.booking.cancelled', (data) => {
@@ -394,6 +455,13 @@ function loadToLocations() {
                     value: element.id,
                     text : element.name
                 }));
+            }
+            $('#to-select-chosen').val($('#to-select-chosen').attr('data-id'));
+
+            if ($('[name=agent_code]').val()) {
+                setTimeout(function () {
+                    $('#filter-booking-form').submit();
+                }, 300);
             }
         });
     }

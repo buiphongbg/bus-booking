@@ -60,6 +60,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('customers', CustomerController::class);
 
     Route::middleware('role_or_permission:super-admin|bus-types')->group(function () {
+        Route::get('bus-types/draw/{id}', [BusTypeController::class, 'draw'])->name('bus-types.draw');
+        Route::post('bus-types/draw/{id}', [BusTypeController::class, 'updateLayout'])->name('bus-types.update_layout');
         Route::resource('bus-types', BusTypeController::class);
     });
 
@@ -124,6 +126,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/print-bus-layout/{bus_type}', [BookingController::class, 'printBusLayout'])->name('booking.print_bus_layout');
         Route::get('/print-bus-order/{bus_order}', [BookingController::class, 'printBusOrder'])->name('booking.print_bus_order');
         Route::post('/send-e-ticket', [BookingController::class, 'sendETicket'])->name('booking.send_e_ticket');
+        Route::post('/seat-note', [BookingController::class, 'updateSeatNote'])->name('booking.update_seat_note');
+        Route::post('/quick-load-form', [BookingController::class, 'quickLoadBookingForm'])->name('booking.quick_load_form');
     });
 
     Route::group([

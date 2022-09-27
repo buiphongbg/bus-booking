@@ -79,8 +79,23 @@
 - Book-44: update created_by for cancel free seat
 - Book-70: Add free status for booked seats
 - Book-58: update highlight selected items
-####V2.3.4 - 2022-09-18
+####V2.3.4 - 2022-09-20
 - Fix error auto-sync with reserved status
 - Fix error notify cancel has free ticket. Update agent_id for free ticket
 - Add total line for detail invoice
 - Update timer for location
+- BOOK-44: Update refund alert
+- BOOK-81: Update booked by for cancelled with free ticket
+- BOOK-77: View/Print Form - Not listing buses
+####V2.3.5 - 2022-09-19
+- BOOK-75: add detail booking info for booked seat in booking form
+####V2.3.6 - 2022-09-20
+- BOOK-80: update load booking form from booking detail
+- BOOK-74: update total line for invoice
+- BOOK-76: add agents name to invoice management
+- BOOK-83: add button Huy chon for form confirm change-date
+- BOOK-85: update title button "Doi Ve"
+- BOOK-75: remove html tags, check limit for seat's note
+- BOOK-44: cancel free ticket
+####V2.3.7 - 2022-09-21
+- BOOK-82: invoice for canceled seat

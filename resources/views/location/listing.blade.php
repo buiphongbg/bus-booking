@@ -17,6 +17,8 @@
                     <th>{{ __('Mã chặng') }}</th>
                     <th>{{ __('Main/Sub') }}</th>
                     <th>{{ __('Timer') }}</th>
+                    <th>{{ __('Phone 1') }}</th>
+                    <th>{{ __('Phone 2') }}</th>
                     <th>{{ __('Địa chỉ') }}</th>
                     <th class="cell-small"></th>
                 </tr>
@@ -42,6 +44,12 @@
                         <input name="timer" class="form-control timer"/>
                     </td>
                     <td>
+                        <input name="phone" class="form-control"/>
+                    </td>
+                    <td>
+                        <input name="phone_2" class="form-control"/>
+                    </td>
+                    <td>
                         <input type="text" name="address" class="form-control"/>
                     </td>
                     <td>
@@ -55,6 +63,8 @@
                         <td class="editable" data-name="code" data-value="{{ $location->code }}">{{ $location->code }}</td>
                         <td class="editable" data-name="main" data-value="{{ $location->main }}">{{ $location->main ? 'Main' : 'Sub' }}</td>
                         <td class="editable" data-name="timer" data-value="{{ $location->timer }}">{{ $location->timer }}</td>
+                        <td class="editable" data-name="phone" data-value="{{ $location->phone }}">{{ $location->phone }}</td>
+                        <td class="editable" data-name="phone_2" data-value="{{ $location->phone_2 }}">{{ $location->phone_2 }}</td>
                         <td class="editable" data-name="address" data-value="{{ $location->address }}">{{ $location->address }}</td>
                         <td class="text-center">
                             <div class="btn-group">
@@ -74,5 +84,5 @@
 @stop
 @push('scripts')
     <script src="{{ asset('plugins/inputmask/jquery.inputmask.min.js') }}"></script>
-    <script src="{{ asset('js/locations.js?v=1.0.1') }}"></script>
+    <script src="{{ asset('js/locations.js?v=1.0.2') }}"></script>
 @endpush

@@ -5,7 +5,9 @@ createApp({
             limitDomains: SETTINGS.limit_domains || [],
             limitIPs: SETTINGS.limit_ips || [],
             selectedDomains: [],
-            selectedIPs: []
+            selectedIPs: [],
+            watchlistIPs: SETTINGS.ip_watchlist,
+            selectedWatchlistKeys: []
         }
     },
     methods: {
@@ -96,6 +98,60 @@ createApp({
                     success: function(res) {
                         if (res.items) {
                             currentObj.limitDomains = res.items;
+                        }
+                    }
+                });
+            }
+        },
+        toggleSelectWatchlistIP(key) {
+            const index = this.selectedWatchlistKeys.indexOf(key);
+            if (index >= 0) {
+                this.selectedWatchlistKeys.splice(index, 1);
+            } else {
+                this.selectedWatchlistKeys.push(key);
+            }
+        },
+        updateWatchlistIpLimit() {
+            $.post('/settings/access-limit', {key: 'ip_watchlist_limit', value: $('[name=ip_watchlist_limit]').val()}, function (res) {
+                if (res.success) {
+                    $.notify('Cập nhật thành công!', 'success');
+                } else {
+                    $.notify(res.message, 'error');
+                }
+            })
+        },
+        removeWatchlistIp() {
+            const currentObj = this;
+            if (confirm('Xác nhận xóa?')) {
+                $.ajax({
+                    url: '/settings/access-limit',
+                    type: 'DELETE',
+                    data: {
+                        key: 'ip_watchlist',
+                        value: this.selectedWatchlistKeys
+                    },
+                    success: function(res) {
+                        if (res.items) {
+                            currentObj.selectedWatchlistKeys = [];
+                            currentObj.watchlistIPs = res.items;
+                        }
+                    }
+                });
+            }
+        },
+        removeAllWatchlistIp() {
+            const currentObj = this;
+            if (confirm('Xác nhận xóa?')) {
+                $.ajax({
+                    url: '/settings/access-limit',
+                    type: 'DELETE',
+                    data: {
+                        key: 'ip_watchlist',
+                        value: 'all'
+                    },
+                    success: function(res) {
+                        if (res.items) {
+                            currentObj.watchlistIPs = res.items;
                         }
                     }
                 });

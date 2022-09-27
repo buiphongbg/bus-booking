@@ -27,7 +27,7 @@
                                         @click="addLimitDomain($event)">{{ __('Add') }}</button>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row mb-10">
                             <div class="col-md-2 col-md-offset-2">{{ __('Domain list') }}</div>
                             <div class="col-md-4">
                                 <div class="list-item-wrapper">
@@ -42,10 +42,8 @@
                                 <button type="button" class="btn btn-danger btn-sm" @click="removeLimitDomain">{{ __('Remove') }}</button>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-6">
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-md-2 col-md-offset-2">
                                 <label class="control-label">{{ __('Enter IP') }}</label>
                             </div>
                             <div class="col-md-4">
@@ -57,7 +55,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-2">{{ __('IP list') }}</div>
+                            <div class="col-md-2 col-md-offset-2">{{ __('IP list') }}</div>
                             <div class="col-md-4">
                                 <div class="list-item-wrapper">
                                     <div class="selectable-item" v-for="(ip, key) in limitIPs"
@@ -72,6 +70,38 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-6">
+                        <div class="row mb-10">
+                            <div class="col-md-3">
+                                <label class="control-label">{{ __('Watchlist') }}</label>
+                            </div>
+                            <div class="col-md-1">
+                                <label class="control-label">{{ __('Limit') }}</label>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" name="ip_watchlist_limit" class="form-control" value="{{ $settings['ip_watchlist_limit'] ?? 100 }}"/>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-primary btn-sm"
+                                        @click="updateWatchlistIpLimit()">{{ __('Update') }}</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="list-item-wrapper">
+                                    <div class="selectable-item" v-for="(ip, key) in watchlistIPs"
+                                         v-bind:data-id="key"
+                                         :class="{selected: selectedWatchlistKeys.indexOf(key) >= 0}"
+                                         @click="toggleSelectWatchlistIP(key)"
+                                    >@{{ ip }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-danger btn-sm mb-10" @click="removeWatchlistIp">{{ __('Remove') }}</button>
+                                <button type="button" class="btn btn-danger btn-sm" @click="removeAllWatchlistIp">{{ __('Remove All') }}</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </form>
@@ -82,5 +112,5 @@
         const SETTINGS = JSON.parse(atob('{{ base64_encode(json_encode($settings)) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/setting_access_limit.js?v=1.0.0') }}"></script>
+    <script src="{{ asset('js/setting_access_limit.js?v=1.0.1') }}"></script>
 @endpush
