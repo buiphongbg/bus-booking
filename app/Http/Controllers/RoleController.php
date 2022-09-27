@@ -10,6 +10,12 @@ use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['role_or_permission:super-admin|roles.index'])->only('index');
+        $this->middleware(['role_or_permission:super-admin|roles.create'])->except('index');
+    }
+
     public function index(Request $request)
     {
         $roles = Role::with('users')->get();

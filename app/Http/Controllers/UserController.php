@@ -11,9 +11,14 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['role_or_permission:super-admin|users.index'])->only('index');
+        $this->middleware(['role_or_permission:super-admin|users.create'])->except('index');
+    }
+
     public function index()
     {
-
         $users = User::with('roles')->paginate(10);
         return view('user.listing', compact('users'));
     }

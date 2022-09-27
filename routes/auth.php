@@ -152,7 +152,7 @@ Route::middleware('auth')->group(function () {
 
     });
 
-    Route::group(['prefix' => 'reports'], function () {
+    Route::group(['prefix' => 'reports', 'middleware' => 'role_or_permission:super-admin|reports.index'], function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/list-bus-orders', [ReportController::class, 'getListBusOrder'])->name('reports.list_bus_orders');
     });
@@ -162,21 +162,29 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => 'settings'], function () {
-        Route::get('/', [SettingController::class, 'index'])->name('settings.index');
-        Route::post('/', [SettingController::class, 'update'])->name('settings.update');
-        Route::get('/restrictions', [SettingController::class, 'restrictions'])->name('settings.restrictions');
-        Route::post('/restrictions', [SettingController::class, 'updateRestriction'])->name('settings.update_restriction');
-        Route::post('/restrictions/item', [SettingController::class, 'addRestrictionItem'])->name('settings.update_restriction_item');
-        Route::delete('/restrictions/item', [SettingController::class, 'removeRestrictionItem'])->name('settings.remove_restriction_item');
-        Route::get('/access-limit', [SettingController::class, 'accessLimit'])->name('settings.access_limit');
-        Route::post('/access-limit', [SettingController::class, 'addLimitItem'])->name('settings.access_limit.add_item');
-        Route::delete('/access-limit', [SettingController::class, 'removeLimitItem'])->name('settings.access_limit.delete_item');
+        Route::group(['middleware' => 'role_or_permission:super-admin|settings.index'], function () {
+            Route::get('/', [SettingController::class, 'index'])->name('settings.index');
+            Route::post('/', [SettingController::class, 'update'])->name('settings.update');
+        });
+        Route::group(['middleware' => 'role_or_permission:super-admin|settings.restrictions'], function () {
+            Route::get('/restrictions', [SettingController::class, 'restrictions'])->name('settings.restrictions');
+            Route::post('/restrictions', [SettingController::class, 'updateRestriction'])->name('settings.update_restriction');
+            Route::post('/restrictions/item', [SettingController::class, 'addRestrictionItem'])->name('settings.update_restriction_item');
+            Route::delete('/restrictions/item', [SettingController::class, 'removeRestrictionItem'])->name('settings.remove_restriction_item');
+            Route::get('/access-limit', [SettingController::class, 'accessLimit'])->name('settings.access_limit');
+            Route::post('/access-limit', [SettingController::class, 'addLimitItem'])->name('settings.access_limit.add_item');
+            Route::delete('/access-limit', [SettingController::class, 'removeLimitItem'])->name('settings.access_limit.delete_item');
+        });
     });
 
-    Route::get('roles/permissions', [RoleController::class, 'rolePermissions'])->name('roles.permissions');
-    Route::post('roles/permissions', [RoleController::class, 'updateRolePermissions'])->name('roles.update_permissions');
+    Route::group(['middleware' => 'role_or_permission:super-admin|roles.permissions'], function () {
+        Route::get('roles/permissions', [RoleController::class, 'rolePermissions'])->name('roles.permissions');
+        Route::post('roles/permissions', [RoleController::class, 'updateRolePermissions'])->name('roles.update_permissions');
+    });
+
     Route::resource('roles', RoleController::class);
 
     Route::get('/agents/get-code', [AgentController::class, 'getCode'])->name('agents.get_code');
+
     Route::resource('agents', AgentController::class);
 });
