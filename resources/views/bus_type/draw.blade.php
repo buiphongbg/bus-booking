@@ -117,5 +117,5 @@
         const LAYOUT_CONFIG = JSON.parse(atob('{{ base64_encode(json_encode($bus_type->layout_config ?? [])) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/bus_layout.js?v=1.0.0') }}"></script>
+    <script src="{{ asset('js/bus_layout.js?v=1.0.1') }}"></script>
 @endpush
