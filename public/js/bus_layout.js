@@ -25,6 +25,12 @@ createApp({
         },
         lowerRows() {
             this.loadBusLevels();
+        },
+        upperBackSeats() {
+            this.loadBusLevels();
+        },
+        lowerBackSeats() {
+            this.loadBusLevels();
         }
     },
     methods: {

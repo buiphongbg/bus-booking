@@ -9,6 +9,7 @@ use App\Services\SettingService;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class SettingController extends Controller
 {
@@ -36,7 +37,7 @@ class SettingController extends Controller
     {
         $setting_keys = [
             'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner',
-            'allow_booking_time_ext'
+            'allow_booking_time_ext', 'alert_email'
         ];
         $date_keys = [
             'stop_earning_point_from'
@@ -172,10 +173,11 @@ class SettingController extends Controller
 
     public function accessLimit()
     {
-        $settings = Setting::whereIn('setting_key', ['limit_domains', 'limit_ips'])
+        $settings = Setting::whereIn('setting_key', ['limit_domains', 'limit_ips', 'ip_watchlist', 'ip_watchlist_limit'])
             ->pluck('setting_value', 'setting_key');
         $settings = $settings->map(function ($value) {
-            return array_values(json_decode($value, true));
+            $value = json_decode($value, true) ?? $value;
+            return is_array($value) ? array_values($value) : $value;
         })->toArray();
         return view('setting.access_limit', compact('settings'));
     }
@@ -197,6 +199,17 @@ class SettingController extends Controller
                     'success' => true,
                     'message' => ''
                 ];
+            case 'ip_watchlist_limit':
+                Setting::updateOrCreate([
+                    'setting_key' => $request->input('key')
+                ], [
+                    'setting_value' => $request->input('value')
+                ]);
+                $this->settingService->clearCache();
+                return [
+                    'success' => true,
+                    'message' => ''
+                ];
             default:
                 return [
                     'success' => false,
@@ -210,18 +223,50 @@ class SettingController extends Controller
         switch ($request->input('key')) {
             case 'limit_domains':
             case 'limit_ips':
-                $remove_value = $request->input('value');
-                if (!is_array($remove_value)) {
-                    $remove_value = [$remove_value];
-                }
                 $setting = $this->settingService->getSetting($request->input('key'), []);
-                $setting = array_values(array_diff($setting, $remove_value));
+                $remove_value = $request->input('value');
+                if ($remove_value !== 'all') {
+                    if (!is_array($remove_value)) {
+                        $remove_value = [$remove_value];
+                    }
+                    $setting = array_values(array_diff($setting, $remove_value));
+                } else {
+                    $setting = [];
+                }
+
                 Setting::updateOrCreate([
                     'setting_key' => $request->input('key')
                 ], [
                     'setting_value' => json_encode($setting)
                 ]);
                 $this->settingService->clearCache();
+
+                return [
+                    'success' => true,
+                    'message' => '',
+                    'items' => $setting
+                ];
+            case 'ip_watchlist':
+                $setting = $this->settingService->getSetting($request->input('key'), []);
+                $remove_keys = $request->input('value');
+                if ($remove_keys !== 'all') {
+                    if (!is_array($remove_keys)) {
+                        $remove_keys = [$remove_keys];
+                    }
+                    foreach ($remove_keys as $key) {
+                        unset($setting[$key]);
+                    }
+                    $setting = array_values($setting);
+                } else {
+                    $setting = [];
+                }
+                Setting::updateOrCreate([
+                    'setting_key' => $request->input('key')
+                ], [
+                    'setting_value' => json_encode($setting)
+                ]);
+                $this->settingService->clearCache();
+                Cache::forget('ip_watchlist_warning');
 
                 return [
                     'success' => true,
