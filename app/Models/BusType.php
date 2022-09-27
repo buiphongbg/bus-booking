@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $seat_quantity
  * @property int $status
  * @property array $layout_config
+ * @property string $status_text
  */
 class BusType extends Model
 {
@@ -38,5 +39,13 @@ class BusType extends Model
         }else{
             return "VIP";
         }
+    }
+
+    public function getStatusTextAttribute(): string
+    {
+        return match ($this->status) {
+            1 => 'Active',
+            0 => 'Inactive'
+        };
     }
 }
