@@ -118,7 +118,7 @@
                                                     <td>{{ $order_detail->time_to_start }}</td>
                                                 </tr>
                                             @else
-                                                <tr class="success">
+                                                <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th></th>
                                                     <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
