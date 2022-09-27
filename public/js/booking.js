@@ -178,11 +178,13 @@ function loadSeatLayout(bookingCode, routeHourId) {
             checkSeatInfo(res.booking_code);
 
             var ce = document.querySelector('[contenteditable]')
-            ce.addEventListener('paste', function (e) {
-                e.preventDefault()
-                var text = e.clipboardData.getData('text/plain')
-                document.execCommand('insertText', false, text)
-            })
+            if (ce) {
+                ce.addEventListener('paste', function (e) {
+                    e.preventDefault()
+                    var text = e.clipboardData.getData('text/plain')
+                    document.execCommand('insertText', false, text)
+                })
+            }
         } else {
             if (!res.success && res.message) {
                 alert(res.message);

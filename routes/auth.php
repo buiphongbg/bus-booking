@@ -57,6 +57,8 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('customers', CustomerController::class);
 
+    Route::get('bus-types/draw/{id}', [BusTypeController::class, 'draw'])->name('bus-types.draw');
+    Route::post('bus-types/draw/{id}', [BusTypeController::class, 'updateLayout'])->name('bus-types.update_layout');
     Route::resource('bus-types', BusTypeController::class);
 
     Route::resource('holidays', HolidayController::class);

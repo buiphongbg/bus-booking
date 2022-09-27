@@ -1221,6 +1221,14 @@ class BookingService
         });
     }
 
+    public function getBusLevel()
+    {
+        $levels = BusType::LEVELS;
+        return array_map(function ($title) {
+            return __($title);
+        }, $levels);
+    }
+
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
     {
         /** @var Route $prevRoute */

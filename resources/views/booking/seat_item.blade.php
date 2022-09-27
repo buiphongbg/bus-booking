@@ -1,0 +1,55 @@
+@php
+    $cell_type = !empty($layout_config['cells_type'][$id]) ? $layout_config['cells_type'][$id] : '';
+    $seat_id = $layout_config['seat_ids'][$id] ?? '';
+    $order_detail = !empty($booked_seats) ? $booked_seats->where('seat_id', $seat_id)->first() : null;
+    $class = $cell_type . ' seat-item';
+    if (!empty($order_detail)) {
+        $class .= ' ' . $order_detail->seat_status;
+        if ($order_detail->is_owner && $order_detail->seat_status == 'hold') {
+            $class .= ' booked-item';
+        }
+    } else {
+        $class .= ' available';
+    }
+    switch ($cell_type) {
+        case 'non-seat':
+            $class = 'seat-item disabled non-seat';
+            break;
+        case 'aisle':
+            $class = 'aisle';
+            break;
+    }
+@endphp
+<div class="cell-item {{ $class ?? '' }}"
+     data-id="{{ $seat_id }}"
+     data-status="{{ $order_detail->seat_status ?? '' }}"
+     @if(!empty($order_detail))
+         data-book-id="{{ $order_detail->id ?? '' }}"
+     @endif
+>
+    @if($cell_type == 'non-seat')
+        <svg>
+            <line x1="0" y1="100%" x2="100%" y2="0" />
+            <line x1="0" y1="0" x2="100%" y2="100%" />
+        </svg>
+    @elseif($cell_type != 'aisle')
+        <div class="seat-index">{{ $seat_id }}</div>
+        @if(!empty($order_detail))
+            <div class="seat-info">
+                @if(!empty($order_detail->customer_book))
+                    <span>{{ $order_detail->customer_book->customer->name }}</span>
+                    <span>{{ $order_detail->customer_book->customer->phone }}</span>
+                    <span>{{ __('Note:') }}&nbsp;
+                                    <span class="booked-seat-note"
+                                          data-id="{{ $order_detail->id }}"
+                                          contenteditable="true">{{ $order_detail->note }}</span>
+                                </span>
+                @endif
+            </div>
+            @if($order_detail->canConfirm())
+                <input type="hidden" name="book_ids[]" value="{{ $order_detail->id }}"/>
+            @endif
+        @endif
+        <div class="clearfix"></div>
+    @endif
+</div>
