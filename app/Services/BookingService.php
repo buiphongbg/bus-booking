@@ -1159,10 +1159,13 @@ class BookingService
     {
         $customer = $cancelledOrderDetail->customer_book->customer;
         $customer->refresh();
+        $cancelledOrderDetail->customer_book->update(['score' => $customer->booked_count]);
+
         Log::debug('[CancelFreeTicket] bus_order_detail #' . $cancelledOrderDetail->id, [
             'customer_booked_count' => $customer->booked_count,
             'last_reset_score' => $customer->last_reset_score
         ]);
+
         if ($customer->booked_count == $customer->last_reset_score) {
             if ($cancelledOrderDetail->price == 0) {
                 return [false, 0];
@@ -1216,6 +1219,14 @@ class BookingService
         return Cache::remember('bus_types', 10, function () {
             return BusType::all();
         });
+    }
+
+    public function getBusLevel()
+    {
+        $levels = BusType::LEVELS;
+        return array_map(function ($title) {
+            return __($title);
+        }, $levels);
     }
 
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array

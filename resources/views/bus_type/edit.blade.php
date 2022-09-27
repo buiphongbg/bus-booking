@@ -1,5 +1,5 @@
 @extends('layouts.master')
-
+@section('title', 'Bus Type')
 @section('content')
     <div id="page-content">
         <ul id="nav-info" class="clearfix">
@@ -41,8 +41,21 @@
 
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="bus-type-quantity">{{ __('Status') }} (*)</label>
+                    <div class="col-md-3">
+                        <select name="status" class="form-control">
+                            <option value="1">{{ __('Active') }}</option>
+                            <option value="0" @if($bus_type->status == 0) selected @endif>{{ __('Inactive') }}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
                 <div class="form-group form-actions">
                     <div class="col-md-10 col-md-offset-2">
+                        <a href="{{ route('bus-types.draw', $bus_type->id) }}" class="btn btn-primary">{{ __('Seat map builder') }}</a>
                         <input type="submit" class="btn btn-success" value="{{ __('Save changes') }}">
                     </div>
                 </div>
