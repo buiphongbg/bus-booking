@@ -4,6 +4,7 @@
 namespace App\Services;
 
 
+use App\Models\Agent;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
 use App\Models\CustomerStatistic;
@@ -157,6 +158,27 @@ class CustomerService
         }
 
         return false;
+    }
+
+    public function updateBookingActivity($bookDetails, Agent $agent)
+    {
+        /** @var CustomerBookDetail $customerBook */
+        $customerBook = $bookDetails->first()->customer_book;
+        if (!empty($customerBook)) {
+            $recentAct = match ($bookDetails->first()->seat_status) {
+                'complete' => 'booked',
+                'confirm' => 'reserved',
+                'cancelled' => 'cancelled',
+                default => '',
+            };
+            $customer = $customerBook->customer;
+            $customer->recent_seats = $bookDetails->count();
+            $customer->recent_order_at = Carbon::now()->toDateTimeString();
+            $customer->recent_route_id = $bookDetails->first()->route_id;
+            $customer->last_agent_id = $agent->id;
+            $customer->recent_act = $recentAct;
+            $customer->save();
+        }
     }
 
     public function earningPointEnable(): bool

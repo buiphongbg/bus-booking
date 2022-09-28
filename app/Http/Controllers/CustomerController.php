@@ -22,6 +22,10 @@ class CustomerController extends Controller
 
     public function index(Request $request)
     {
+        $orderItems = [
+            'recent_order_at|asc' => __('Recent Order Date (ASC)'),
+            'recent_order_at|desc' => __('Recent Order Date (DESC)')
+        ];
         $limit = $request->input('limit', 15);
         $filter = [];
         if (!empty($request->input('search_key'))) {
@@ -34,12 +38,16 @@ class CustomerController extends Controller
                 }]
             ];
         }
-        $customers = Customer::where($filter)->with(['statistic', 'statistic.last_book_detail',
+        $query = Customer::where($filter)->with(['statistic', 'statistic.last_book_detail',
             'statistic.last_book_detail.bus_order', 'statistic.last_book_detail.order_details',
-            'statistic.last_book_detail.available_order_details',
-            'statistic.last_book_detail.available_order_details.route'])
-            ->paginate($limit);
-        return view('customer.listing', compact('customers', 'limit'));
+            'statistic.last_book_detail.available_order_details', 'recent_route',
+            'statistic.last_book_detail.available_order_details.route']);
+        if (!empty($request->input('order_type'))) {
+            $orders = explode('|', $request->input('order_type'));
+            $query->orderBy($orders[0], $orders[1]);
+        }
+        $customers = $query->paginate($limit);
+        return view('customer.listing', compact('customers', 'limit', 'orderItems'));
     }
 
     public function create()

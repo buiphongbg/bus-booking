@@ -14,12 +14,31 @@
             <div class="row">
                 <div class="col-md-5 col-md-offset-3">
                     <form method="get">
-                        <div class="form-group">
-                            <div class="input-group">
-                                <input type="text" id="customer-search-box" class="form-control customer-search-box" placeholder="{{ __('Tìm kiếm ...') }}" name="search_key" value="{{ request('search_key') }}">
-                                <span class="input-group-btn">
-                                <button class="btn btn-default" type="submit"><i class="fa fa-search"></i></button>
-                            </span>
+                        <div class="row">
+                            <div class="col-md-7">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <input type="text" id="customer-search-box" class="form-control customer-search-box" placeholder="{{ __('Tìm kiếm ...') }}" name="search_key" value="{{ request('search_key') }}">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-default" type="submit"><i class="fa fa-search"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <select class="form-control" name="order_type">
+                                            <option value="">{{ __('Lựa chọn sắp xếp') }}</option>
+                                            @foreach($orderItems as $key => $title)
+                                                <option value="{{ $key }}" @if(request('order_type') == $key) selected @endif>{{ $title }}</option>
+                                            @endforeach
+                                        </select>
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-default" type="submit"><i class="fa fa-search"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -66,14 +85,10 @@
                         <td>{{ $customer->statistic->total_booked_count ?? 0 }}</td>
                         <td>{{ $customer->booked_count }}</td>
                         <td>{{ $customer->statistic->number_of_offers ?? 0 }}</td>
-                        <td>{{ $customer->statistic->last_order_time ?? '' }}</td>
-                        <td>{{ !empty($customer->statistic->last_book_detail) ? $customer->statistic->last_book_detail->order_details->count() : 0 }}</td>
-                        <td>
-                            @if(!empty($customer->statistic->last_book_detail->available_order_details) && $customer->statistic->last_book_detail->available_order_details->count() > 0)
-                                {{ $customer->statistic->last_book_detail->available_order_details->first()->route->name }}
-                            @endif
-                        </td>
-                        <td>{{ $customer->statistic->last_act ?? '' }}</td>
+                        <td>{{ $customer->recent_order_at ?? '' }}</td>
+                        <td>{{ $customer->recent_seats }}</td>
+                        <td>{{ $customer->recent_route->name ?? '' }}</td>
+                        <td>{{ $customer->recent_act_title }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('customers.edit', $customer) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

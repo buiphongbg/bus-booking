@@ -282,6 +282,7 @@ class BookingService
                             $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
                             [$has_free_ticket, $price_diff] = $this->cancelFreeTicketForScoreChange($order_detail, $agent);
                         }
+                        $this->customerService->updateBookingActivity(collect([$order_detail]), $agent);
                         CustomerLog::create([
                             'customer_id' => $order_detail->customer_book->customer_id,
                             'action' => 'cancel',
@@ -331,8 +332,10 @@ class BookingService
         Log::debug('[ConfirmBooking]', [
             'request' => $request->input()
         ]);
+        /** @var Agent $agent */
+        $agent = Agent::find(session('booking_agent_id'));
         $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
-        if ($order_details->where('created_by', '<>', session('booking_agent_id'))->count() > 0) {
+        if ($order_details->where('created_by', '<>', $agent->id)->count() > 0) {
             return [
                 'success' => false,
                 'message' => __('Invalid booking info')
@@ -406,7 +409,7 @@ class BookingService
                 $customer_book->status = CustomerBookDetail::STATUS_BOOKED;
             }
             $customer_book->note = $request->note;
-            $customer_book->created_by = session('booking_agent_id');
+            $customer_book->created_by = $agent->id;
             $customer_book->save();
 
             BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
@@ -432,6 +435,7 @@ class BookingService
                 }
                 $this->customerService->updateStatisticForBookingComplete($customer_book, $request->book_detail_ids);
             }
+            $this->customerService->updateBookingActivity($order_details, $agent);
 
             $customer = $customer_book->customer;
             $customer->refresh();
@@ -551,6 +555,7 @@ class BookingService
                 $order_detail->customer_book,
                 $order_details->pluck('id')->toArray()
             );
+            $this->customerService->updateBookingActivity($order_details, $agent);
 
             $customer->refresh();
             CustomerBookDetail::whereIn('code', $new_customer_book_codes)->update(['score' => $customer->booked_count]);
