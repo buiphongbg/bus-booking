@@ -41,7 +41,7 @@ class CustomerController extends Controller
         $query = Customer::where($filter)->with(['statistic', 'statistic.last_book_detail',
             'statistic.last_book_detail.bus_order', 'statistic.last_book_detail.order_details',
             'statistic.last_book_detail.available_order_details', 'recent_route',
-            'statistic.last_book_detail.available_order_details.route']);
+            'statistic.last_book_detail.available_order_details.route', 'last_agent']);
         if (!empty($request->input('order_type'))) {
             $orders = explode('|', $request->input('order_type'));
             $query->orderBy($orders[0], $orders[1]);
