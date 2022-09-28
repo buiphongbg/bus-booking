@@ -76,7 +76,6 @@
                             @endif
                             <!-- Product Table -->
                             <table class="table table-borderless table-hover">
-                                @if(request('type') == 'change')
                                     <thead>
                                         <tr>
                                             <th></th>
@@ -136,16 +135,24 @@
                                             <td>{{ number_format($newPrice - $oldPrice) }}</td>
                                             <td></td>
                                         </tr>
+                                        @if($customer_book->return_price > 0)
+                                            <tr class="underline text-danger">
+                                                <td></td>
+                                                <td></td>
+                                                <td colspan="3"><strong>{{ __('Hoàn trả') }}</strong></td>
+                                                <td>-{{ number_format($customer_book->return_price) }}</td>
+                                                <td></td>
+                                            </tr>
+                                        @endif
                                         <tr>
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
-                                            <td>{{ number_format($order_details->sum('price')) }}</td>
+                                            <td>{{ number_format($customer_book->total_price) }}</td>
                                             <td></td>
                                         </tr>
                                     </tbody>
-                                @else
-                                    <thead>
+                                    {{--<thead>
                                     <tr>
                                         <th></th>
                                         <th>{{ __('Tuyến') }}</th>
@@ -182,8 +189,7 @@
                                             <td>{{ number_format($total_value) }}</td>
                                             <td></td>
                                         </tr>
-                                    </tbody>
-                                @endif
+                                    </tbody>--}}
                             </table>
                             <div class="text-right invoice-buttons">
                                 <input type="hidden" name="email" value="{{ $customer->email }}"/>

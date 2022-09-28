@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $start_time
  * @property array $canceled_agents
  * @property array $canceled_seats
+ * @property float $total_price
+ * @property float $return_price
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
@@ -78,7 +80,7 @@ class CustomerBookDetail extends Model
         return $this->belongsTo(Agent::class, 'created_by');
     }
 
-    public function available_order_details()
+    public function available_order_details(): HasMany
     {
         return $this->order_details()->where('seat_status', '<>', 'cancelled');
     }
@@ -106,7 +108,7 @@ class CustomerBookDetail extends Model
         return $this->date_to_start . ' ' . $this->time_to_start;
     }
 
-    public function getBookingAgentsAttribute()
+    public function getBookingAgentsAttribute(): array
     {
         if (!empty($this->order_details)) {
             return array_unique($this->order_details->pluck('create_agent.name')->toArray());
@@ -123,12 +125,27 @@ class CustomerBookDetail extends Model
         return [];
     }
 
-    public function getCanceledSeatsAttribute()
+    public function getCanceledSeatsAttribute(): array
     {
         $canceledSeats = $this->order_details->where('seat_status', 'cancelled');
         if (!empty($canceledSeats) && $canceledSeats->count() > 0) {
             return array_filter($canceledSeats->pluck('seat_id')->toArray());
         }
         return [];
+    }
+
+    public function getTotalPriceAttribute()
+    {
+        return $this->order_details->sum(fn($order_detail) => $order_detail->seat_status == 'complete'
+            ? $order_detail->price : 0
+        );
+    }
+
+    public function getReturnPriceAttribute(): float
+    {
+        return $this->order_details->sum(
+            fn($order_detail) => $order_detail->seat_status === 'cancelled' && empty($order_detail->change_to_id)
+                ? $order_detail->price : 0
+        ) - $this->total_price;
     }
 }

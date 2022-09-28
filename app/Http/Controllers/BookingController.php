@@ -361,14 +361,15 @@ class BookingController extends Controller
     public function summary(Request $request)
     {
         [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
-        if ($request->input('type') == 'change') {
+        $change_seats = $order_details->whereNotNull('change_from')->count();
+        if (!empty($change_seats)) {
             $item_ids = $order_details->pluck('id')->toArray();
             $order_details = $order_details->filter(function ($order_detail) use ($item_ids) {
                 return $order_detail->change_to_id == 0 || !in_array($order_detail->change_to_id, $item_ids);
             });
         }
         return view('booking.summary', compact('bus_route', 'order_details', 'customer',
-            'customer_book'));
+            'customer_book', 'change_seats'));
     }
 
     public function sendETicket(Request $request): array
