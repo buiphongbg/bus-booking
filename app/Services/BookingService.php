@@ -275,6 +275,7 @@ class BookingService
                 } else {
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->cancelled_by = $agent->id;
+                    $order_detail->cancelled_at = Carbon::now()->toDateTimeString();
                     $order_detail->save();
 
                     if (!empty($order_detail->customer_book->customer)) {
@@ -292,14 +293,12 @@ class BookingService
 
                     event(new BookingCancelled($order_detail, $last_status));
 
-                    if (!empty($agent)) {
-                        AgentActionLog::create([
-                            'agent_id' => $agent->id,
-                            'route_id' => $order_detail->bus_order->route_id,
-                            'seat_id' => $order_detail->seat_id,
-                            'action' => 'cancel'
-                        ]);
-                    }
+                    AgentActionLog::create([
+                        'agent_id' => $agent->id,
+                        'route_id' => $order_detail->bus_order->route_id,
+                        'seat_id' => $order_detail->seat_id,
+                        'action' => 'cancel'
+                    ]);
                 }
                 $this->updateBusOrderStatistic($order_detail->bus_order_id);
                 DB::commit();
@@ -411,7 +410,8 @@ class BookingService
 
             BusOrderDetail::whereIn('id', $request->book_detail_ids)->update([
                 'customer_book_id' => $customer_book->id,
-                'seat_status' => $seat_status
+                'seat_status' => $seat_status,
+                'last_booked_at' => $seat_status == 'complete' ? Carbon::now()->toDateTimeString() : null
             ]);
 
             $order_details = BusOrderDetail::whereIn('id', $request->book_detail_ids)->get();
@@ -524,7 +524,8 @@ class BookingService
                         $order_detail->update([
                             'seat_status' => 'complete',
                             'customer_book_id' => $new_customer_book->id,
-                            'created_by' => $agent->id
+                            'created_by' => $agent->id,
+                            'last_booked_at' => Carbon::now()->toDateTimeString()
                         ]);
 
                         event(new BookingUpdated($order_detail, $last_status));
@@ -654,7 +655,8 @@ class BookingService
             $current_order_detail->update([
                 'seat_status' => 'cancelled',
                 'change_to_id' => $new_order_detail->id,
-                'cancelled_by' => $agent->id
+                'cancelled_by' => $agent->id,
+                'cancelled_at' => Carbon::now()->toDateTimeString()
             ]);
 
             event(new BookingUpdated($new_order_detail));
@@ -1191,6 +1193,7 @@ class BookingService
                 $latest_free_ticket->price = $latest_free_ticket->original_price;
                 $latest_free_ticket->last_booked_by = $latest_free_ticket->created_by;
                 $latest_free_ticket->created_by = $cancelledOrderDetail->created_by;
+                $latest_free_ticket->last_booked_at = Carbon::now()->toDateTimeString();
                 $latest_free_ticket->save();
                 return [true, floatval($latest_free_ticket->price - $cancelledOrderDetail->price)];
             }
