@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\LocationUpdated;
 use App\Models\Location;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreLocationRequest;
 use App\Http\Requests\UpdateLocationRequest;
+use Illuminate\Support\Facades\DB;
 
 class LocationController extends Controller
 {
     public function index()
     {
-        $locations = Location::paginate(15);
+        $locations = Location::orderBy('loc_id')->orderBy('main', 'desc')->orderBy('timer')->paginate(15);
         return view('location.listing', compact('locations'));
     }
 
@@ -31,7 +33,13 @@ class LocationController extends Controller
      */
     public function store(StoreLocationRequest $request): array
     {
-        Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
+        if ($request->main == 1 && Location::where('loc_id', $request->loc_id)->count() > 0) {
+            Location::where('loc_id', '>=', $request->loc_id)->update([
+                'loc_id' => DB::raw('loc_id + 1')
+            ]);
+        }
+        $location = Location::create($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
+        event(new LocationUpdated($location));
         return [
             'success' => true
         ];
@@ -66,7 +74,33 @@ class LocationController extends Controller
      */
     public function update(UpdateLocationRequest $request, Location $location): array
     {
+        if ($request->main == 1) {
+            if (Location::where('loc_id', $request->loc_id)->count() > 0) {
+                if ($location->loc_id != $request->loc_id) {
+                    if ($location->main == 1) {
+                        if ($request->loc_id > $location->loc_id) {
+                            Location::where('loc_id', '>', $location->loc_id)
+                                ->where('loc_id', '<=', $request->loc_id)
+                                ->update([
+                                    'loc_id' => DB::raw('loc_id - 1')
+                                ]);
+                        } else {
+                            Location::where('loc_id', '>=', $request->loc_id)
+                                ->where('loc_id', '<', $location->loc_id)
+                                ->update([
+                                    'loc_id' => DB::raw('loc_id + 1')
+                                ]);
+                        }
+                    } else {
+                        Location::where('loc_id', '>=', $request->loc_id)->update([
+                            'loc_id' => DB::raw('loc_id + 1')
+                        ]);
+                    }
+                }
+            }
+        }
         $location->update($request->only(['loc_id', 'name', 'code', 'main', 'address', 'timer', 'phone', 'phone_2']));
+        event(new LocationUpdated($location));
         return [
             'success' => true
         ];
@@ -79,6 +113,7 @@ class LocationController extends Controller
     public function destroy(Location $location): array
     {
         $location->delete();
+        event(new LocationUpdated($location));
         return [
             'success' => true
         ];

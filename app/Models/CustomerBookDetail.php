@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property array $canceled_seats
  * @property array $changed_seats
  * @property array $changed_agents
+ * @property float $total_price
+ * @property float $return_price
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
@@ -81,7 +83,7 @@ class CustomerBookDetail extends Model
         return $this->belongsTo(Agent::class, 'created_by');
     }
 
-    public function available_order_details()
+    public function available_order_details(): HasMany
     {
         return $this->order_details()->where('seat_status', '<>', 'cancelled');
     }
@@ -153,5 +155,20 @@ class CustomerBookDetail extends Model
             return array_unique($changedSeats->pluck('canceled_agent.name')->toArray());
         }
         return [];
+    }
+
+    public function getTotalPriceAttribute()
+    {
+        return $this->order_details->sum(fn($order_detail) => $order_detail->seat_status == 'complete'
+            ? $order_detail->price : 0
+        );
+    }
+
+    public function getReturnPriceAttribute(): float
+    {
+        return $this->order_details->sum(
+            fn($order_detail) => $order_detail->seat_status === 'cancelled' && empty($order_detail->change_to_id)
+                ? $order_detail->price : 0
+        ) - $this->total_price;
     }
 }

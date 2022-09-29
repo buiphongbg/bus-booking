@@ -103,7 +103,7 @@ class BookingController extends Controller
     public function create(Request $request)
     {
         $user = Auth::user();
-        $busTypes = BusType::all();
+        $busTypes = BusType::where('status', 1)->get();
         $from_locations = $this->bookingService->getFromLocations();
         $agents = Agent::all();
         $seat_colors = $this->settingService->getSetting('seat_color');
@@ -209,14 +209,6 @@ class BookingController extends Controller
                     ];
                 }
 
-                $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
-                if (empty($seats_layout)) {
-                    return [
-                        'success' => false,
-                        'message' => __('Lại xe không được hỗ trợ. Không tìm thấy danh sách ghế ngồi.')
-                    ];
-                }
-
                 return [
                     'list_bus' => View::make('booking.list_bus', compact('bus_orders', 'order_route_hours'))->render(),
                     'booking_code' => $bus_orders->first()->booking_code
@@ -239,11 +231,12 @@ class BookingController extends Controller
         /** @var ListBusOrder $bus_order */
         $bus_order = ListBusOrder::where('code', $request->booking_code)
             ->with('route', 'route.from_location', 'route.to_location')->first();
-        $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
+
+        $layout_config = $bus_order->bus_type->layout_config;
         $booked_seats = $this->bookingService->getBookedSeatsForOrder($bus_order, $request->route_hour_id);
         $agent_id = session('booking_agent_id');
         $view = View::make('booking.bus_seats_form', compact(
-            'seats_layout', 'bus_order', 'booked_seats', 'agent_id'));
+            'layout_config', 'bus_order', 'booked_seats', 'agent_id'));
 
         $current_booking_code = $this->_getCurrentBookingId($request->booking_code);
 
@@ -352,7 +345,7 @@ class BookingController extends Controller
         if (Str::length($note) > 100) {
             return [
                 'success' => false,
-                'message' => __('Ghi chú không được quá 100 ký tự')
+                'message' => __('Ghi chú không được quá 100 ký tự. Ghi chú chưa được lưu!')
             ];
         }
         BusOrderDetail::where('id', $request->book_id)->update([
@@ -368,8 +361,15 @@ class BookingController extends Controller
     public function summary(Request $request)
     {
         [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
+        $change_seats = $order_details->whereNotNull('change_from')->count();
+        if (!empty($change_seats)) {
+            $item_ids = $order_details->pluck('id')->toArray();
+            $order_details = $order_details->filter(function ($order_detail) use ($item_ids) {
+                return $order_detail->change_to_id == 0 || !in_array($order_detail->change_to_id, $item_ids);
+            });
+        }
         return view('booking.summary', compact('bus_route', 'order_details', 'customer',
-            'customer_book'));
+            'customer_book', 'change_seats'));
     }
 
     public function sendETicket(Request $request): array
@@ -557,16 +557,13 @@ class BookingController extends Controller
         $bus_order = ListBusOrder::with(['order_details', 'order_details.route', 'order_details.route.from_location',
             'order_details.route.to_location'])
             ->where('id', $bus_order)->first();
-        $seats_layout = $this->bookingService->getSeatsLayout($bus_order->bus_type);
-        return view('booking.bus_order', compact('bus_order', 'seats_layout'));
+        return view('booking.bus_order', compact('bus_order'));
     }
 
     public function printBusLayout(BusType $bus_type)
     {
-        $seats_layout = $this->bookingService->getSeatsLayout($bus_type);
-
         return view('booking.bus_seats_layout', compact(
-            'seats_layout'));
+            'bus_type'));
     }
 
     public function quickLoadBookingForm(Request $request)

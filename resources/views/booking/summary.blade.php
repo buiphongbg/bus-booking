@@ -64,7 +64,9 @@
                                 </div>
                             </div>
                             <!-- END Addresses -->
-                            @php($free_ticket = $order_details->where('price', 0)->where('seat_status', 'complete')->count())
+                            @php
+                                $free_ticket = $order_details->where('price', 0)->where('seat_status', 'complete')->count()
+                            @endphp
                             @if($free_ticket > 0)
                                 <div class="row">
                                     <div class="col-md-12 text-center">
@@ -74,7 +76,6 @@
                             @endif
                             <!-- Product Table -->
                             <table class="table table-borderless table-hover">
-                                @if(request('type') == 'change')
                                     <thead>
                                         <tr>
                                             <th></th>
@@ -87,10 +88,16 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php($changedValue = 0)
+                                        @php
+                                            $oldPrice = 0;
+                                            $newPrice = 0;
+                                        @endphp
                                         @foreach($order_details as $index => $order_detail)
                                             @if(!empty($order_detail->change_from))
-                                                @php($changedValue += $order_detail->change_from->price)
+                                                @php
+                                                    $oldPrice += $order_detail->change_from->price;
+                                                    $newPrice += $order_detail->price;
+                                                @endphp
                                                 <tr class="danger">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th>-</th>
@@ -110,7 +117,7 @@
                                                     <td>{{ $order_detail->time_to_start }}</td>
                                                 </tr>
                                             @else
-                                                <tr class="success">
+                                                <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th></th>
                                                     <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
@@ -121,55 +128,30 @@
                                                 </tr>
                                             @endif
                                         @endforeach
-                                        @php($summary_price = $order_details->sum('price') - $changedValue)
-                                        <tr>
+                                        <tr class="underline">
                                             <td></td>
                                             <td></td>
-                                            <td colspan="3"><strong>{{ $summary_price < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
-                                            <td>{{ number_format($order_details->sum('price') - $changedValue) }}</td>
+                                            <td colspan="3"><strong>{{ ($newPrice - $oldPrice) < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
+                                            <td>{{ number_format($newPrice - $oldPrice) }}</td>
                                             <td></td>
                                         </tr>
-                                    </tbody>
-                                @else
-                                    <thead>
-                                    <tr>
-                                        <th></th>
-                                        <th>{{ __('Tuyến') }}</th>
-                                        <th>{{ __('Số xe') }}</th>
-                                        <th>{{ __('Số ghế') }}</th>
-                                        <th>{{ __('Giá') }}</th>
-                                        <th>{{ __('Thời gian đón') }}</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($order_details as $index => $order_detail)
-                                            <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
-                                                <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
-                                                <td>{{ $order_detail->seat_id }}</td>
-                                                <td>{{ $order_detail->price > 0 ? ($order_detail->seat_status == 'cancelled' ? '-' : '') . number_format($order_detail->price) : 'Free' }}</td>
-                                                <td>{{ $order_detail->time_to_start }}</td>
-                                            </tr>
-                                        @endforeach
-                                        @php($return_value = $order_details->sum(fn($item) => $item->seat_status == 'cancelled' ? $item->price : 0))
-                                        @php($total_value = $order_details->sum(fn($item) => $item->seat_status == 'complete' ? $item->price : 0))
-                                        @if($return_value > 0)
+                                        @if($customer_book->return_price > 0)
                                             <tr class="underline text-danger">
                                                 <td></td>
+                                                <td></td>
                                                 <td colspan="3"><strong>{{ __('Hoàn trả') }}</strong></td>
-                                                <td>-{{ number_format($return_value) }}</td>
+                                                <td>-{{ number_format($customer_book->return_price) }}</td>
                                                 <td></td>
                                             </tr>
                                         @endif
                                         <tr>
                                             <td></td>
+                                            <td></td>
                                             <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
-                                            <td>{{ number_format($total_value) }}</td>
+                                            <td>{{ number_format($customer_book->total_price) }}</td>
                                             <td></td>
                                         </tr>
                                     </tbody>
-                                @endif
                             </table>
                             <div class="text-right invoice-buttons">
                                 <input type="hidden" name="email" value="{{ $customer->email }}"/>
