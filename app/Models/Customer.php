@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $recent_act
  * @property string $recent_act_title
  * @property CustomerStatistic $statistic
+ * @property Agent $last_agent
  */
 class Customer extends Model
 {
@@ -41,6 +42,11 @@ class Customer extends Model
     public function recent_route(): BelongsTo
     {
         return $this->belongsTo(Route::class, 'recent_route_id');
+    }
+
+    public function last_agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class, 'last_agent_id');
     }
 
     public function getRecentActTitleAttribute(): string

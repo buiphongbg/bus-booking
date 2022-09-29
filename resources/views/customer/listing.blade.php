@@ -67,6 +67,7 @@
                     <th>{{ __('Recent # of booked') }}</th>
                     <th>{{ __('Recent Trip') }}</th>
                     <th>{{ __('Recent Act') }}</th>
+                    <th>{{ __('Last Agent') }}</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
@@ -89,6 +90,7 @@
                         <td>{{ $customer->recent_seats }}</td>
                         <td>{{ $customer->recent_route->name ?? '' }}</td>
                         <td>{{ $customer->recent_act_title }}</td>
+                        <td>{{ $customer->last_agent->name ?? '' }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('customers.edit', $customer) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
