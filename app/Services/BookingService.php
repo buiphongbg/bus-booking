@@ -1068,7 +1068,12 @@ class BookingService
         if (!empty($users_booking_from_location) && in_array(Auth::id(), $users_booking_from_location)) {
             $from_location_ids = [Auth::user()->location_id];
         } elseif (!empty($only_book_from_locations)) {
-            if (in_array(Auth::user()->location_id, $only_book_from_locations)) {
+            $userLocationId = Auth::user()->location_id;
+            if (!empty(Auth::user()->location) && Auth::user()->location->main == 0) {
+                $userLocation = Location::where('main', 1)->where('loc_id', Auth::user()->location->loc_id)->first();
+                $userLocationId = $userLocation->id;
+            }
+            if (in_array($userLocationId, $only_book_from_locations)) {
                 $from_location_ids = [Auth::user()->location_id];
             }
         }
