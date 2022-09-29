@@ -1,5 +1,5 @@
 @extends('layouts.master')
-
+@section('title', 'Update user')
 @section('content')
     <div id="page-content">
         <ul id="nav-info" class="clearfix">
@@ -36,6 +36,41 @@
                     <label class="control-label col-md-2" for="user-email">{{ __('Email') }} (*)</label>
                     <div class="col-md-3">
                         <input type="text" id="user-email" name="email" class="form-control input-sm" value="{{ $user->email }}">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="user-password">{{ __('Password') }}</label>
+                    <div class="col-md-3">
+                        <input type="password" id="user-password" name="password" class="form-control input-sm">
+                    </div>
+                    <div class="col-md-4">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2">Status</label>
+                    <div class="col-md-4">
+                        <label class="radio-inline" for="example-radio-status1">
+                            <input type="radio" id="radio-status1" name="status" value="1" @if($user->status == 1) checked @endif> Active
+                        </label>
+                        <label class="radio-inline" for="example-radio-status2">
+                            <input type="radio" id="radio-status2" name="status" value="0" @if($user->status == 0) checked @endif> Inactive
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="user-email">{{ __('Locations') }} (*)</label>
+                    <div class="col-md-3">
+                        <select name="location_id" class="form-control select-select2">
+                            @if(!empty($locations))
+                                @foreach($locations as $key => $item)
+                                    <option value="{{ $key }}" @if($user->location_id == $key) selected @endif>{{ $item }}</option>
+                                @endforeach
+                            @endif
+                        </select>
                     </div>
                     <div class="col-md-7">
 
