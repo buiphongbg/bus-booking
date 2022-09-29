@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 
 use App\Models\Agent;
+use App\Models\Customer;
 use Illuminate\Http\Request;
 
 class MainController extends Controller
@@ -19,8 +20,10 @@ class MainController extends Controller
         return view('welcome');
     }
 
-    public function dashboard(){
-        return view('dashboard');
+    public function dashboard()
+    {
+        $totalCustomer = Customer::count();
+        return view('dashboard', compact('totalCustomer'));
     }
 
     public function booking(){
