@@ -243,4 +243,10 @@ tr.underline td {
     .cell-item.aisle {
         border-right: 1px solid #333;
     }
+    #bus-layout > .row > .col-md-8 {
+        width: 100%;
+    }
+    #booking-seats-form > .row > div {
+        width: 100%;
+    }
 }
