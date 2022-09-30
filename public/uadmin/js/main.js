@@ -107,25 +107,26 @@ var webApp = function() {
 
         if ($('.booking-datepicker').length > 0) {
             $('.booking-datepicker').each(function () {
-                if ($(this).attr('data-end-date')) {
-                    $(this).datepicker({
-                        endDate: dayjs($(this).attr('data-end-date'), "DD-MM-YYYY").toDate()
-                    }).on('changeDate', function(e) {
-                        const inputElm = $(e.target).find('input');
-                        // Create native event
-                        const event = new Event('change');
-                        // Dispatch the event on "native" element
-                        inputElm.get(0).dispatchEvent(event);
-                    });
-                } else {
-                    $(this).datepicker().on('changeDate', function(e) {
-                        const inputElm = $(e.target).find('input');
-                        // Create native event
-                        const event = new Event('change');
-                        // Dispatch the event on "native" element
-                        inputElm.get(0).dispatchEvent(event);
-                    });
-                }
+                const elm = $(this);
+                $(this).datepicker({
+                    startDate: elm.attr('data-date-min-date') ? dayjs($(this).attr('data-date-min-date'), "DD-MM-YYYY").toDate() : null,
+                    endDate: elm.attr('data-end-date') ? dayjs($(this).attr('data-end-date'), "DD-MM-YYYY").toDate() : null,
+                    beforeShowDay: function (date) {
+                        if (elm.attr('data-dates')) {
+                            const highlightDates = JSON.parse(atob(elm.attr('data-dates')));
+                            const calendarDate = date.toISOString().slice(0,10);
+                            if (highlightDates.indexOf(calendarDate) >= 0) {
+                                return {classes: 'highlight'};
+                            }
+                        }
+                    }
+                }).on('changeDate', function(e) {
+                    const inputElm = $(e.target).find('input');
+                    // Create native event
+                    const event = new Event('change');
+                    // Dispatch the event on "native" element
+                    inputElm.get(0).dispatchEvent(event);
+                });
             });
         }
     };

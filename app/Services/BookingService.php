@@ -1244,6 +1244,23 @@ class BookingService
         }, $levels);
     }
 
+    public function getHolidayDates(): array
+    {
+        $holidays = Holiday::where('start_date', '>=', Carbon::now()->toDateString())->get();
+        $dates = [];
+        /** @var Holiday $holiday */
+        foreach ($holidays as $holiday) {
+            $date = Carbon::parse($holiday->start_date);
+            while ($date->toDateString() <= $holiday->end_date) {
+                if (!in_array($date->toDateString(), $dates)) {
+                    $dates[] = $date->toDateString();
+                }
+                $date->addDay();
+            }
+        }
+        return $dates;
+    }
+
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
     {
         /** @var Route $prevRoute */
