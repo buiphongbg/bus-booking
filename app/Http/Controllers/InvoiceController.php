@@ -32,7 +32,7 @@ class InvoiceController extends Controller
 
         $query = CustomerBookDetail::with([
                 'bus_route', 'customer', 'order_details', 'route', 'order_details.canceled_agent',
-                'available_order_details', 'available_order_details.create_agent'
+                'order_details.create_agent'
             ])->whereNotNull('payment_method');
         if (!empty($request->input('search_key'))) {
             $search_key = '%' . $request->input('search_key') . '%';
