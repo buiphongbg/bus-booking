@@ -85,6 +85,8 @@
                                             <th>{{ __('Số ghế') }}</th>
                                             <th>{{ __('Giá') }}</th>
                                             <th>{{ __('Thời gian đón') }}</th>
+                                            <th>{{ __('By Agent') }}</th>
+                                            <th>{{ __('Time') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -106,6 +108,8 @@
                                                     <td>{{ $order_detail->change_from->seat_id }}</td>
                                                     <td>{{ number_format($order_detail->change_from->price) }}</td>
                                                     <td>{{ $order_detail->change_from->time_to_start }}</td>
+                                                    <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                    <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
                                                 <tr class="success">
                                                     <td></td>
@@ -115,6 +119,8 @@
                                                     <td>{{ $order_detail->seat_id }}</td>
                                                     <td>{{ number_format($order_detail->price) }}</td>
                                                     <td>{{ $order_detail->time_to_start }}</td>
+                                                    <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                    <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
                                             @else
                                                 <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
@@ -125,6 +131,8 @@
                                                     <td>{{ $order_detail->seat_id }}</td>
                                                     <td>{{ number_format($order_detail->price) }}</td>
                                                     <td>{{ $order_detail->time_to_start }}</td>
+                                                    <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                    <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
                                             @endif
                                         @endforeach
@@ -133,7 +141,7 @@
                                             <td></td>
                                             <td colspan="3"><strong>{{ ($newPrice - $oldPrice) < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
                                             <td>{{ number_format($newPrice - $oldPrice) }}</td>
-                                            <td></td>
+                                            <td colspan="3"></td>
                                         </tr>
                                         @if($customer_book->return_price > 0)
                                             <tr class="underline text-danger">
@@ -141,7 +149,7 @@
                                                 <td></td>
                                                 <td colspan="3"><strong>{{ __('Hoàn trả') }}</strong></td>
                                                 <td>-{{ number_format($customer_book->return_price) }}</td>
-                                                <td></td>
+                                                <td colspan="3"></td>
                                             </tr>
                                         @endif
                                         <tr>
@@ -149,7 +157,7 @@
                                             <td></td>
                                             <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
                                             <td>{{ number_format($customer_book->total_price) }}</td>
-                                            <td></td>
+                                            <td colspan="3"></td>
                                         </tr>
                                     </tbody>
                             </table>
