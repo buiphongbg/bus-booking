@@ -306,7 +306,7 @@ class BookingService
                 DB::commit();
                 return [
                     'success' => true,
-                    'invoice_code' => $order_detail->customer_book->code ?? '',
+                    'invoice_code' => $last_status == 'complete' ? ($order_detail->customer_book->code ?? '') : '',
                     'has_free_ticket' => $has_free_ticket ?? false,
                     'price_diff' => $price_diff ?? 0
                 ];
@@ -446,7 +446,9 @@ class BookingService
             DB::commit();
         } catch (\Exception $exception) {
             DB::rollBack();
-            Log::error('[ConfirmBooking] ' . $exception->getMessage(), $exception->getTrace());
+            Log::error('[ConfirmBooking] ' . $exception->getMessage(), [
+                'file' => $exception->getFile() . ':'  .$exception->getLine()
+            ]);
             return [
                 'success' => false,
                 'message' => __('Đã có lỗi xảy ra, vui lòng thử lại.')
