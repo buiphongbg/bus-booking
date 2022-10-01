@@ -226,6 +226,14 @@ tr.underline td {
     stroke-width: 1;
 }
 
+.datepicker .highlight {
+    background-color: #f0ad4e;
+    color: #fff !important;
+}
+.datepicker .day.active {
+    text-decoration: underline;
+}
+
 @media print {
     .row {
         margin-left: -15px;

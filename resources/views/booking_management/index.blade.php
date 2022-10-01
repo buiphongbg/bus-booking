@@ -278,7 +278,9 @@
                                         <div class="input-group date booking-datepicker"
                                              data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
                                              data-date-format="dd-mm-yyyy"
+                                             data-date-min-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
                                              data-end-date="{{ !empty($limit_date) ? format_date('d-m-Y', $limit_date) : '' }}"
+                                             data-dates="{{ base64_encode(json_encode($holidays)) }}"
                                         >
                                             <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control"
                                                    @change="getListRouteHours"
