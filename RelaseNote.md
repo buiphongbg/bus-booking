@@ -99,3 +99,13 @@
 - BOOK-44: cancel free ticket
 ####V2.3.7 - 2022-09-21
 - BOOK-82: invoice for canceled seat
+####V2.3.8 - 2022-10-01
+- BOOK-73: update highlight date for booking calendar
+- BOOK-90: Update css print booking form
+- BOOK-92: update edit user
+- BOOK-97: fix error calc total vip score
+- BOOK-84: remove debug log
+- BOOK-94: cleanup dashboard
+- BOOK-55: update border color for booked seats
+- BOOK-96: add agent info to invoice
+- BOOK-76: Add cancelled info

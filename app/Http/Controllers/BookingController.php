@@ -109,6 +109,7 @@ class BookingController extends Controller
         $seat_colors = $this->settingService->getSetting('seat_color');
         $floating_banner = $this->settingService->getSetting('floating_banner');
         $limit_date = $this->bookingService->getLimitBookingDate();
+        $holidays = $this->bookingService->getHolidayDates();
 
         $preload_data = [
             'from_id' => 0,
@@ -140,7 +141,7 @@ class BookingController extends Controller
         }
 
         return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents',
-            'seat_colors', 'floating_banner', 'limit_date', 'preload_data', 'route_hours'));
+            'seat_colors', 'floating_banner', 'limit_date', 'preload_data', 'route_hours', 'holidays'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array

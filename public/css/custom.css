@@ -178,6 +178,9 @@ tr.underline td {
     border-left: 0;
     padding: 5px;
 }
+.bus-seat-layout .cell-item.white-border {
+    border-color: #fff;
+}
 .bus-seat-layout .cell-item input {
     border: none;
 }
@@ -223,6 +226,14 @@ tr.underline td {
     stroke-width: 1;
 }
 
+.datepicker .highlight {
+    background-color: #f0ad4e;
+    color: #fff !important;
+}
+.datepicker .day.active {
+    text-decoration: underline;
+}
+
 @media print {
     .row {
         margin-left: -15px;
@@ -242,5 +253,11 @@ tr.underline td {
     }
     .cell-item.aisle {
         border-right: 1px solid #333;
+    }
+    #bus-layout > .row > .col-md-8 {
+        width: 100%;
+    }
+    #booking-seats-form > .row > div {
+        width: 100%;
     }
 }
