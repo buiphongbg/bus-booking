@@ -176,6 +176,7 @@ function loadSeatLayout(bookingCode, routeHourId) {
                 loadCustomerInfo(res.customer);
             }
             checkSeatInfo(res.booking_code);
+            checkStyleBookedSeats();
 
             var ce = document.querySelector('[contenteditable]')
             if (ce) {
@@ -311,6 +312,7 @@ function updateSeatStatus(seatId, status, bookId, orderCode, seatInfo, isOwner) 
     }
     checkSeatInfo($('.order-item [name=bus_order_code]').val());
     checkCanMakeConfirm();
+    checkStyleBookedSeats();
 }
 
 function removeBookedSeat(bookId) {
@@ -555,6 +557,13 @@ function handleHolidayChanged(fromDate, toDate) {
     }
 }
 
+function checkStyleBookedSeats() {
+    $('.seat-item.complete').each(function () {
+        if ($(this).next().hasClass('complete')) {
+            $(this).addClass('white-border');
+        }
+    });
+}
 function printBookingForm() {
     $('header, #page-sidebar, #filter-booking-form, footer, .list-bus-wrapper, #page-content h5, #nav-info').addClass('hide-print');
     javascript:window.print();

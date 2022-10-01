@@ -178,6 +178,9 @@ tr.underline td {
     border-left: 0;
     padding: 5px;
 }
+.bus-seat-layout .cell-item.white-border {
+    border-color: #fff;
+}
 .bus-seat-layout .cell-item input {
     border: none;
 }
