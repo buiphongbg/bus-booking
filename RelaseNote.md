@@ -109,3 +109,11 @@
 - BOOK-55: update border color for booked seats
 - BOOK-96: add agent info to invoice
 - BOOK-76: Add cancelled info
+####V2.3.9 - 2022-10-03
+- BOOK-96: add so-xe to invoice
+- BOOK-90: update stylesheet for print
+- BOOK-80: fix error get route-hours for quick load
+- BOOK-28: update seat item html structure
+- BOOK-98: fix error create customer book's code
+- BOOK-94: update dashboard
+- BOOK-73: update highlight date for booking calendar
