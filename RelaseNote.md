@@ -115,5 +115,4 @@
 - BOOK-80: fix error get route-hours for quick load
 - BOOK-28: update seat item html structure
 - BOOK-98: fix error create customer book's code
-- BOOK-94: update dashboard
 - BOOK-73: update highlight date for booking calendar
