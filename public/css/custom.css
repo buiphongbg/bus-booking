@@ -249,4 +249,11 @@ tr.underline td {
     #booking-seats-form > .row > div {
         width: 100%;
     }
+    #page-content {
+        border: none !important;
+        margin: 0 !important;
+    }
+    #page-sidebar {
+        display: none !important;
+    }
 }
