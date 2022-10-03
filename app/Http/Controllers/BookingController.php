@@ -136,8 +136,12 @@ class BookingController extends Controller
                 'bus_code' => $booking_detail->bus_order->code
             ];
 
-            $route_hours = $this->routeService->getRouteHoursByRoute($booking_detail->route_id,
-                $booking_detail->bus_order->bus_type_id, $booking_detail->bus_order->date_to_start);
+            $route_hours = $this->routeService->getRouteHours(
+                $booking_detail->route->from,
+                $booking_detail->route->to,
+                $booking_detail->bus_order->bus_type_id,
+                $booking_detail->bus_order->date_to_start
+            );
         }
 
         return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents',
