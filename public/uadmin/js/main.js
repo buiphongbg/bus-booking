@@ -109,12 +109,13 @@ var webApp = function() {
             $('.booking-datepicker').each(function () {
                 const elm = $(this);
                 $(this).datepicker({
+                    todayHighlight: true,
                     startDate: elm.attr('data-date-min-date') ? dayjs($(this).attr('data-date-min-date'), "DD-MM-YYYY").toDate() : null,
                     endDate: elm.attr('data-end-date') ? dayjs($(this).attr('data-end-date'), "DD-MM-YYYY").toDate() : null,
                     beforeShowDay: function (date) {
                         if (elm.attr('data-dates')) {
                             const highlightDates = JSON.parse(atob(elm.attr('data-dates')));
-                            const calendarDate = date.toISOString().slice(0,10);
+                            const calendarDate = moment(date).format('YYYY-MM-DD');
                             if (highlightDates.indexOf(calendarDate) >= 0) {
                                 return {classes: 'highlight'};
                             }

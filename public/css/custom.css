@@ -223,12 +223,13 @@ tr.underline td {
     stroke-width: 1;
 }
 
-.datepicker .highlight {
-    background-color: #f0ad4e;
-    color: #fff !important;
-}
-.datepicker .day.active {
+.datepicker .day.today {
     text-decoration: underline;
+    background-color: #91b9fa !important;
+}
+.datepicker .highlight, .datepicker .today.highlight {
+    background-color: #f0ad4e !important;
+    color: #fff !important;
 }
 
 @media print {
