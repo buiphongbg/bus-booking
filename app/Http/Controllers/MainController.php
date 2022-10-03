@@ -6,7 +6,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Agent;
 use App\Models\Customer;
+use App\Models\ListBusOrder;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
+use JetBrains\PhpStorm\ArrayShape;
 
 class MainController extends Controller
 {
@@ -45,6 +49,23 @@ class MainController extends Controller
         return [
             'success' => false,
             'message' => __('Incorrect code')
+        ];
+    }
+
+    #[ArrayShape(['view_content' => "string"])]
+    public function bookingStatistic(Request $request): array
+    {
+        $filterDate = $request->input('date');
+        if (empty($filterDate)) {
+            $filterDate = Carbon::now()->toDateString();
+        } else {
+            $filterDate = Carbon::createFromFormat('d-m-Y', $filterDate)->toDateString();
+        }
+
+        $busOrders = ListBusOrder::with(['bus_type', 'routeHour', 'route'])->where('date_to_start', $filterDate)->get();
+        $view = View::make('report.booking_statistic', compact('busOrders'));
+        return [
+            'view_content' => $view->render()
         ];
     }
 }
