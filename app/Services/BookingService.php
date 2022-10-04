@@ -1293,8 +1293,8 @@ class BookingService
         $code = $bookedRoute->from_location->loc_id . $bookedRoute->to_location->loc_id .
             Carbon::parse($startDate)->format('dmY');
         $countKey = 'booked_count_' . $bookedRoute->id . '_' . $startDate;
-        Cache::remember($countKey, 60*60*24*15, function () use ($busRouteId, $startDate) {
-            return CustomerBookDetail::where('bus_route_id', $busRouteId)
+        Cache::remember($countKey, 60*60*24*15, function () use ($bookedRoute, $startDate) {
+            return CustomerBookDetail::where('route_id', $bookedRoute->id)
                 ->where('date_to_start', $startDate)
                 ->where('status', '<>', 0)
                 ->count();
