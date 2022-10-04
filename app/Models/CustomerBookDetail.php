@@ -169,6 +169,6 @@ class CustomerBookDetail extends Model
         return $this->order_details->sum(
             fn($order_detail) => $order_detail->seat_status === 'cancelled' && empty($order_detail->change_to_id)
                 ? $order_detail->price : 0
-        ) - $this->total_price;
+        );
     }
 }
