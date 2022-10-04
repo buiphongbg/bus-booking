@@ -116,3 +116,9 @@
 - BOOK-28: update seat item html structure
 - BOOK-98: fix error create customer book's code
 - BOOK-73: update highlight date for booking calendar
+####V2.3.10 - 2022-10-04
+- BOOK-100: fix error print bus form, missing for backseats
+- BOOK-43: update restriction sub-location
+- BOOK-101: show return value for invoice
+- BOOK-99: fix error create customer with duplicate vip code
+- BOOK-98: fix error generate invoice number
