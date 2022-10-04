@@ -189,7 +189,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="control-label">Mã VIP</label>
-                                            <input type="text" class="form-control" name="vip_number"/>
+                                            <input type="text" class="form-control" name="vip_number" readonly/>
                                         </div>
                                     </div>
                                 </div>
@@ -278,5 +278,5 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.2.5') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.2.6') }}"></script>
 @endpush

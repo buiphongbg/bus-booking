@@ -78,7 +78,12 @@ $(document).ready(function() {
             }
         },
         onSearchComplete: function (query, suggestions) {
-
+            if (suggestions.length !== 1 || (suggestions.length === 1 && suggestions[0].data !== $('#modal-confirm-booking [name=phone]').val())) {
+                $('#modal-confirm-booking [name=email]').val('');
+                $('#modal-confirm-booking [name=vip_number]').val('');
+                $('#modal-confirm-booking [name=name]').val('');
+                $('#modal-confirm-booking [name=alt_phone]').val('');
+            }
         }
     });
 

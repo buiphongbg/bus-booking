@@ -351,6 +351,7 @@ class BookingService
             $customer = Customer::where('phone', $request->customer_info['phone'])->first();
             if (empty($customer)) {
                 $customer = new Customer($request->customer_info);
+                $customer->vip_number = null;
                 $customer->save();
                 $this->customerService->updateCustomerVipNumber($customer);
             } else {
