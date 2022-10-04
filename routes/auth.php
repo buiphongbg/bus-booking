@@ -132,6 +132,7 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => 'reports'], function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/list-bus-orders', [ReportController::class, 'getListBusOrder'])->name('reports.list_bus_orders');
+        Route::get('/by-agents', [ReportController::class, 'reportByAgent'])->name('reports.by_agents');
     });
 
     Route::group(['prefix' => 'invoices'], function () {

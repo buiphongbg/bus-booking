@@ -12,6 +12,7 @@ use App\Models\RouteHour;
 use App\Services\BookingService;
 use App\Services\ReportService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
@@ -69,5 +70,24 @@ class ReportController extends Controller
             }
         }
         return [];
+    }
+
+    public function reportByAgent(Request $request)
+    {
+        $agents = Agent::pluck('name', 'id');
+
+        $orderDetails = $this->reportService->getListOrderDetail(new ReportFilterRequest([
+            'agent_id' => $request->input('agent_id', 0),
+            'start_date' => $request->input('start_date'),
+            'statuses' => ['complete', 'cancelled']
+        ]));
+        $reportData = $orderDetails->groupBy('bus_order.route_id');
+        $reportData = $reportData->map(function($orderDetails) {
+            return $orderDetails->groupBy('bus_order.start_time')->map(function ($orderDetails) {
+                return $orderDetails->groupBy('bus_order_id');
+            });
+        });
+
+        return view('report.by_agent', compact('agents', 'reportData'));
     }
 }
