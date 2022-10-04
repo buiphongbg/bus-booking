@@ -97,9 +97,9 @@
                 </tr>
             </thead>
             <tbody>
-            @if(!empty($layout_config['back_seats']))
+            @if(!empty($level['back_seats']))
                 <div class="back-seats-wrapper">
-                @for($back_seat = 1; $back_seat <= $layout_config['back_seats']; $back_seat++)
+                @for($back_seat = 1; $back_seat <= $level['back_seats']; $back_seat++)
                     @php
                         $id = $level['id'] . $back_seat;
                         $seat_id = $layout_config['seat_ids'][$id] ?? '';
