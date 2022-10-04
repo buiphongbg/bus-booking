@@ -992,16 +992,14 @@ class BookingService
             if (!empty($from_location_ids)) {
                 $locations = Location::select('id', 'name', 'code', 'loc_id', 'main')
                                         ->whereIn('id', $from_location_ids)
-                                        //->where('main', true)
                                         ->with('sub_locations', function ($query) {
                                             $query->where('main', 0);
                                         })->get();
-
                 $from_locations = [];
                 /** @var Location $location */
                 foreach ($locations as $location) {
                     $from_locations[] = $location;
-                    if (!empty($location->sub_locations) && count($location->sub_locations) > 0) {
+                    if ($location->main == 1 && !empty($location->sub_locations) && count($location->sub_locations) > 0) {
                         foreach ($location->sub_locations as $sub_location) {
                             if (!in_array($sub_location->id, $from_location_ids)) {
                                 $from_locations[] = $sub_location;
@@ -1063,13 +1061,15 @@ class BookingService
         if (!empty($users_booking_from_location) && in_array(Auth::id(), $users_booking_from_location)) {
             $from_location_ids = [Auth::user()->location_id];
         } elseif (!empty($only_book_from_locations)) {
-            $userLocationId = Auth::user()->location_id;
-            if (!empty(Auth::user()->location) && Auth::user()->location->main == 0) {
-                $userLocation = Location::where('main', 1)->where('loc_id', Auth::user()->location->loc_id)->first();
-                $userLocationId = $userLocation->id;
-            }
-            if (in_array($userLocationId, $only_book_from_locations)) {
+            if (in_array(Auth::user()->location_id, $only_book_from_locations)) {
                 $from_location_ids = [Auth::user()->location_id];
+            } else {
+                if (!empty(Auth::user()->location) && Auth::user()->location->main == 0) {
+                    $userLocation = Location::where('main', 1)->where('loc_id', Auth::user()->location->loc_id)->first();
+                    if (in_array($userLocation->id, $only_book_from_locations)) {
+                        $from_location_ids = [$userLocation->id];
+                    }
+                }
             }
         }
         return $from_location_ids ?? [];
