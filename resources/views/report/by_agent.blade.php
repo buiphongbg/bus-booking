@@ -47,6 +47,30 @@
                 </div>
             </div>
         </form>
+        <div class="row">
+            <div class="col-md-5 col-sm-12">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                    <tr>
+                        <th>{{ __('Report Date') }}</th>
+                        <th>{{ __('Agent ID') }}</th>
+                        <th>{{ __('Agent Name') }}</th>
+                        <th>{{ __('First act') }}</th>
+                        <th>{{ __('Last act') }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>{{ $summary['report_date'] ?? '' }}</td>
+                        <td>{{ $summary['agent_id'] ?? '' }}</td>
+                        <td>{{ $summary['agent_name'] ?? '' }}</td>
+                        <td>{{ $summary['first_act'] ?? '' }}</td>
+                        <td>{{ $summary['last_act'] ?? '' }}</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
         <table id="example-datatables" class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
@@ -76,12 +100,23 @@
 
                     </td>
                     <td class="text-right">
-
+                        {{ number_format($reportData->sum(function ($groupBusOrders) {
+                                return $groupBusOrders->sum(function ($items) {
+                                    return $items->sum(function ($agentLogs) {
+                                        return $agentLogs->sum(function ($agentLog) {
+                                            return $agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price;
+                                        });
+                                    });
+                                });
+                            }))
+                        }}
                     </td>
                 </tr>
                 @if(!empty($reportData))
                     @foreach($reportData as $routeId => $groupBusOrders)
-                        @php($route = $groupBusOrders->first()->first()->first()->bus_order->route)
+                        @php
+                            $route = $groupBusOrders->first()->first()->first()->bus_order->route
+                        @endphp
                         <tr>
                             <td colspan="7"><strong>{{ $route->name }}</strong></td>
                             <td></td>
@@ -89,8 +124,10 @@
                             <td></td>
                             <td class="text-right">
                                 {{ number_format($groupBusOrders->sum(function ($items) {
-                                        return $items->sum(function ($orderDetails) {
-                                            return $orderDetails->where('seat_status', 'complete')->sum('price');
+                                        return $items->sum(function ($agentLogs) {
+                                            return $agentLogs->sum(function ($agentLog) {
+                                                return $agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price;
+                                            });
                                         });
                                     }))
                                 }}
@@ -110,8 +147,8 @@
                                 <td></td>
                                 <td></td>
                             </tr>
-                            @foreach($busOrders as $busOrderId => $orderDetails)
-                                @php($busOrder = $orderDetails->first()->bus_order)
+                            @foreach($busOrders as $busOrderId => $agentLogs)
+                                @php($busOrder = $agentLogs->first()->bus_order)
                                 <tr>
                                     <td></td>
                                     <td></td>
@@ -125,23 +162,23 @@
                                     <td></td>
                                     <td></td>
                                 </tr>
-                                @foreach($orderDetails as $index => $orderDetail)
+                                @foreach($agentLogs as $index => $agentLog)
                                     <tr>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td>{{ $orderDetail->seat_id }}</td>
-                                        <td>{{ $routeService->getRouteName($orderDetail->route) }}</td>
+                                        <td>{{ $agentLog->seat_id }}</td>
+                                        <td>{{ $routeService->getRouteName($agentLog->route) }}</td>
                                         <td class="text-right">
-                                            {{ $orderDetail->customer_book->payment_method == 'cash' ? $orderDetail->report_price : '' }}
+                                            {{ empty($agentLog->payment_method) || $agentLog->payment_method == 'cash' ? $agentLog->report_price : '' }}
                                         </td>
                                         <td class="text-right">
-                                            {{ $orderDetail->customer_book->payment_method == 'transfer' ? $orderDetail->report_price : '' }}
+                                            {{ $agentLog->payment_method == 'transfer' ? $agentLog->report_price : '' }}
                                         </td>
                                         <td class="text-right">
-                                            {{ $orderDetail->customer_book->payment_method == 'agency' ? $orderDetail->report_price : '' }}
+                                            {{ $agentLog->payment_method == 'agency' ? $agentLog->report_price : '' }}
                                         </td>
                                         <td class="text-right"></td>
                                     </tr>

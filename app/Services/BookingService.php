@@ -440,15 +440,22 @@ class BookingService
                 }
                 $this->customerService->updateStatisticForBookingComplete($customer_book, $request->book_detail_ids);
 
-                AgentActionLog::create([
-                    'agent_id' => $agent->id,
-                    'list_bus_order_id' => $order_detail->bus_order_id,
-                    'route_id' => $order_detail->route_id,
-                    'seat_id' => $order_detail->seat_id,
-                    'action' => 'book',
-                    'price' => $order_detail->price,
-                    'payment_method' => $customer_book->payment_method
-                ]);
+                $agentLogs = [];
+                foreach ($order_details as $order_detail) {
+                    $isFree = !empty($free_book_detail_ids) && in_array($order_detail->id, $free_book_detail_ids);
+                    $agentLogs[] = [
+                        'agent_id' => $agent->id,
+                        'list_bus_order_id' => $order_detail->bus_order_id,
+                        'route_id' => $order_detail->route_id,
+                        'seat_id' => $order_detail->seat_id,
+                        'action' => 'book',
+                        'price' => $isFree ? 0 : $order_detail->price,
+                        'payment_method' => $isFree ? null : $customer_book->payment_method,
+                        'created_at' => Carbon::now()->toDateTimeString(),
+                        'updated_at' => Carbon::now()->toDateTimeString()
+                    ];
+                }
+                AgentActionLog::insert($agentLogs);
             }
             $this->customerService->updateBookingActivity($order_details, $agent);
 
