@@ -13,6 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @property int $bus_type_id
  * @property int $bus_order_id
  * @property int $agent_id
+ * @property array $statuses
  */
 class ReportFilterRequest extends FormRequest
 {

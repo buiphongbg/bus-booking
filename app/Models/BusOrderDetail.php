@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $sold_by
  * @property string $short_status_text
  * @property string $last_action_time
+ * @property string $report_price
  * @property Route $route
  * @property CustomerBookDetail $customer_book
  * @property ListBusOrder $bus_order
@@ -44,6 +45,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property Agent $create_agent
  * @property Agent $last_booked_agent
  * @property Agent $canceled_agent
+ * @property BusOrderDetail $change_from
  */
 class BusOrderDetail extends Model
 {
@@ -166,5 +168,21 @@ class BusOrderDetail extends Model
             'cancelled' => $this->cancelled_at ?? $this->update_at,
             default => $this->last_booked_at ?? $this->created_at,
         };
+    }
+
+    public function getReportPriceAttribute(): string
+    {
+        if ($this->price == 0) {
+            return 'Free';
+        }
+        switch ($this->seat_status) {
+            case 'cancelled':
+                return '-' . number_format($this->price);
+            default:
+                if (!empty($this->change_from)) {
+                    return number_format($this->price - $this->change_from->price);
+                }
+                return number_format($this->price);
+        }
     }
 }

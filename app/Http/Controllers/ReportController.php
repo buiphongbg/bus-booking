@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReportFilterRequest;
 use App\Models\Agent;
+use App\Models\AgentActionLog;
 use App\Models\Booking;
 use App\Models\BusType;
 use App\Models\ListBusOrder;
@@ -12,6 +13,7 @@ use App\Models\RouteHour;
 use App\Services\BookingService;
 use App\Services\ReportService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
@@ -69,5 +71,41 @@ class ReportController extends Controller
             }
         }
         return [];
+    }
+
+    public function reportByAgent(Request $request)
+    {
+        $agents = Agent::pluck('name', 'id');
+
+        $reportData = collect([]);
+        $summary = [];
+        if (!empty($request->input('agent_id')) && !empty($request->input('start_date'))) {
+            $agentLogs = AgentActionLog::with(['bus_order', 'bus_order.route', 'route'])
+                ->where('agent_id', $request->input('agent_id'))
+                ->whereDate('created_at', Carbon::createFromFormat('d-m-Y', $request->input('start_date'))->toDateString())
+                ->where('list_bus_order_id', '>', 0)
+                ->get();
+
+            if ($agentLogs->count() > 0) {
+                $reportData = $agentLogs->groupBy('bus_order.route_id');
+                $reportData = $reportData->map(function($agentLogs) {
+                    return $agentLogs->groupBy('bus_order.start_time')->map(function ($agentLogs) {
+                        return $agentLogs->groupBy('list_bus_order_id');
+                    });
+                });
+                $firstLog = $agentLogs->first();
+                $summary = [
+                    'report_date' => Carbon::parse($firstLog->created_at)->format('d/m/Y'),
+                    'agent_id' => $firstLog->agent->id,
+                    'agent_name' => $firstLog->agent->name,
+                    'first_act' => $firstLog->action,
+                    'first_act_at' => $firstLog->created_at,
+                    'last_act' => $agentLogs->last()->action,
+                    'last_act_at' => $agentLogs->last()->created_at
+                ];
+            }
+        }
+
+        return view('report.by_agent', compact('agents', 'reportData', 'summary'));
     }
 }
