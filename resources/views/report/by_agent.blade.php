@@ -32,7 +32,7 @@
                 </div>
                 <div class="col-md-2">
                     <label class="control-label">{{ __('Chọn NV') }}</label>
-                    <select name="agent_id" class="form-control" data-value="{{ request('agent_id') }}">
+                    <select name="agent_id" class="form-control" data-value="{{ request('agent_id') }}" required>
                         <option value="">{{ __('Toàn bộ') }}</option>
                         @foreach($agents as $id => $name)
                             <option value="{{ $id }}" @if($id == request('agent_id')) selected @endif>{{ $name }}</option>
@@ -64,8 +64,8 @@
                         <td>{{ $summary['report_date'] ?? '' }}</td>
                         <td>{{ $summary['agent_id'] ?? '' }}</td>
                         <td>{{ $summary['agent_name'] ?? '' }}</td>
-                        <td>{{ $summary['first_act'] ?? '' }}</td>
-                        <td>{{ $summary['last_act'] ?? '' }}</td>
+                        <td>{{ !empty($summary['first_act_at']) ? format_date('H:i', $summary['first_act_at']) : '' }}</td>
+                        <td>{{ !empty($summary['last_act_at']) ? format_date('H:i', $summary['last_act_at']) : '' }}</td>
                     </tr>
                     </tbody>
                 </table>
@@ -91,13 +91,43 @@
                 <tr>
                     <td colspan="7"></td>
                     <td class="text-right">
-
+                        {{ number_format($reportData->sum(function ($groupBusOrders) {
+                                return $groupBusOrders->sum(function ($items) {
+                                    return $items->sum(function ($agentLogs) {
+                                        return $agentLogs->sum(function ($agentLog) {
+                                            return $agentLog->payment_method == 'cash' ?
+                                                ($agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price) : 0;
+                                        });
+                                    });
+                                });
+                            }))
+                        }}
                     </td>
                     <td class="text-right">
-
+                        {{ number_format($reportData->sum(function ($groupBusOrders) {
+                                return $groupBusOrders->sum(function ($items) {
+                                    return $items->sum(function ($agentLogs) {
+                                        return $agentLogs->sum(function ($agentLog) {
+                                            return $agentLog->payment_method == 'transfer' ?
+                                                ($agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price) : 0;
+                                        });
+                                    });
+                                });
+                            }))
+                        }}
                     </td>
                     <td class="text-right">
-
+                        {{ number_format($reportData->sum(function ($groupBusOrders) {
+                                return $groupBusOrders->sum(function ($items) {
+                                    return $items->sum(function ($agentLogs) {
+                                        return $agentLogs->sum(function ($agentLog) {
+                                            return $agentLog->payment_method == 'agency' ?
+                                                ($agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price) : 0;
+                                        });
+                                    });
+                                });
+                            }))
+                        }}
                     </td>
                     <td class="text-right">
                         {{ number_format($reportData->sum(function ($groupBusOrders) {

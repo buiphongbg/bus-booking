@@ -357,10 +357,10 @@ function initSubscriber(bookingCode) {
 }
 
 function checkCanMakeConfirm() {
-    let bookingItems = $(".order-item [name='book_ids[]']");
+    let bookingItems = $(".booked-item [name='book_ids[]']");
     let canMake = false;
     bookingItems.each(function (index, item) {
-        if ($(item).parent().attr('data-status') === 'hold') {
+        if ($(item).closest('.booked-item').attr('data-status') === 'hold') {
             canMake = true;
         }
     });
