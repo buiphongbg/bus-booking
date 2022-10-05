@@ -294,12 +294,17 @@ class BookingService
 
                     event(new BookingCancelled($order_detail, $last_status));
 
-                    AgentActionLog::create([
-                        'agent_id' => $agent->id,
-                        'route_id' => $order_detail->bus_order->route_id,
-                        'seat_id' => $order_detail->seat_id,
-                        'action' => 'cancel'
-                    ]);
+                    if ($last_status == 'complete') {
+                        AgentActionLog::create([
+                            'agent_id' => $agent->id,
+                            'list_bus_order_id' => $order_detail->bus_order_id,
+                            'route_id' => $order_detail->route_id,
+                            'seat_id' => $order_detail->seat_id,
+                            'price' => $order_detail->price,
+                            'action' => 'cancel',
+                            'payment_method' => 'cash'
+                        ]);
+                    }
                 }
                 $this->updateBusOrderStatistic($order_detail->bus_order_id);
                 DB::commit();
@@ -434,6 +439,16 @@ class BookingService
                     ]);
                 }
                 $this->customerService->updateStatisticForBookingComplete($customer_book, $request->book_detail_ids);
+
+                AgentActionLog::create([
+                    'agent_id' => $agent->id,
+                    'list_bus_order_id' => $order_detail->bus_order_id,
+                    'route_id' => $order_detail->route_id,
+                    'seat_id' => $order_detail->seat_id,
+                    'action' => 'book',
+                    'price' => $order_detail->price,
+                    'payment_method' => $customer_book->payment_method
+                ]);
             }
             $this->customerService->updateBookingActivity($order_details, $agent);
 
@@ -535,6 +550,16 @@ class BookingService
                         ]);
 
                         event(new BookingUpdated($order_detail, $last_status));
+
+                        AgentActionLog::create([
+                            'agent_id' => $agent->id,
+                            'list_bus_order_id' => $order_detail->bus_order_id,
+                            'route_id' => $order_detail->route_id,
+                            'seat_id' => $order_detail->seat_id,
+                            'action' => 'confirm_payment',
+                            'price' => $order_detail->price,
+                            'payment_method' => $request->payment_method
+                        ]);
                     }
                     $new_customer_book_codes[] = $new_customer_book->code;
                 }
@@ -562,13 +587,6 @@ class BookingService
 
             $customer->refresh();
             CustomerBookDetail::whereIn('code', $new_customer_book_codes)->update(['score' => $customer->booked_count]);
-
-            AgentActionLog::create([
-                'agent_id' => $agent->id,
-                'route_id' => $order_detail->bus_order->route_id,
-                'seat_id' => $order_detail->seat_id,
-                'action' => 'confirm_payment'
-            ]);
 
             DB::commit();
             return [
@@ -643,7 +661,7 @@ class BookingService
                 $customer_book_id = $new_customer_book_detail->id;
                 $booking_code = $new_customer_book_detail->code;
             }
-
+            /** @var BusOrderDetail $new_order_detail */
             $new_order_detail = BusOrderDetail::create([
                 'customer_book_id' => $customer_book_id,
                 'bus_order_id' => $bus_order->id,
@@ -698,9 +716,12 @@ class BookingService
             if ($agent) {
                 AgentActionLog::create([
                     'agent_id' => $agent->id,
-                    'route_id' => $current_order_detail->bus_order->route_id,
+                    'list_bus_order_id' => $new_order_detail->bus_order_id,
+                    'route_id' => $new_order_detail->route_id,
                     'seat_id' => $request->seat_id,
-                    'action' => 'change_date'
+                    'action' => 'change_date',
+                    'price' => $current_order_detail->price > 0 ? ($route_hour->price - $current_order_detail->price) : 0,
+                    'payment_method' => 'cash'
                 ]);
             }
 
