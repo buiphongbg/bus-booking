@@ -35,8 +35,11 @@ class SettingService
         Log::debug('[Watchlist] ' . count($watchList), $watchList);
         if (count($watchList) >= $limit) {
             if (!Cache::has('ip_watchlist_warning')) {
-                Cache::add('ip_watchlist_warning', 1);
-                dispatch(new SendIPWatchlistLimitMail($this->getSetting('alert_email')));
+                $alertEmail = $this->getSetting('alert_email');
+                if (!empty($alertEmail)) {
+                    Cache::add('ip_watchlist_warning', 1);
+                    dispatch(new SendIPWatchlistLimitMail($alertEmail));
+                }
             }
         } else {
             array_unshift($watchList, $ip);

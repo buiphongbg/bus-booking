@@ -36,4 +36,13 @@ class UserFactory extends Factory
             ];
         });
     }
+
+    public function assignLocation(int $locationId): UserFactory
+    {
+        return $this->state(function (array $attributes) use ($locationId) {
+            return [
+                'location_id' => $locationId
+            ];
+        });
+    }
 }

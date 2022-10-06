@@ -1,6 +1,8 @@
 <div class="bus-seat-layout view">
     @foreach($layout_config['levels'] as $level)
-        <h4>{{ $level['title'] }}</h4>
+        @if(!empty($layout_config['upper_rows']))
+            <h4>{{ $level['title'] }}</h4>
+        @endif
         <div class="level-wrapper">
             @if(!empty($level['back_seats']))
                 <div class="back-seats-wrapper">

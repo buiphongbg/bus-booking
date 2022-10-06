@@ -28,6 +28,9 @@
 .pt-15 {
     padding-top: 15px !important;
 }
+.fs-20 {
+    font-size: 20px;
+}
 .d-inline {
     display: inline-block;
 }
@@ -47,7 +50,7 @@
 }
 .seat-item .seat-index {
     float: left;
-    width: 25px;
+    width: 30px;
 }
 .seat-item .seat-info {
     float: left;
@@ -218,4 +221,26 @@ tr.underline td {
 .bus-seat-layout.view .cell-item.non-seat svg line {
     stroke: rgb(255, 0, 0);
     stroke-width: 1;
+}
+
+@media print {
+    .row {
+        margin-left: -15px;
+        margin-right: -15px;
+    }
+    .col-md-1, .col-md-2, .col-md-3, .col-md-4, .col-md-5, .col-md-6, .col-md-7, .col-md-8, .col-md-9, .col-md-10, .col-md-11, .col-md-12 {
+        float: left;
+    }
+    .col-md-3 {
+        width: 25%;
+    }
+    .col-md-5 {
+        width: 41.66666667%;
+    }
+    .hide-print {
+        display: none;
+    }
+    .cell-item.aisle {
+        border-right: 1px solid #333;
+    }
 }

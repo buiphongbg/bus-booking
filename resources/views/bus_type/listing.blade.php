@@ -21,6 +21,7 @@
                     <th class="cell-small text-center hidden-xs hidden-sm">#</th>
                     <th>{{ __('Name') }}</th>
                     <th>{{ __('Seat quantity') }}</th>
+                    <th>{{ __('Status') }}</th>
                     <th class="cell-small"></th>
                 </tr>
             </thead>
@@ -29,7 +30,8 @@
                     <tr>
                         <td class="text-center hidden-xs hidden-sm">{{ $bus_type->id }}</td>
                         <td><a href="javascript:void(0)">{{ $bus_type->name }}</a></td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ $bus_type->seat_quantity }}</td>
+                        <td>{{ $bus_type->seat_quantity }}</td>
+                        <td>{{ $bus_type->status_text }}</td>
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('bus-types.edit', $bus_type) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>

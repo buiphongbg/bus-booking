@@ -1,5 +1,5 @@
 <div class="row">
-    <div class="col-lg-2 col-md-3">
+    <div class="col-lg-2 col-md-3 list-bus-wrapper">
         @if(!empty($bus_orders))
             @foreach($bus_orders as $index => $bus_order)
                 <div class="bus-order-item" data-code="{{ $bus_order->code }}" data-route-hour-id="{{ $order_route_hours[$bus_order->code] }}">
