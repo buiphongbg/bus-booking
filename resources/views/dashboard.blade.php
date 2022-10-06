@@ -73,7 +73,7 @@
 
         <ul class="nav-dash">
             @foreach($buttons as $button)
-                @if(empty($button['permissions']) || auth()->user()->can($button['permissions']))
+                @if(empty($button['permissions']) || auth()->user()->canany($button['permissions']))
                     <li>
                         <a href="{{ $button['route'] }}" data-toggle="tooltip" title="{{ $button['title'] }}" class="animation-fadeIn">
                             <i class="{{ $button['icon'] }}"></i>
