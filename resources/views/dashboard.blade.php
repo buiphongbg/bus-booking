@@ -16,27 +16,51 @@
                 'permissions' => ''
             ],
             [
+                'route' => route('booking'),
+                'title' => __('View/Print Form'),
+                'icon' => 'fa fa-print',
+                'permissions' => ''
+            ],
+            [
                 'route' => route('invoices.index'),
-                'title' => __('Create booking'),
-                'icon' => 'fa fa-calendar',
+                'title' => __('Invoices'),
+                'icon' => 'fa fa-shopping-cart',
                 'permissions' => ''
             ],
             [
-                'route' => route('booking.create'),
-                'title' => __('Create booking'),
-                'icon' => 'fa fa-calendar',
+                'route' => route('bus_orders.index'),
+                'title' => __('Lock/Unlock Bus'),
+                'icon' => 'fa fa-unlock-alt',
                 'permissions' => ''
             ],
             [
-                'route' => route('booking.create'),
-                'title' => __('Create booking'),
-                'icon' => 'fa fa-calendar',
+                'route' => route('route_hours.index'),
+                'title' => __('Route Hours'),
+                'icon' => 'fa fa-clock-o',
                 'permissions' => ''
             ],
             [
-                'route' => route('booking.create'),
-                'title' => __('Create booking'),
-                'icon' => 'fa fa-calendar',
+                'route' => route('holidays.index'),
+                'title' => __('Holiday Management'),
+                'icon' => 'fa fa-gamepad',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('customers.index'),
+                'title' => __('Customers Management'),
+                'icon' => 'fa fa-user',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('reports.index'),
+                'title' => __('Report'),
+                'icon' => 'gi gi-pie_chart',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('settings.restrictions'),
+                'title' => __('Restriction'),
+                'icon' => 'gi gi-ban',
                 'permissions' => ''
             ]
         ];
@@ -48,56 +72,13 @@
         </ul>
 
         <ul class="nav-dash">
-            <li>
-                <a href="{{ route('booking.create') }}" data-toggle="tooltip" title="{{ __('Create booking') }}" class="animation-fadeIn">
-                    <i class="fa fa-calendar"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('booking_management.index') }}" data-toggle="tooltip" title="{{ __('Booking listing') }}" class="animation-fadeIn">
-                    <i class="fa fa-list-alt"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('invoices.index') }}" data-toggle="tooltip" title="{{ __('View/Print Form') }}" class="animation-fadeIn">
-                    <i class="fa fa-print"></i>
-                </a>
-            </li>
-            <li>
-                <a href="javascript:void(0)" data-toggle="tooltip" title="{{ __('Invoices') }}" class="animation-fadeIn">
-                    <i class="fa fa-shopping-cart"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('bus_orders.index') }}" data-toggle="tooltip" title="{{ __('Lock/Unlock Bus') }}" class="animation-fadeIn">
-                    <i class="fa fa-unlock-alt"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('route_hours.index') }}" data-toggle="tooltip" title="{{ __('Route Hours') }}" class="animation-fadeIn">
-                    <i class="fa fa-clock-o"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('holidays.index') }}" data-toggle="tooltip" title="{{ __('Holiday Management') }}" class="animation-fadeIn">
-                    <i class="fa fa-gamepad"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('customers.index') }}" data-toggle="tooltip" title="{{ __('Customers Management') }}" class="animation-fadeIn">
-                    <i class="fa fa-user"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('reports.index') }}" data-toggle="tooltip" title="{{ __('Report') }}" class="animation-fadeIn">
-                    <i class="gi gi-pie_chart"></i>
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('settings.restrictions') }}" data-toggle="tooltip" title="{{ __('Restriction') }}" class="animation-fadeIn">
-                    <i class="gi gi-ban"></i>
-                </a>
-            </li>
+            @foreach($buttons as $button)
+                <li>
+                    <a href="{{ $button['route'] }}" data-toggle="tooltip" title="{{ $button['title'] }}" class="animation-fadeIn">
+                        <i class="{{ $button['icon'] }}"></i>
+                    </a>
+                </li>
+            @endforeach
         </ul>
 
         <div class="dash-tiles row">
