@@ -12,8 +12,8 @@ class RoleController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['role_or_permission:super-admin|roles.index'])->only('index');
-        $this->middleware(['role_or_permission:super-admin|roles.create'])->except('index');
+        $this->middleware(['role_or_permission:Administrators|roles.index'])->only('index');
+        $this->middleware(['role_or_permission:Administrators|roles.create'])->except('index');
     }
 
     public function index(Request $request)
@@ -77,10 +77,10 @@ class RoleController extends Controller
     public function rolePermissions()
     {
         $roles = Role::all();
-        $colors = ['#fff2cc', '#dbdbdb', '#ddebf7', '#d0cece', '#fce4d6', '#e2efda', '#f4b083', '#d0cece', '#9bc2e6',
-            '#c65911'];
+        $colors = ['#fff2cc', '#dbdbdb', '#dbdbdb', '#ddebf7', '#d0cece', '#fce4d6', '#e2efda', '#f4b083', '#d0cece',
+            '#9bc2e6', '#c65911', '#c65911', '#c65911'];
         $group_permissions = config('permission.permissions');
-        return view('route.role_permissions', compact('roles', 'group_permissions', 'colors'));
+        return view('role.role_permissions', compact('roles', 'group_permissions', 'colors'));
     }
 
     public function updateRolePermissions(Request $request)

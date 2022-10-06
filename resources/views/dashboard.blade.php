@@ -1,6 +1,46 @@
 @extends('layouts.master')
 @section('title', 'Dashboard')
 @section('content')
+    @php
+        $buttons = [
+            [
+                'route' => route('booking.create'),
+                'title' => __('Create booking'),
+                'icon' => 'fa fa-calendar',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('booking_management.index'),
+                'title' => __('Booking listing'),
+                'icon' => 'fa fa-list-alt',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('invoices.index'),
+                'title' => __('Create booking'),
+                'icon' => 'fa fa-calendar',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('booking.create'),
+                'title' => __('Create booking'),
+                'icon' => 'fa fa-calendar',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('booking.create'),
+                'title' => __('Create booking'),
+                'icon' => 'fa fa-calendar',
+                'permissions' => ''
+            ],
+            [
+                'route' => route('booking.create'),
+                'title' => __('Create booking'),
+                'icon' => 'fa fa-calendar',
+                'permissions' => ''
+            ]
+        ];
+    @endphp
     <div id="page-content">
         <ul id="nav-info" class="clearfix">
             <li><a href="/"><i class="fa fa-home"></i></a></li>

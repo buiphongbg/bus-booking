@@ -51,7 +51,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('users', UserController::class);
 
-    Route::middleware('role_or_permission:super-admin|locations')->group(function () {
+    Route::middleware('role_or_permission:Administrators|locations')->group(function () {
         Route::resource('locations', LocationController::class);
     });
 
@@ -59,7 +59,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('customers', CustomerController::class);
 
-    Route::middleware('role_or_permission:super-admin|bus-types')->group(function () {
+    Route::middleware('role_or_permission:Administrators|bus-types')->group(function () {
         Route::get('bus-types/draw/{id}', [BusTypeController::class, 'draw'])->name('bus-types.draw');
         Route::post('bus-types/draw/{id}', [BusTypeController::class, 'updateLayout'])->name('bus-types.update_layout');
         Route::resource('bus-types', BusTypeController::class);
@@ -69,7 +69,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('routes/check-relation/{route}', [RouteController::class, 'checkRelateData'])->name('routes.check_relation');
 
-    Route::middleware('role_or_permission:super-admin|routes')->group(function () {
+    Route::middleware('role_or_permission:Administrators|routes')->group(function () {
         Route::resource('routes', RouteController::class);
     });
 
@@ -86,7 +86,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('bus', BusController::class);
 
-    Route::group(['prefix' => 'route-hours', 'middleware' => 'role_or_permission:super-admin|route_hours'], function () {
+    Route::group(['prefix' => 'route-hours', 'middleware' => 'role_or_permission:Administrators|route_hours'], function () {
         Route::get('/', [RouteHourController::class, 'index'])->name('route_hours.index');
         Route::post('/', [RouteHourController::class, 'store'])->name('route_hours.store');
         Route::get('/get-list', [RouteHourController::class, 'listRouteHours'])->name('route_hours.list_route_hours');
@@ -95,23 +95,23 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => 'booking'], function () {
-        Route::middleware('role_or_permission:super-admin|booking.create')->group(function () {
+        Route::middleware('role_or_permission:Administrators|booking.create')->group(function () {
             Route::get('/create', [BookingController::class, 'create'])->name('booking.create');
             Route::post('/create', [BookingController::class, 'createStep1Post'])->name('booking.submit_step1');
             Route::post('/book-seat', [BookingController::class, 'bookSeat'])->name('booking.book_seat');
             Route::post('/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
         });
-        Route::middleware('role_or_permission:super-admin|booking.index')->group(function () {
+        Route::middleware('role_or_permission:Administrators|booking.index')->group(function () {
             Route::get('/', [BookingController::class, 'viewBusForm'])->name('booking');
         });
 
-        Route::middleware('role_or_permission:super-admin|booking.assign')->group(function () {
+        Route::middleware('role_or_permission:Administrators|booking.assign')->group(function () {
             Route::get('/assign', [BookingController::class, 'assignBus'])->name('booking.assign');
             Route::post('/assign/confirm', [BookingController::class, 'assignBusConfirm'])->name('booking.assign.confirm');
             Route::post('/assign/start', [BookingController::class, 'assignBusStart'])->name('booking.assign.start');
         });
 
-        Route::middleware('role_or_permission:super-admin|booking.assign.listing')->group(function () {
+        Route::middleware('role_or_permission:Administrators|booking.assign.listing')->group(function () {
             Route::get('/assign/bus-listing', [BookingController::class, 'ajaxLoadAssignBus'])->name('booking.assign.listing');
         });
 
@@ -132,7 +132,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group([
         'prefix' => 'booking-management',
-        'middleware' => 'role_or_permission:super-admin|booking_management.index'
+        'middleware' => 'role_or_permission:Administrators|booking_management.index'
     ], function () {
         Route::get('/', [BookingManagementController::class, 'index'])->name('booking_management.index');
         Route::get('/routes', [BookingManagementController::class, 'getRoutes'])->name('booking_management.routes');
@@ -145,28 +145,28 @@ Route::middleware('auth')->group(function () {
         Route::post('/verify-agent-code', [BookingManagementController::class, 'verifyAgentCode'])->name('booking_management.verify_agent_code');
     });
 
-    Route::group(['prefix' => 'bus-orders', 'middleware' => 'role_or_permission:super-admin|bus_orders.index'], function () {
+    Route::group(['prefix' => 'bus-orders', 'middleware' => 'role_or_permission:Administrators|bus_orders.index'], function () {
         Route::get('/lock-management', [BusOrderController::class, 'lockManagement'])->name('bus_orders.index');
         Route::get('/lock-management/list-bus', [BusOrderController::class, 'getListBusForLock'])->name('bus_orders.list_bus_for_lock');
         Route::post('/lock-management/lock-bus', [BusOrderController::class, 'lockBusOrder'])->name('bus_orders.lock_bus');
 
     });
 
-    Route::group(['prefix' => 'reports', 'middleware' => 'role_or_permission:super-admin|reports.index'], function () {
+    Route::group(['prefix' => 'reports', 'middleware' => 'role_or_permission:Administrators|reports.index'], function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/list-bus-orders', [ReportController::class, 'getListBusOrder'])->name('reports.list_bus_orders');
     });
 
-    Route::group(['prefix' => 'invoices', 'middleware' => 'role_or_permission:super-admin|invoices.index'], function () {
+    Route::group(['prefix' => 'invoices', 'middleware' => 'role_or_permission:Administrators|invoices.index'], function () {
         Route::get('/', [InvoiceController::class, 'index'])->name('invoices.index');
     });
 
     Route::group(['prefix' => 'settings'], function () {
-        Route::group(['middleware' => 'role_or_permission:super-admin|settings.index'], function () {
+        Route::group(['middleware' => 'role_or_permission:Administrators|settings.index'], function () {
             Route::get('/', [SettingController::class, 'index'])->name('settings.index');
             Route::post('/', [SettingController::class, 'update'])->name('settings.update');
         });
-        Route::group(['middleware' => 'role_or_permission:super-admin|settings.restrictions'], function () {
+        Route::group(['middleware' => 'role_or_permission:Administrators|settings.restrictions'], function () {
             Route::get('/restrictions', [SettingController::class, 'restrictions'])->name('settings.restrictions');
             Route::post('/restrictions', [SettingController::class, 'updateRestriction'])->name('settings.update_restriction');
             Route::post('/restrictions/item', [SettingController::class, 'addRestrictionItem'])->name('settings.update_restriction_item');
@@ -177,7 +177,7 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    Route::group(['middleware' => 'role_or_permission:super-admin|roles.permissions'], function () {
+    Route::group(['middleware' => 'role_or_permission:Administrators|roles.permissions'], function () {
         Route::get('roles/permissions', [RoleController::class, 'rolePermissions'])->name('roles.permissions');
         Route::post('roles/permissions', [RoleController::class, 'updateRolePermissions'])->name('roles.update_permissions');
     });
