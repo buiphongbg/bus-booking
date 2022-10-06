@@ -7,61 +7,61 @@
                 'route' => route('booking.create'),
                 'title' => __('Create booking'),
                 'icon' => 'fa fa-calendar',
-                'permissions' => ''
+                'permissions' => 'booking.create'
             ],
             [
                 'route' => route('booking_management.index'),
                 'title' => __('Booking listing'),
                 'icon' => 'fa fa-list-alt',
-                'permissions' => ''
+                'permissions' => 'booking_management.index'
             ],
             [
                 'route' => route('booking'),
                 'title' => __('View/Print Form'),
                 'icon' => 'fa fa-print',
-                'permissions' => ''
+                'permissions' => 'booking.index'
             ],
             [
                 'route' => route('invoices.index'),
                 'title' => __('Invoices'),
                 'icon' => 'fa fa-shopping-cart',
-                'permissions' => ''
+                'permissions' => 'invoices.index'
             ],
             [
                 'route' => route('bus_orders.index'),
                 'title' => __('Lock/Unlock Bus'),
                 'icon' => 'fa fa-unlock-alt',
-                'permissions' => ''
+                'permissions' => 'bus_orders.index'
             ],
             [
                 'route' => route('route_hours.index'),
                 'title' => __('Route Hours'),
                 'icon' => 'fa fa-clock-o',
-                'permissions' => ''
+                'permissions' => 'route_hours'
             ],
             [
                 'route' => route('holidays.index'),
                 'title' => __('Holiday Management'),
                 'icon' => 'fa fa-gamepad',
-                'permissions' => ''
+                'permissions' => 'holidays.index'
             ],
             [
                 'route' => route('customers.index'),
                 'title' => __('Customers Management'),
                 'icon' => 'fa fa-user',
-                'permissions' => ''
+                'permissions' => 'customers.index'
             ],
             [
                 'route' => route('reports.index'),
                 'title' => __('Report'),
                 'icon' => 'gi gi-pie_chart',
-                'permissions' => ''
+                'permissions' => 'reports.index'
             ],
             [
                 'route' => route('settings.restrictions'),
                 'title' => __('Restriction'),
                 'icon' => 'gi gi-ban',
-                'permissions' => ''
+                'permissions' => 'settings.restrictions'
             ]
         ];
     @endphp
@@ -73,11 +73,13 @@
 
         <ul class="nav-dash">
             @foreach($buttons as $button)
-                <li>
-                    <a href="{{ $button['route'] }}" data-toggle="tooltip" title="{{ $button['title'] }}" class="animation-fadeIn">
-                        <i class="{{ $button['icon'] }}"></i>
-                    </a>
-                </li>
+                @if(empty($button['permissions']) || auth()->user()->can($button['permissions']))
+                    <li>
+                        <a href="{{ $button['route'] }}" data-toggle="tooltip" title="{{ $button['title'] }}" class="animation-fadeIn">
+                            <i class="{{ $button['icon'] }}"></i>
+                        </a>
+                    </li>
+                @endif
             @endforeach
         </ul>
 
