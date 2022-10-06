@@ -22,6 +22,7 @@ use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\RouteHour;
+use App\Models\User;
 use App\Services\BookingService;
 use App\Services\RouteService;
 use App\Services\SettingService;
@@ -50,6 +51,7 @@ class BookingController extends Controller
 
     public function viewBusForm(Request $request)
     {
+        /** @var User $user */
         $user = Auth::user();
         $busTypes = $this->bookingService->getAllBusTypes();
         $from_locations = $this->bookingService->getFromLocations();
