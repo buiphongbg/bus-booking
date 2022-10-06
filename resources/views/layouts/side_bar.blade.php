@@ -14,7 +14,7 @@
             'route' => '#',
             'icon' => 'fa fa-calendar',
             'section' => ['booking', 'booking_management'],
-            'permissions' => 'booking.create|booking_management.index|booking.index',
+            'permissions' => ['booking.create', 'booking_management.index', 'booking.index'],
             'child_items' => [
                 [
                     'title' => __('Create booking'),
@@ -52,7 +52,7 @@
             'route' => '#',
             'icon' => 'gi gi-old_man',
             'section' => ['bus-driver', 'bus', 'bus-types', 'bus-orders'],
-            'permissions' => 'booking.assign|bus-driver|bus-listing|bus_orders.index|bus-types',
+            'permissions' => ['booking.assign', 'bus-driver', 'bus-listing', 'bus_orders.index', 'bus-types'],
             'child_items' => [
                 [
                     'title' => __('Bus Assign Management'),
@@ -98,7 +98,7 @@
             'route' => '#',
             'icon' => 'fa fa-road',
             'section' => ['route_hours','locations','routes'],
-            'permissions' => 'route_hours|locations|routes',
+            'permissions' => ['route_hours', 'locations|routes'],
             'child_items' => [
                 [
                     'title' => __('Route hours'),
@@ -130,7 +130,7 @@
             'route' => '#',
             'icon' => 'fa fa-gamepad',
             'section' => ['holidays'],
-            'permissions' => 'holidays.create|holidays.index',
+            'permissions' => ['holidays.create', 'holidays.index'],
             'child_items' => [
                 [
                     'title' => __('Listing'),
@@ -154,7 +154,7 @@
             'route' => '#',
             'icon' => 'fa fa-user',
             'section' => ['customers'],
-            'permissions' => 'customers.create|customers.index',
+            'permissions' => ['customers.create', 'customers.index'],
             'child_items' => [
                 [
                     'title' => __('Listing'),
@@ -177,7 +177,7 @@
             'route' => '#',
             'icon' => 'gi gi-old_man',
             'section' => ['users'],
-            'permissions' => 'users.index|users.create',
+            'permissions' => ['users.index', 'users.create'],
             'child_items' => [
                 [
                     'title'     => __('Listing'),
@@ -207,7 +207,7 @@
             'route' => route('roles.index'),
             'icon' => 'gi gi-group',
             'section' => ['roles'],
-            'permissions' => 'roles.create|roles.index',
+            'permissions' => ['roles.create', 'roles.index'],
             'child_items' => [],
         ],
         [
@@ -215,7 +215,7 @@
             'route' => route('agents.index'),
             'icon' => 'gi gi-user',
             'section' => ['agents'],
-            'permissions' => 'agents.create|agents.index',
+            'permissions' => ['agents.create', 'agents.index'],
             'child_items' => [],
         ],
         [
@@ -260,13 +260,13 @@
     <nav id="primary-nav">
         <ul>
             @foreach($menu_items as $menu_item)
-                @if(empty($menu_item['permissions']) || auth()->user()->can($menu_item['permissions']))
+                @if(empty($menu_item['permissions']) || auth()->user()->canany($menu_item['permissions']))
                     <li class="{{ in_array($currentRoute[0], $menu_item['section']) ? 'active' : '' }}">
                         <a href="{{ $menu_item['route'] }}"><i class="{{ $menu_item['icon'] }}"></i>{{ $menu_item['title'] }}</a>
                         @if(!empty($menu_item['child_items']))
                             <ul>
                                 @foreach($menu_item['child_items'] as $child_item)
-                                    @if(empty($child_item['permissions']) || auth()->user()->can($child_item['permissions']))
+                                    @if(empty($child_item['permissions']) || auth()->user()->canany($child_item['permissions']))
                                         <li>
                                             <a href="{{ $child_item['route'] }}" class="{{ ($currentRoute[0] == $child_item['routeName']) ? 'active' : '' }}"><i class="{{ $child_item['icon'] }}"></i>{{ $child_item['title'] }}</a>
                                         </li>
