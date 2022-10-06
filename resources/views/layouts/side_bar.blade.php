@@ -104,21 +104,21 @@
                     'title' => __('Route hours'),
                     'route' => route('route_hours.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'customers',
+                    'routeName' => 'route_hours',
                     'permissions' => 'route_hours',
                 ],
                 [
                     'title' => __('Location Management'),
                     'route' => route('locations.index'),
                     'icon' => 'fa fa-location-arrow',
-                    'routeName' => 'customers',
+                    'routeName' => 'locations',
                     'permissions' => 'locations',
                 ],
                 [
                     'title' => __('Route Listing'),
                     'route' => route('routes.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'customers',
+                    'routeName' => 'routes',
                     'permissions' => 'routes',
                 ]
 
@@ -208,7 +208,21 @@
             'icon' => 'gi gi-group',
             'section' => ['roles'],
             'permissions' => ['roles.create', 'roles.index'],
-            'child_items' => [],
+            'child_items' => [
+                [
+                    'title'     => __('Roles'),
+                    'route'     => route('roles.index'),
+                    'icon'      => 'gi gi-group',
+                    'routeName' => 'roles',
+                    'permissions' => 'roles.index'
+                ], [
+                    'title'     => __('Permissions'),
+                    'route'     => route('roles.permissions'),
+                    'icon'  => 'gi gi-group',
+                    'routeName' => 'roles',
+                    'permissions' => 'roles.index'
+                ]
+],
         ],
         [
             'title' => __('Employees Management'),
