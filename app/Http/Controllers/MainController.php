@@ -63,6 +63,7 @@ class MainController extends Controller
         }
 
         $busOrders = ListBusOrder::with(['bus_type', 'routeHour', 'route'])->where('date_to_start', $filterDate)->get();
+        $reportData = $busOrders->groupBy('route_id');
         $view = View::make('report.booking_statistic', compact('busOrders'));
         return [
             'view_content' => $view->render()
