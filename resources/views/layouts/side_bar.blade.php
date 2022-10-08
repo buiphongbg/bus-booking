@@ -207,6 +207,7 @@
             'route' => route('reports.by_agents'),
             'icon' => 'gi gi-pie_chart',
             'section' => ['reports'],
+            'permissions' => 'reports.index',
             'child_items' => [],
         ],
         [

@@ -122,3 +122,8 @@
 - BOOK-101: show return value for invoice
 - BOOK-99: fix error create customer with duplicate vip code
 - BOOK-98: fix error generate invoice number
+####V2.3.11 - 2022-10-08
+- BOOK-69: add permission menu agent report
+- BOOK-93: update filter agent report with location
+- BOOK-43: update condition filter booking listing
+- BOOK-98: Create invoice code: change to increment by loc_id

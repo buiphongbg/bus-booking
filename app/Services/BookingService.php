@@ -407,7 +407,6 @@ class BookingService
                 $seat_status = 'complete';
                 $customer_book->code = $this->_getCodeCustomerBook(
                     $order_detail->route,
-                    $order_detail->bus_order->route_id,
                     $order_detail->bus_order->date_to_start
                 );
                 $customer_book->payment_method = $request->payment_method;
@@ -536,7 +535,7 @@ class BookingService
                     // Create new invoice for paid booking
                     /** @var CustomerBookDetail $new_customer_book */
                     $new_customer_book = CustomerBookDetail::create([
-                        'code' => $this->_getCodeCustomerBook($route_order_items->first()->route, $list_bus_order->route_id, $list_bus_order->date_to_start),
+                        'code' => $this->_getCodeCustomerBook($route_order_items->first()->route, $list_bus_order->date_to_start),
                         'customer_id' => $customer->id,
                         'list_bus_order_id' => 0,
                         'bus_route_id' => $list_bus_order->route_id,
@@ -653,7 +652,7 @@ class BookingService
             if ($bus_order->id != $old_bus_order_id || $route_hour->route_id != $current_order_detail->route_id || $route_hour->hour != $current_order_detail->time_to_start) {
                 /** @var CustomerBookDetail $new_customer_book_detail */
                 $new_customer_book_detail = CustomerBookDetail::create([
-                    'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order->route_id, $bus_order->date_to_start),
+                    'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order->date_to_start),
                     'list_bus_order_id' => $bus_order->id,
                     'customer_id' => $current_order_detail->customer_book->customer_id,
                     'payment_method' => $current_order_detail->customer_book->payment_method,
@@ -1316,16 +1315,13 @@ class BookingService
         return [$timer, $from_route_id];
     }
 
-    private function _getCodeCustomerBook(Route $bookedRoute, int $busRouteId, string $startDate): string
+    private function _getCodeCustomerBook(Route $bookedRoute, string $startDate): string
     {
         $code = $bookedRoute->from_location->loc_id . $bookedRoute->to_location->loc_id .
             Carbon::parse($startDate)->format('dmY');
-        $countKey = 'booked_count_' . $bookedRoute->id . '_' . $startDate;
+        $countKey = 'booked_count_' . $code;
         Cache::remember($countKey, 60*60*24*15, function () use ($bookedRoute, $startDate) {
-            return CustomerBookDetail::where('route_id', $bookedRoute->id)
-                ->where('date_to_start', $startDate)
-                ->where('status', '<>', 0)
-                ->count();
+            return 0;
         });
         $code .= str_pad(Cache::increment($countKey), 4, 0, STR_PAD_LEFT);
         return $code;
