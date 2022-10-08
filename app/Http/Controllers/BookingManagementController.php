@@ -39,6 +39,7 @@ class BookingManagementController extends Controller
         $page_size = 15;
         $current_route = '';
         $limit_date = $this->bookingService->getLimitBookingDate();
+        $holidays = $this->bookingService->getHolidayDates();
         $from_locations = $this->bookingService->getFromLocations();
         $from_location_ids = $from_locations->pluck('id')->toArray();
         if (!empty($from_location_ids)) {
@@ -83,7 +84,7 @@ class BookingManagementController extends Controller
             ->orderBy('created_at', 'DESC')
             ->paginate($page_size);
         return view('booking_management.index', compact('order_details', 'page_size',
-            'current_route', 'limit_date', 'from_locations'));
+            'current_route', 'limit_date', 'from_locations', 'holidays'));
     }
 
     #[ArrayShape(['success' => "bool", 'order_details' => "array", 'order_detail' => "array", 'message' => "string"])]

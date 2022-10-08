@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="{{  asset('plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css') }}">
 
     <!-- The main stylesheet of this template. All Bootstrap overwrites are defined in here -->
-    <link rel="stylesheet" href="{{ asset('uadmin/css/main.css') }}">
+    <link rel="stylesheet" href="{{ asset('uadmin/css/main.css?v=1.0.1') }}">
 
     <!-- Load a specific file here from css/themes/ folder to alter the default theme of the template -->
 
@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="{{ asset('uadmin/css/themes.css') }}">
     <!-- END Stylesheets -->
     <link rel="stylesheet" href="{{ asset('plugins/waitme/waitMe.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/custom.css') }}?v=1.0.7">
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}?v=1.0.9">
     @stack('styles')
     <!-- Modernizr (browser feature detection library) & Respond.js (Enable responsive CSS code on browsers that don't support it, eg IE8) -->
     <script src="{{ asset('uadmin/js/vendor/modernizr-respond.min.js') }}"></script>

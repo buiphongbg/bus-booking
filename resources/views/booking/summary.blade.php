@@ -81,10 +81,13 @@
                                             <th></th>
                                             <th></th>
                                             <th>{{ __('Tuyến') }}</th>
+                                            <th>{{ __('Số xe') }}</th>
                                             <th>{{ __('Ngày khời hành') }}</th>
                                             <th>{{ __('Số ghế') }}</th>
                                             <th>{{ __('Giá') }}</th>
                                             <th>{{ __('Thời gian đón') }}</th>
+                                            <th>{{ __('By Agent') }}</th>
+                                            <th>{{ __('Time') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -102,54 +105,63 @@
                                                     <td>{{ $index + 1 }}</td>
                                                     <th>-</th>
                                                     <td>{{ $routeService->getRouteName($order_detail->change_from->route) }}</td>
+                                                    <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->change_from->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->change_from->seat_id }}</td>
                                                     <td>{{ number_format($order_detail->change_from->price) }}</td>
                                                     <td>{{ $order_detail->change_from->time_to_start }}</td>
+                                                    <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                    <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
                                                 <tr class="success">
                                                     <td></td>
                                                     <th>+</th>
                                                     <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                    <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->seat_id }}</td>
                                                     <td>{{ number_format($order_detail->price) }}</td>
                                                     <td>{{ $order_detail->time_to_start }}</td>
+                                                    <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                    <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
                                             @else
                                                 <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th></th>
                                                     <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                    <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->seat_id }}</td>
                                                     <td>{{ number_format($order_detail->price) }}</td>
                                                     <td>{{ $order_detail->time_to_start }}</td>
+                                                    <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                    <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
                                             @endif
                                         @endforeach
                                         <tr class="underline">
                                             <td></td>
                                             <td></td>
-                                            <td colspan="3"><strong>{{ ($newPrice - $oldPrice) < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
+                                            <td colspan="4"><strong>{{ ($newPrice - $oldPrice) < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
                                             <td>{{ number_format($newPrice - $oldPrice) }}</td>
-                                            <td></td>
+                                            <td colspan="3"></td>
                                         </tr>
                                         @if($customer_book->return_price > 0)
                                             <tr class="underline text-danger">
                                                 <td></td>
                                                 <td></td>
-                                                <td colspan="3"><strong>{{ __('Hoàn trả') }}</strong></td>
+                                                <td colspan="4"><strong>{{ __('Hoàn trả') }}</strong></td>
                                                 <td>-{{ number_format($customer_book->return_price) }}</td>
-                                                <td></td>
+                                                <td colspan="3"></td>
                                             </tr>
                                         @endif
                                         <tr>
                                             <td></td>
                                             <td></td>
-                                            <td colspan="3"><strong>{{ __('Tổng tiền') }}</strong></td>
+                                            <td colspan="4"><strong>{{ __('Tổng tiền') }}</strong></td>
                                             <td>{{ number_format($customer_book->total_price) }}</td>
-                                            <td></td>
+                                            <td colspan="3"></td>
                                         </tr>
                                     </tbody>
                             </table>

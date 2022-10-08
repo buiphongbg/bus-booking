@@ -203,6 +203,13 @@
             'child_items' => [],
         ],
         [
+            'title' => __('Agent Report'),
+            'route' => route('reports.by_agents'),
+            'icon' => 'gi gi-pie_chart',
+            'section' => ['reports'],
+            'child_items' => [],
+        ],
+        [
             'title' => __('Roles Management'),
             'route' => route('roles.index'),
             'icon' => 'gi gi-group',

@@ -220,7 +220,7 @@
         <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
         <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
         <script src="{{ asset('plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js') }}"></script>
-        <script src="{{ asset('uadmin/js/main.js') }}"></script>
+        <script src="{{ asset('uadmin/js/main.js?v=1.0.1') }}"></script>
         <script src="{{ asset('plugins/waitme/waitMe.min.js') }}"></script>
         <script src="{{ asset('plugins/notify.min.js') }}"></script>
         <script src="{{ asset('js/common.js?v=1.0.1') }}"></script>

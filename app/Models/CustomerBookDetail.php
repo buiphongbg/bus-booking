@@ -29,6 +29,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $start_time
  * @property array $canceled_agents
  * @property array $canceled_seats
+ * @property array $changed_seats
+ * @property array $changed_agents
  * @property float $total_price
  * @property float $return_price
  * @property ListBusOrder $bus_order
@@ -44,6 +46,7 @@ class CustomerBookDetail extends Model
     const STATUS_BOOKED = 1;
     const STATUS_CANCELLED = 2;
     const STATUS_PARTIALLY_CANCELLED = 3;
+    const STATUS_CHANGED = 4;
 
     use HasFactory;
 
@@ -99,6 +102,8 @@ class CustomerBookDetail extends Model
                 return 'Cancelled';
             case self::STATUS_PARTIALLY_CANCELLED:
                 return 'Partially cancelled';
+            case self::STATUS_CHANGED:
+                return 'Changed';
         }
         return '';
     }
@@ -118,7 +123,7 @@ class CustomerBookDetail extends Model
 
     public function getCanceledAgentsAttribute(): array
     {
-        $canceledSeats = $this->order_details->where('seat_status', 'cancelled');
+        $canceledSeats = $this->order_details->where('seat_status', 'cancelled')->where('change_to_id', 0);
         if (!empty($canceledSeats) && $canceledSeats->count() > 0) {
             return array_unique($canceledSeats->pluck('canceled_agent.name')->toArray());
         }
@@ -127,9 +132,27 @@ class CustomerBookDetail extends Model
 
     public function getCanceledSeatsAttribute(): array
     {
-        $canceledSeats = $this->order_details->where('seat_status', 'cancelled');
+        $canceledSeats = $this->order_details->where('seat_status', 'cancelled')->where('change_to_id', 0);
         if (!empty($canceledSeats) && $canceledSeats->count() > 0) {
             return array_filter($canceledSeats->pluck('seat_id')->toArray());
+        }
+        return [];
+    }
+
+    public function getChangedSeatsAttribute(): array
+    {
+        $changedSeats = $this->order_details->where('seat_status', 'cancelled')->where('change_to_id', '>', 0);
+        if (!empty($changedSeats) && $changedSeats->count() > 0) {
+            return array_filter($changedSeats->pluck('seat_id')->toArray());
+        }
+        return [];
+    }
+
+    public function getChangedAgentsAttribute(): array
+    {
+        $changedSeats = $this->order_details->where('seat_status', 'cancelled')->where('change_to_id', '>', 0);
+        if (!empty($changedSeats) && $changedSeats->count() > 0) {
+            return array_unique($changedSeats->pluck('canceled_agent.name')->toArray());
         }
         return [];
     }

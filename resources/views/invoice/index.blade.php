@@ -50,6 +50,7 @@
                     <th>{{ __('Status') }}</th>
                     <th>{{ __('Seat #') }}</th>
                     <th>{{ __('Booking Agent') }}</th>
+                    <th>{{ __('Changed By') }}</th>
                     <th>{{ __('Canceled By') }}</th>
                     <th></th>
                 </tr>
@@ -57,7 +58,10 @@
             <tbody>
                 @if(!empty($invoices))
                     @foreach($invoices as $index => $invoice)
-                        @php($index = (request('page', 1) - 1) * $page_size + ($index +1))
+                        @php
+                            $index = (request('page', 1) - 1) * $page_size + ($index +1);
+                            $changedSeats = !empty($invoice->changed_seats) ? '<u>' . implode('</u>, <u>', $invoice->changed_seats) . '</u>' : '';
+                        @endphp
                         <tr>
                             <td>{{ $index }}</td>
                             <td>{{ $invoice->code }}</td>
@@ -74,10 +78,13 @@
                                     {{ implode(', ', $invoice->order_details->where('seat_status', 'complete')->pluck('seat_id')->toArray()) }}
                                 @endif
                                 @if(!empty($invoice->canceled_seats))
-                                    ({{ implode(', ', $invoice->canceled_seats) }})
+                                    ({!! implode(', ', $invoice->canceled_seats) . (!empty($changedSeats) ? ', ' . $changedSeats : '') !!})
+                                @elseif(!empty($invoice->changed_seats))
+                                    ({!! $changedSeats !!})
                                 @endif
                             </td>
                             <td>{{ !empty($invoice->booking_agents) ? implode(', ', $invoice->booking_agents) : '' }}</td>
+                            <td>{{ !empty($invoice->changed_agents) ? implode(', ', $invoice->changed_agents) : '' }}</td>
                             <td>{{ !empty($invoice->canceled_agents) ? implode(', ', $invoice->canceled_agents) : '' }}</td>
                             <td>
                                 <a href="{{ route('booking.summary', ['booking_code' => $invoice->code]) }}" class="btn btn-sm btn-default"><i class="gi gi-eye_open"></i></a>

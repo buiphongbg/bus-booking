@@ -40,12 +40,12 @@ class CustomerService
             }
 
             if ($customer->booked_count >= $freeBookedCount) {
-                $bookedCount = $customer->booked_count;
+                $currentBookedCount = $customer->booked_count;
                 $usedBookedCount = 0;
-                while ($bookedCount >= $freeBookedCount) {
+                while ($currentBookedCount >= $freeBookedCount) {
                     $freeOffer++;
                     $usedBookedCount += $freeBookedCount;
-                    $bookedCount -= $freeBookedCount;
+                    $currentBookedCount -= $freeBookedCount;
 
                 }
                 Log::debug('[UpdateStatisticForBookingComplete] Has free ticket', [
