@@ -155,7 +155,17 @@ class RouteService
             $fromId = $mainLocation->id;
         }
         if (!empty($limitFromIds) && !in_array($fromId, $limitFromIds)) {
-            return collect([]);
+            if (!empty($mainLocation)) {
+                $limitFromSubLocations = Location::whereIn('id', $limitFromIds)
+                    ->where('main', 0)
+                    ->where('loc_id', $mainLocation->loc_id)
+                    ->count();
+                if ($limitFromSubLocations == 0) {
+                    return collect([]);
+                }
+            } else {
+                return collect([]);
+            }
         }
         return Route::where('from', $fromId)->where('to', $toId)->get();
     }
