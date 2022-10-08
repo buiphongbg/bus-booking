@@ -57,9 +57,9 @@ class BookingManagementController extends Controller
         } catch (InvalidFormatException $exception) {
             return redirect()->back()->withErrors('Invalid date format');
         }
-
         if (!empty($request->from_id) && !empty($request->to_id)) {
             $availableRoutes = $this->routeService->getRoutesByLocation($request->from_id, $request->to_id, $from_location_ids);
+            $query->where('start_location_id', $request->from_id);
         }
 
         if (!empty($request->route_id)) {
