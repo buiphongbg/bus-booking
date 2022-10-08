@@ -8,6 +8,7 @@ use App\Models\AgentActionLog;
 use App\Models\Booking;
 use App\Models\BusType;
 use App\Models\ListBusOrder;
+use App\Models\Location;
 use App\Models\Route;
 use App\Models\RouteHour;
 use App\Services\BookingService;
@@ -75,22 +76,32 @@ class ReportController extends Controller
 
     public function reportByAgent(Request $request)
     {
-        $agents = Agent::pluck('name', 'id');
+        $agents = Agent::select('id', 'name', 'location_id')->get()
+            ->groupBy('location_id');
+        $locations = Location::select('id', 'name', 'loc_id', 'main')->get();
 
         $reportData = collect([]);
         $summary = [];
-        if (!empty($request->input('agent_id')) && !empty($request->input('start_date'))) {
-            $agentLogs = AgentActionLog::with(['bus_order', 'bus_order.route', 'route'])
-                ->where('agent_id', $request->input('agent_id'))
+        $agentIds = [];
+        if (!empty($request->input('location_id')) && !empty($request->input('start_date'))) {
+            if (empty($request->input('agent_id'))) {
+                $agentIds = Agent::where('location_id', $request->input('location_id'))->pluck('id')->toArray();
+            } else {
+                $agentIds = [$request->input('agent_id')];
+            }
+            $agentLogs = AgentActionLog::with(['bus_order', 'bus_order.route', 'route', 'agent:id,name'])
+                ->whereIn('agent_id', $agentIds)
                 ->whereDate('created_at', Carbon::createFromFormat('d-m-Y', $request->input('start_date'))->toDateString())
                 ->where('list_bus_order_id', '>', 0)
                 ->get();
 
             if ($agentLogs->count() > 0) {
-                $reportData = $agentLogs->groupBy('bus_order.route_id');
+                $reportData = $agentLogs->groupBy('agent_id');
                 $reportData = $reportData->map(function($agentLogs) {
-                    return $agentLogs->groupBy('bus_order.start_time')->map(function ($agentLogs) {
-                        return $agentLogs->groupBy('list_bus_order_id');
+                    return $agentLogs->groupBy('bus_order.route_id')->map(function ($agentLogs) {
+                        return $agentLogs->groupBy('bus_order.start_time')->map(function ($agentLogs) {
+                            return $agentLogs->groupBy('list_bus_order_id');
+                        });
                     });
                 });
                 $firstLog = $agentLogs->first();
@@ -106,6 +117,6 @@ class ReportController extends Controller
             }
         }
 
-        return view('report.by_agent', compact('agents', 'reportData', 'summary'));
+        return view('report.by_agent', compact('agents', 'reportData', 'summary', 'locations', 'agentIds'));
     }
 }
