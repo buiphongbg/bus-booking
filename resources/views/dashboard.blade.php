@@ -129,5 +129,10 @@
                 }
             });
         }
+
+        function toggleBusOrders(routeId, elm) {
+            $(elm).find('i.fa').toggleClass('fa-minus fa-plus')
+            $('#bus-order-' + routeId).toggleClass('hidden');
+        }
     </script>
 @endpush
