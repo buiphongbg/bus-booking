@@ -109,6 +109,68 @@
                 </thead>
                 <tbody>
                     @if(!empty($reportData))
+                        <tr>
+                            <td colspan="{{ $summaryByAgent ? 8 : 7 }}"></td>
+                            <td class="text-right">
+                                {{ number_format($reportData->sum(function ($groupAgentData) {
+                                        return $groupAgentData->sum(function ($groupBusOrders) {
+                                            return $groupBusOrders->sum(function ($items) {
+                                                return $items->sum(function ($agentLogs) {
+                                                    return $agentLogs->sum(function ($agentLog) {
+                                                        return $agentLog->payment_method == 'cash' ?
+                                                            ($agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price) : 0;
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    }))
+                                }}
+                            </td>
+                            <td class="text-right">
+                                {{ number_format($reportData->sum(function ($groupAgentData) {
+                                        return $groupAgentData->sum(function ($groupBusOrders) {
+                                            return $groupBusOrders->sum(function ($items) {
+                                                return $items->sum(function ($agentLogs) {
+                                                    return $agentLogs->sum(function ($agentLog) {
+                                                        return $agentLog->payment_method == 'transfer' ?
+                                                            ($agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price) : 0;
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    }))
+                                }}
+                            </td>
+                            <td class="text-right">
+                                {{ number_format($reportData->sum(function ($groupAgentData) {
+                                        return $groupAgentData->sum(function ($groupBusOrders) {
+                                            return $groupBusOrders->sum(function ($items) {
+                                                return $items->sum(function ($agentLogs) {
+                                                    return $agentLogs->sum(function ($agentLog) {
+                                                        return $agentLog->payment_method == 'agency' ?
+                                                            ($agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price) : 0;
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    }))
+                                }}
+                            </td>
+                            <td class="text-right">
+                                {{ number_format($reportData->sum(function ($groupAgentData) {
+                                        return $groupAgentData->sum(function ($groupBusOrders) {
+                                            return $groupBusOrders->sum(function ($items) {
+                                                return $items->sum(function ($agentLogs) {
+                                                    return $agentLogs->sum(function ($agentLog) {
+                                                        return $agentLog->action == 'cancel' ? -1 * $agentLog->price : $agentLog->price;
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    }))
+                                }}
+                            </td>
+                        </tr>
                         @foreach($reportData as $agentId => $groupAgentData)
                             @php
                                 if($summaryByAgent) {
