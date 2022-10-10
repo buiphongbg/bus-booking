@@ -127,3 +127,8 @@
 - BOOK-93: update filter agent report with location
 - BOOK-43: update condition filter booking listing
 - BOOK-98: Create invoice code: change to increment by loc_id
+####V2.4.0 - 2022-10-10
+- BOOK-93: add summary row
+- BOOK-69: update role-permission for report
+- BOOK-104: update show agent info when changing seat
+- BOOK-94: update statistic data dashboard

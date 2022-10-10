@@ -201,11 +201,7 @@ return [
             [
                 'name' => 'bus-types',
                 'title' => 'Bus type'
-            ],
-            [
-                'name' => 'bus-builder',
-                'title' => 'Bus builder'
-            ],
+            ]
         ],
         'Routing & Location' => [
             [
@@ -273,6 +269,10 @@ return [
             [
                 'name' => 'reports.index',
                 'title' => 'General reports'
+            ],
+            [
+                'name' => 'reports.agent',
+                'title' => 'Agent report'
             ]
         ],
         'Settings' => [

@@ -200,15 +200,21 @@
             'icon' => 'gi gi-pie_chart',
             'section' => ['reports'],
             'permissions' => 'reports.index',
-            'child_items' => [],
-        ],
-        [
-            'title' => __('Agent Report'),
-            'route' => route('reports.by_agents'),
-            'icon' => 'gi gi-pie_chart',
-            'section' => ['reports'],
-            'permissions' => 'reports.index',
-            'child_items' => [],
+            'child_items' => [
+                [
+                    'title'     => __('Report'),
+                    'route'     => route('reports.index'),
+                    'icon'      => 'gi gi-pie_chart',
+                    'routeName' => 'reports',
+                    'permissions' => 'reports.index'
+                ], [
+                    'title'     => __('Agent Report'),
+                    'route'     => route('reports.by_agents'),
+                    'icon'  => 'gi gi-pie_chart',
+                    'routeName' => 'reports',
+                    'permissions' => 'reports.agent'
+                ]
+            ],
         ],
         [
             'title' => __('Roles Management'),
@@ -269,15 +275,6 @@
 @endphp
 <!-- Sidebar -->
 <aside id="page-sidebar" class="collapse navbar-collapse navbar-main-collapse">
-    <!-- Sidebar search -->
-    <form id="sidebar-search" action="/" method="post">
-        <div class="input-group">
-            <input type="text" id="sidebar-search-term" name="sidebar-search-term" placeholder="Search..">
-            <button><i class="fa fa-search"></i></button>
-        </div>
-    </form>
-    <!-- END Sidebar search -->
-
     <!-- Primary Navigation -->
     <nav id="primary-nav">
         <ul>
