@@ -200,15 +200,21 @@
             'icon' => 'gi gi-pie_chart',
             'section' => ['reports'],
             'permissions' => 'reports.index',
-            'child_items' => [],
-        ],
-        [
-            'title' => __('Agent Report'),
-            'route' => route('reports.by_agents'),
-            'icon' => 'gi gi-pie_chart',
-            'section' => ['reports'],
-            'permissions' => 'reports.index',
-            'child_items' => [],
+            'child_items' => [
+                [
+                    'title'     => __('Report'),
+                    'route'     => route('reports.index'),
+                    'icon'      => 'gi gi-pie_chart',
+                    'routeName' => 'reports',
+                    'permissions' => 'reports.index'
+                ], [
+                    'title'     => __('Agent Report'),
+                    'route'     => route('reports.by_agents'),
+                    'icon'  => 'gi gi-pie_chart',
+                    'routeName' => 'reports',
+                    'permissions' => 'reports.agent'
+                ]
+            ],
         ],
         [
             'title' => __('Roles Management'),
