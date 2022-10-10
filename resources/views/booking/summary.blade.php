@@ -110,7 +110,7 @@
                                                     <td>{{ $order_detail->change_from->seat_id }}</td>
                                                     <td>{{ number_format($order_detail->change_from->price) }}</td>
                                                     <td>{{ $order_detail->change_from->time_to_start }}</td>
-                                                    <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                    <td>{{ $order_detail->change_from->by_agent->name ?? '' }}</td>
                                                     <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
                                                 <tr class="success">
