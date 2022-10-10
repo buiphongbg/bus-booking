@@ -1294,6 +1294,21 @@ class BookingService
         return $dates;
     }
 
+    public function getListBusesByDate(string $pickupDate)
+    {
+        $holiday = $this->checkHoliday($pickupDate);
+
+        return RouteHour::select('id', 'route_id')
+            ->with('route')
+            ->whereHas('route', function ($query) {
+                $query->where('parent', 0);
+            })
+            ->where('is_holiday', empty($holiday) ? 0 : 1)
+            ->groupBy('route_id')
+            ->get();
+
+    }
+
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
     {
         /** @var Route $prevRoute */
