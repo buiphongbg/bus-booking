@@ -1,3 +1,4 @@
+@inject('routeService', 'App\Services\RouteService')
 <style>
     * {
         -webkit-box-sizing: border-box;
@@ -110,7 +111,7 @@
                                 <td class="text-center">{{ $seat_id }}</td>
                                 <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                                 <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                                <td>{{ $order_detail->route->name }}</td>
+                                <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                                 <td>{{ $order_detail->customer_book->note ?? '' }}</td>
                             </tr>
                         @endforeach
@@ -129,7 +130,7 @@
                                 <td class="text-center">{{ $seat_id }}</td>
                                 <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                                 <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                                <td>{{ $order_detail->route->name }}</td>
+                                <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                                 <td>{{ $order_detail->customer_book->note ?? '' }}</td>
                             </tr>
                         @endforeach

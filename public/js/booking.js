@@ -205,6 +205,7 @@ function makeBooking(seatId, orderCode) {
     formWrapper.waitMe();
     $.post('/booking/book-seat', {
         start_location_id: $('#from-select-chosen').val(),
+        pickup_time: $('#hour-select-choosen option:selected').text(),
         seat_id: seatId,
         order_code: orderCode,
         route_hour_id: $('[name=route_hour_id]').val(),

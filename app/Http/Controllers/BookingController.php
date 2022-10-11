@@ -128,7 +128,7 @@ class BookingController extends Controller
             $booking_detail = BusOrderDetail::find($request->session()->get('booking_id'));
 
             $preload_data = [
-                'from_id' => $booking_detail->route->from,
+                'from_id' => $booking_detail->start_location_id,
                 'to_id' => $booking_detail->route->to,
                 'pickup_date' => !empty($booking_detail->bus_order->date_to_start) ?
                     Carbon::parse($booking_detail->bus_order->date_to_start)->format('d-m-Y') : '',
@@ -139,7 +139,7 @@ class BookingController extends Controller
             ];
 
             $route_hours = $this->routeService->getRouteHours(
-                $booking_detail->route->from,
+                $booking_detail->start_location_id,
                 $booking_detail->route->to,
                 $booking_detail->bus_order->bus_type_id,
                 $booking_detail->bus_order->date_to_start
