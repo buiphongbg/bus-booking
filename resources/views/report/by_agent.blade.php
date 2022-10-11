@@ -311,7 +311,7 @@
                                                         @break
                                                     @endswitch
                                                 </td>
-                                                <td>{{ $routeService->getRouteName($agentLog->route) }}</td>
+                                                <td>{{ !empty($agentLog->bus_order_detail) ? $routeService->getRouteNameForOrder($agentLog->bus_order_detail) : $routeService->getRouteName($agentLog->route) }}</td>
                                                 <td class="text-right">
                                                     {{ empty($agentLog->payment_method) || $agentLog->payment_method == 'cash' ? $agentLog->report_price : '' }}
                                                 </td>

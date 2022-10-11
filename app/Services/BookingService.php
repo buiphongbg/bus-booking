@@ -195,7 +195,8 @@ class BookingService
                 'price' => $price,
                 'original_price' => $price,
                 'seat_id' => $request->seat_id,
-                'time_to_start' => $route_hour->hour,
+                'time_to_start' => $request->pickup_time,
+                'route_start_time' => $route_hour->hour,
                 'time_to_end' => $time_to_end,
                 'seat_status' => 'hold',
                 'created_by' => session('booking_agent_id')
@@ -298,6 +299,7 @@ class BookingService
                         AgentActionLog::create([
                             'agent_id' => $agent->id,
                             'list_bus_order_id' => $order_detail->bus_order_id,
+                            'bus_order_detail_id' => $order_detail->id,
                             'route_id' => $order_detail->route_id,
                             'seat_id' => $order_detail->seat_id,
                             'price' => $order_detail->price,
@@ -446,6 +448,7 @@ class BookingService
                     $agentLogs[] = [
                         'agent_id' => $agent->id,
                         'list_bus_order_id' => $order_detail->bus_order_id,
+                        'bus_order_detail_id' => $order_detail->id,
                         'route_id' => $order_detail->route_id,
                         'seat_id' => $order_detail->seat_id,
                         'action' => 'book',
@@ -561,6 +564,7 @@ class BookingService
                         AgentActionLog::create([
                             'agent_id' => $agent->id,
                             'list_bus_order_id' => $order_detail->bus_order_id,
+                            'bus_order_detail_id' => $order_detail->id,
                             'route_id' => $order_detail->route_id,
                             'seat_id' => $order_detail->seat_id,
                             'action' => 'confirm_payment',
@@ -649,7 +653,7 @@ class BookingService
             $customer_book_id = $current_order_detail->customer_book_id;
             $booking_code = $current_order_detail->customer_book->code;
 
-            if ($bus_order->id != $old_bus_order_id || $route_hour->route_id != $current_order_detail->route_id || $route_hour->hour != $current_order_detail->time_to_start) {
+            if ($bus_order->id != $old_bus_order_id || $route_hour->route_id != $current_order_detail->route_id || $route_hour->hour != $current_order_detail->route_start_time) {
                 /** @var CustomerBookDetail $new_customer_book_detail */
                 $new_customer_book_detail = CustomerBookDetail::create([
                     'code' => $this->_getCodeCustomerBook($route_hour->route, $bus_order->date_to_start),
@@ -724,6 +728,7 @@ class BookingService
                 AgentActionLog::create([
                     'agent_id' => $agent->id,
                     'list_bus_order_id' => $new_order_detail->bus_order_id,
+                    'bus_order_detail_id' => $new_order_detail->id,
                     'route_id' => $new_order_detail->route_id,
                     'seat_id' => $request->seat_id,
                     'action' => 'change_date',

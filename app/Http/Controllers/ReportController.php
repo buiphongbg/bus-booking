@@ -89,7 +89,7 @@ class ReportController extends Controller
             } else {
                 $agentIds = [$request->input('agent_id')];
             }
-            $agentLogs = AgentActionLog::with(['bus_order', 'bus_order.route', 'route', 'agent:id,name'])
+            $agentLogs = AgentActionLog::with(['bus_order', 'bus_order.route', 'route', 'bus_order_detail', 'agent:id,name'])
                 ->whereIn('agent_id', $agentIds)
                 ->whereDate('created_at', Carbon::createFromFormat('d-m-Y', $request->input('start_date'))->toDateString())
                 ->where('list_bus_order_id', '>', 0)

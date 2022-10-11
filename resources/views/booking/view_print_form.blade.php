@@ -13,6 +13,7 @@
     </style>
 @endpush
 @section('content')
+    @inject('routeService', 'App\Services\RouteService')
     <!-- Page Content -->
     <div id="page-content">
         <!-- Navigation info -->
@@ -140,7 +141,7 @@
                                                     <td class="text-center {{ $order_detail->seat_status }}">{{ $index == 0 ? $i : '' }}</td>
                                                     <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                                                     <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                                                    <td>{{ $order_detail->route->name ?? '' }}</td>
+                                                    <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                                                     <td>{{ $order_detail->customer_book->note ?? '' }}</td>
                                                     <td>
                                                         @if($order_detail->seat_status == 'complete')

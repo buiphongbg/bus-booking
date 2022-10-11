@@ -104,7 +104,7 @@
                                                 <tr class="danger">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th>-</th>
-                                                    <td>{{ $routeService->getRouteName($order_detail->change_from->route) }}</td>
+                                                    <td>{{ $routeService->getRouteNameForOrder($order_detail->change_from) }}</td>
                                                     <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->change_from->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->change_from->seat_id }}</td>
@@ -116,7 +116,7 @@
                                                 <tr class="success">
                                                     <td></td>
                                                     <th>+</th>
-                                                    <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                    <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                                                     <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->seat_id }}</td>
@@ -129,7 +129,7 @@
                                                 <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
                                                     <td>{{ $index + 1 }}</td>
                                                     <th></th>
-                                                    <td>{{ $routeService->getRouteName($order_detail->route) }}</td>
+                                                    <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                                                     <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->seat_id }}</td>

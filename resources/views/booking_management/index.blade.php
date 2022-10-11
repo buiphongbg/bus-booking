@@ -2,6 +2,7 @@
 @section('title', 'Booking Management')
 @section('content')
     @inject('bookingService', 'App\Services\BookingService')
+    @inject('routeService', 'App\Services\RouteService')
     <div id="page-booking-management">
         <!-- Page Content -->
         <div id="page-content">
@@ -108,7 +109,7 @@
                         <td>
                             {{ $index }}
                         </td>
-                        <td>{{ $order_detail->route->name ?? '' }}</td>
+                        <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                         <td>{{ \Carbon\Carbon::parse($order_detail->bus_order->date_to_start)->format('d-m-Y') }}</td>
                         <td>{{ $order_detail->time_to_start }}</td>
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>

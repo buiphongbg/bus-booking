@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property bool $is_owner
  * @property string $time_to_start
  * @property string $time_to_end
+ * @property string $route_start_time
  * @property int $start_location_id
  * @property string $note
  * @property int $last_updated_by
@@ -54,7 +55,7 @@ class BusOrderDetail extends Model
     protected $fillable = [
         'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_book_id', 'time_to_start', 'time_to_end',
         'price', 'seat_status', 'created_by', 'start_location_id', 'change_to_id', 'original_price', 'note',
-        'last_updated_by', 'last_booked_at', 'cancelled_at', 'cancelled_by'
+        'last_updated_by', 'last_booked_at', 'cancelled_at', 'cancelled_by', 'route_start_time'
     ];
 
     public function bus_order(): BelongsTo
