@@ -4,6 +4,8 @@ namespace App\Jobs;
 
 use App\Mail\BookingInvoice;
 use App\Models\CustomerBookDetail;
+use App\Services\SettingService;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -35,8 +37,40 @@ class SendBookingInvoiceMail implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(SettingService $settingService)
     {
-        Mail::to($this->email)->send(new BookingInvoice($this->customerBook));
+        $companyName = $settingService->getSetting('email_company_name');
+        $mailContent = $settingService->getSetting('book_email_template');
+        if (!empty($mailContent)) {
+            $replaceKeys = [
+                '[company_name]', '[from_location_name]', '[to_location_name]', '[from_location_address]',
+                '[to_location_address]', '[from_location_phone]', '[to_location_phone]', '[invoice]', '[booked_seats]',
+                '[bus_index]', '[customer_name]', '[customer_phone]', '[book_comment]', '[start_date]', '[start_time]'
+            ];
+            $replaceValues = [
+                $companyName,
+                $this->customerBook->route->from_location->name,
+                $this->customerBook->route->to_location->name,
+                $this->customerBook->route->from_location->address,
+                $this->customerBook->route->to_location->address,
+                $this->customerBook->route->from_location->contact_phones,
+                $this->customerBook->route->to_location->contact_phones,
+                $this->customerBook->code,
+                !empty($this->customerBook->order_details) ? implode(', ', $this->customerBook->order_details->pluck('seat_id')->toArray()) : '',
+                !empty($this->customerBook->order_details) ? implode(', ', $this->customerBook->order_details->pluck('bus_order.bus_index')->toArray()) : '',
+                $this->customerBook->customer->name,
+                $this->customerBook->customer->phone,
+                $this->customerBook->note,
+                Carbon::parse($this->customerBook->date_to_start)->format('l M d Y'),
+                $this->customerBook->time_to_start
+            ];
+            $mailContent = str_replace($replaceKeys, $replaceValues, $mailContent);
+
+            Mail::html($mailContent, function ($message) {
+                $message->to($this->email)->subject('Booking invoice');
+            });
+        } else {
+            Mail::to($this->email)->send(new BookingInvoice($this->customerBook));
+        }
     }
 }

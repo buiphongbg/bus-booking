@@ -252,7 +252,22 @@
             'icon' => 'gi gi-settings',
             'section' => ['settings'],
             'permissions' => 'settings.index',
-            'child_items' => [],
+            'child_items' => [
+                [
+                    'title'     => __('Settings'),
+                    'route'     => route('settings.index'),
+                    'icon'  => 'gi gi-settings',
+                    'routeName' => 'settings',
+                    'permissions' => 'settings.index'
+                ],
+                [
+                    'title'     => __('Email template'),
+                    'route'     => route('settings.email_template'),
+                    'icon'  => 'gi gi-envelope',
+                    'routeName' => 'settings',
+                    'permissions' => 'settings.index'
+                ]
+            ],
         ],
         [
             'title' => __('Restrictions'),

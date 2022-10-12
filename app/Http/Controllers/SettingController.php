@@ -280,4 +280,30 @@ class SettingController extends Controller
                 ];
         }
     }
+
+    public function emailTemplateSetting()
+    {
+        $settings = Setting::whereIn('setting_key', ['email_company_name', 'book_email_template',
+            'cancellation_email_template', 'change_email_template'])
+            ->pluck('setting_value', 'setting_key');
+
+        return view('setting.email_template', compact('settings'));
+    }
+
+    public function saveEmailTemplateSetting(Request $request)
+    {
+        $settingKeys = ['email_company_name', 'book_email_template', 'cancellation_email_template', 'change_email_template'];
+
+        foreach ($settingKeys as $key) {
+            if ($request->has($key)) {
+                Setting::updateOrCreate([
+                    'setting_key' => $key
+                ], [
+                    'setting_value' => $request->input($key)
+                ]);
+            }
+        }
+        $this->settingService->clearCache();
+        return redirect(route('settings.email_template'));
+    }
 }
