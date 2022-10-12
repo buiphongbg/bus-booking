@@ -132,3 +132,9 @@
 - BOOK-69: update role-permission for report
 - BOOK-104: update show agent info when changing seat
 - BOOK-94: update statistic data dashboard
+####V2.5.0 - 2022-10-12
+- BOOK-65: add setting email template
+- BOOK-94: fix error toggle statistic data
+- BOOK-104: change seat, set changed agent as creator for new seat
+- BOOK-98: Fix error create customer book code after clear cache
+- Update route name, start time for sub-location bookings
