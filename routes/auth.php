@@ -170,6 +170,8 @@ Route::middleware('auth')->group(function () {
         Route::group(['middleware' => 'role_or_permission:Administrators|settings.index'], function () {
             Route::get('/', [SettingController::class, 'index'])->name('settings.index');
             Route::post('/', [SettingController::class, 'update'])->name('settings.update');
+            Route::get('/email-template', [SettingController::class, 'emailTemplateSetting'])->name('settings.email_template');
+            Route::post('/email-template', [SettingController::class, 'saveEmailTemplateSetting'])->name('settings.update_email_template');
         });
         Route::group(['middleware' => 'role_or_permission:Administrators|settings.restrictions'], function () {
             Route::get('/restrictions', [SettingController::class, 'restrictions'])->name('settings.restrictions');
