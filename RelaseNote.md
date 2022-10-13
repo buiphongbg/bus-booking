@@ -142,3 +142,4 @@
 - BOOK-69: fix error check administrator role
 - BOOK-105: fix error log price for agent logs
 - BOOK-69: fix error validate permission for customer
+- BOOK-106: update border color between booked seat
