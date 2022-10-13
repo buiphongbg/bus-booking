@@ -13,8 +13,8 @@ class HolidayController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['role_or_permission:super-admin|holidays.index'])->only('index');
-        $this->middleware(['role_or_permission:super-admin|holidays.create'])->except('index');
+        $this->middleware(['role_or_permission:Administrators|holidays.index'])->only('index');
+        $this->middleware(['role_or_permission:Administrators|holidays.create'])->except('index');
     }
 
     public function index()
