@@ -138,3 +138,7 @@
 - BOOK-104: change seat, set changed agent as creator for new seat
 - BOOK-98: Fix error create customer book code after clear cache
 - Update route name, start time for sub-location bookings
+####V2.5.1 - 2022-10-13
+- BOOK-69: fix error check administrator role
+- BOOK-105: fix error log price for agent logs
+- BOOK-69: fix error validate permission for customer
