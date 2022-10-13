@@ -2,6 +2,9 @@
     $cell_type = !empty($layout_config['cells_type'][$id]) ? $layout_config['cells_type'][$id] : '';
     $seat_id = $layout_config['seat_ids'][$id] ?? '';
     $order_detail = !empty($booked_seats) ? $booked_seats->where('seat_id', $seat_id)->first() : null;
+    if (!empty($belowId) && !empty($layout_config['seat_ids'][$belowId])) {
+        $below_order_detail = !empty($booked_seats) ? $booked_seats->where('seat_id', $layout_config['seat_ids'][$belowId])->first() : null;
+    }
     $class = $cell_type . ' seat-item';
     if (!empty($order_detail)) {
         $class .= ' ' . $order_detail->seat_status;
@@ -10,6 +13,9 @@
         }
     } else {
         $class .= ' available';
+    }
+    if (!empty($below_order_detail) && !empty($order_detail) && $below_order_detail->seat_status == 'complete' && $order_detail->seat_status == $below_order_detail->seat_status) {
+        $class .= ' same-status-below';
     }
     switch ($cell_type) {
         case 'non-seat':
@@ -22,6 +28,7 @@
 @endphp
 <div class="cell-item {{ $class ?? '' }}"
      data-id="{{ $seat_id }}"
+     data-below-id="{{ $belowId ?? '' }}"
      data-status="{{ $order_detail->seat_status ?? '' }}"
      @if(!empty($order_detail))
          data-book-id="{{ $order_detail->id ?? '' }}"

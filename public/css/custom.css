@@ -181,6 +181,9 @@ tr.underline td {
 .bus-seat-layout .cell-item.white-border {
     border-color: #fff;
 }
+.bus-seat-layout .cell-item.same-status-below.complete {
+    border-bottom: 1px solid #fff !important;
+}
 .bus-seat-layout .cell-item input {
     border: none;
 }
