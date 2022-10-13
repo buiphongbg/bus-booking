@@ -13,8 +13,8 @@ class UserController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['role_or_permission:super-admin|users.index'])->only('index');
-        $this->middleware(['role_or_permission:super-admin|users.create'])->except('index');
+        $this->middleware(['role_or_permission:Administrators|users.index'])->only('index');
+        $this->middleware(['role_or_permission:Administrators|users.create'])->except('index');
     }
 
     public function index()
