@@ -17,7 +17,7 @@ class CustomerController extends Controller
     public function __construct(CustomerService $customerService)
     {
         $this->middleware(['role_or_permission:Administrators|customers.index'])->only('index');
-        $this->middleware(['role_or_permission:Administrators|customers.create'])->except('index');
+        $this->middleware(['role_or_permission:Administrators|customers.create'])->except(['index', 'getDataForAutoComplete', 'show']);
 
         $this->customerService = $customerService;
     }
