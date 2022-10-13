@@ -302,7 +302,7 @@ class BookingService
                             'bus_order_detail_id' => $order_detail->id,
                             'route_id' => $order_detail->route_id,
                             'seat_id' => $order_detail->seat_id,
-                            'price' => $order_detail->price,
+                            'price' => !empty($has_free_ticket) ? 0 : $order_detail->price,
                             'action' => 'cancel',
                             'payment_method' => 'cash'
                         ]);
