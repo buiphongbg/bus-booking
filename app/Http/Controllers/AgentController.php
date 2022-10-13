@@ -16,7 +16,7 @@ class AgentController extends Controller
     public function __construct()
     {
         $this->middleware(['role_or_permission:Administrators|agents.index'])->only('index');
-        $this->middleware(['role_or_permission:Administrators|agents.create'])->except('index');
+        $this->middleware(['role_or_permission:Administrators|agents.create'])->except(['index']);
     }
 
     public function index(Request $request)
