@@ -17,7 +17,7 @@
             @foreach($availableRoutes as $availableRoute)
                 <tr>
                     <td>
-                        @if(!empty($busOrders[$availableRoute['route_id']]))
+                        @if(!empty($availableRoute['buses']))
                             <a href="#" class="btn btn-sm btn-default" onclick="toggleBusOrders({{ $availableRoute['route_id'] }}, this)">
                                 <i class="fa fa-plus"/>
                             </a>
@@ -31,17 +31,17 @@
                     <td>{{ $availableRoute['reserved_seats'] }}</td>
                     <td></td>
                 </tr>
-                @if(!empty($busOrders[$availableRoute['route_id']]))
-                    @foreach($busOrders[$availableRoute['route_id']] as $busOrder)
+                @if(!empty($availableRoute['buses']))
+                    @foreach($availableRoute['buses'] as $busOrder)
                         <tr class="bus-order-{{ $availableRoute['route_id'] }} hidden">
                             <td></td>
-                            <td>{{ $busOrder->route ? $routeService->getRouteName($busOrder->route) : '' }}</td>
-                            <td>{{ $busOrder->routeHour->hour ?? '' }}</td>
-                            <td>{{ $busOrder->bus_type->name ?? '' }}</td>
-                            <td>{{ $busOrder->bus_index }}</td>
-                            <td>{{ $busOrder->booked_seats }}</td>
-                            <td>{{ $busOrder->reserved_seats }}</td>
-                            <td>{{ $busOrder->remaining_seats }}</td>
+                            <td>{{ $busOrder['route_name'] }}</td>
+                            <td>{{ $busOrder['hour'] }}</td>
+                            <td>{{ $busOrder['bus_type'] }}</td>
+                            <td>{{ $busOrder['bus_index'] }}</td>
+                            <td>{{ $busOrder['booked_seats'] }}</td>
+                            <td>{{ $busOrder['reserved_seats'] }}</td>
+                            <td>{{ $busOrder['remaining_seats'] }}</td>
                         </tr>
                     @endforeach
                 @endif
