@@ -39,7 +39,7 @@ class Location extends Model
         return $this->hasMany(Location::class, 'loc_id', 'loc_id');
     }
 
-    public function getContactPhonesAttributes(): string
+    public function getContactPhonesAttribute(): string
     {
         return $this->phone . (!empty($this->phone_2) ? ' - ' . $this->phone_2 : '');
     }
