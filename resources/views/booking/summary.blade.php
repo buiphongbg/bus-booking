@@ -179,5 +179,5 @@
     </div>
 @stop
 @push('scripts')
-    <script src="{{ asset('js/invoice.js?v=1.0.1') }}"></script>
+    <script src="{{ asset('js/invoice.js?v=1.0.2') }}"></script>
 @endpush

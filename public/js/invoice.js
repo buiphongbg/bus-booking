@@ -8,7 +8,11 @@ function sendETicket() {
             email: email,
             invoice_code: invoiceCode
         }, function (res) {
-
+            if (res.success) {
+                alert('E-ticket has been sent to ' + email);
+            } else {
+                alert(res.message);
+            }
         })
     }
 }
