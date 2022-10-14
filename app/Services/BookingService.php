@@ -1248,13 +1248,12 @@ class BookingService
     {
         $holiday = $this->checkHoliday($pickupDate);
 
-        return RouteHour::select('id', 'route_id')
-            ->with('route')
+        return RouteHour::select('id', 'route_id', 'hour', 'bus_type_id', 'quantity')
+            ->with(['route', 'busType'])
             ->whereHas('route', function ($query) {
                 $query->where('parent', 0);
             })
             ->where('is_holiday', empty($holiday) ? 0 : 1)
-            ->groupBy('route_id')
             ->get();
 
     }
