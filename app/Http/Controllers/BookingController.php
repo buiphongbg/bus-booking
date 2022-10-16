@@ -9,6 +9,7 @@ use App\Http\Requests\CheckPriceRequest;
 use App\Http\Requests\CheckSeatInfoRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
+use App\Http\Requests\ListAssignBusRequest;
 use App\Http\Requests\LoadSeatLayoutRequest;
 use App\Http\Requests\UpdateSeatNoteRequest;
 use App\Jobs\SendBookingInvoiceMail;
@@ -427,136 +428,6 @@ class BookingController extends Controller
     public function getToLocations(Request $request)
     {
         return $this->bookingService->getToLocations($request->input('from_location_id', 0));
-    }
-
-    public function ajaxLoadAssignBus(Request $request){
-        $from = $request->from_location_id;
-        $to = $request->to_location_id;
-        $hour = $request->hour;
-        $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
-                                ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
-                                ->whereHas('route', function($q) use ($from, $to){
-                                    $q->whereFrom($from)
-                                    ->whereTo($to);
-                                })
-                                ->whereHas('routeHour', function($q) use ($hour){
-                                    $q->whereHour($hour);
-                                })
-                                ->whereStatus('pending')
-                                ->get();
-        return json_encode($busOrders);
-    }
-
-    public function assignBus(Request $request){
-        $fromLocations = $this->bookingService->getFromLocations();
-        $user = Auth::user();
-        $routeFrom = $user->location_id;
-
-        $from = Location::whereId($routeFrom)->first();
-        if($request->toLocation){
-            $routeTo = $request->toLocation;
-            $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
-                                    ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
-                                    ->whereHas('route', function($q) use ($routeFrom, $routeTo){
-                                        $q->whereFrom($routeFrom)
-                                            ->whereTo($routeTo);
-                                    })
-                                    ->whereStatus('pending')
-                                    ->get();
-        }else{
-            $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
-                                    ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
-                                    ->whereHas('route', function($q) use ($routeFrom){
-                                        $q->whereFrom($routeFrom);
-                                    })
-                                    ->whereStatus('pending')
-                                    ->get();
-        }
-
-        $listHour = [];
-        $listTo = [];
-        foreach($busOrders as $bus){
-            $to = $bus->route->to_location->toArray();
-            $listTo[$to['id']] = $to['name'];
-            $routeHour = $bus->routeHour->toArray();
-            array_push($listHour, $routeHour['hour']);
-        }
-        $listHour = array_unique($listHour);
-
-        $listDriver = BusDriver::whereStatus(true)
-                                ->whereWorkStatus("free")
-                                ->get();
-        $listBuses = Bus::whereStatus(true)
-                                ->whereWorkStatus("free")
-                                ->get();
-        return view('booking.assign', compact('user', 'from', 'fromLocations', 'listBuses', 'listDriver', 'listTo', 'listHour', 'busOrders'));
-    }
-
-    public function assignBusConfirm(Request $request){
-        try {
-            $user = Auth::user();
-            DB::transaction(function () use ($request, $user) {
-                BusAssign::create([
-                    'bus_order_id'      => $request->bus_order_id,
-                    'bus_id'            => $request->bus_id,
-                    'bus_driver_id_01'  => $request->bus_driver_id_01,
-                    'bus_driver_id_02'  => $request->bus_driver_id_02,
-                    'timer'             => $request->route_time,
-                    'hour_start'        => Carbon::parse(Carbon::now()->format('Y-m-d'). ' '.$request->route_hour),
-                    'created_by'        => $user->id
-                ]);
-
-                // update bus order status
-                ListBusOrder::whereId($request->bus_order_id)
-                        ->update(['status' => 'finish']);
-
-                // update Bus status
-                Bus::whereId($request->bus_id)
-                    ->update(['last_location' => $request->location_id,
-                                'work_status' => 'busy'
-                            ]);
-
-                // Update Bus Driver
-                BusDriver::whereId($request->bus_driver_id_01)
-                        ->update(['last_location' => $request->location_id,
-                            'work_status' => 'busy'
-                        ]);
-                if( isset($request->bus_driver_id_02) ){
-                    BusDriver::whereId($request->bus_driver_id_02)
-                        ->update(['last_location' => $request->location_id,
-                            'work_status' => 'busy'
-                        ]);
-                }
-            });
-            return json_encode([
-                'code'  => 200,
-                'msg'   => "Assign Bus Successful"
-            ]);
-        } catch (\Exception $e) {
-            // return fail
-            return json_encode([
-                'code'  => 201,
-                'msg'   => $e->getMessage()
-            ]);
-        }
-
-    }
-
-    public function assignBusStart(Request $request){
-        try {
-            BusAssign::where('bus_order_id', $request->bus_order_id)
-                        ->update(['status' => 'completed']);
-            return json_encode([
-                'code'  => 200,
-                'msg'   => "Bus Start Successful"
-            ]);
-        } catch (\Exception $e) {
-            // return fail
-            return json_encode([
-                'code'  => 201,
-                'msg'   => $e->getMessage()
-            ]);
-        }
     }
 
     public function printBusOrder(int $bus_order)

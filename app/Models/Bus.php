@@ -5,19 +5,28 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string $status
+ */
 class Bus extends Model
 {
     use HasFactory;
 
+    const STATUS_FREE = 'free';
+    const STATUS_BUSY = 'busy';
+    const STATUS_MAINTENANCE = 'maintainance';
+    const STATUS_ASSIGNED = 'assigned';
     const STATUS = [
-        'maintainance'  => 'MAINTAINANCE',
-        'busy'          => 'BUSY',
-        'free'          => 'FREE'
+        self::STATUS_MAINTENANCE   => 'MAINTAINANCE',
+        self::STATUS_BUSY          => 'BUSY',
+        self::STATUS_ASSIGNED      => 'ASSIGNED',
+        self::STATUS_FREE          => 'FREE'
     ];
 
     protected $fillable= [
-        'plate_number', 'registration', 'exp', 
-        'last_location', 'bus_type_id', 'work_status', 
+        'plate_number', 'registration', 'exp',
+        'last_location', 'bus_type_id', 'work_status',
         'status', 'created_by'
     ];
 

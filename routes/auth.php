@@ -27,6 +27,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\BusAssignmentController;
 
 Route::middleware('auth')->group(function () {
     /*
@@ -106,9 +107,9 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::middleware('role_or_permission:Administrators|booking.assign')->group(function () {
-            Route::get('/assign', [BookingController::class, 'assignBus'])->name('booking.assign');
-            Route::post('/assign/confirm', [BookingController::class, 'assignBusConfirm'])->name('booking.assign.confirm');
-            Route::post('/assign/start', [BookingController::class, 'assignBusStart'])->name('booking.assign.start');
+            Route::get('/assign', [BusAssignmentController::class, 'assignBus'])->name('booking.bus_assign');
+            Route::post('/assign/confirm', [BusAssignmentController::class, 'assignBusConfirm'])->name('booking.bus_assign.confirm');
+            Route::post('/assign/start', [BusAssignmentController::class, 'assignBusStart'])->name('booking.bus_assign.start');
         });
 
         Route::middleware('role_or_permission:Administrators|booking.assign.listing')->group(function () {

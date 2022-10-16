@@ -7,14 +7,19 @@ namespace App\Services;
 use App\Dtos\BusOrderItemData;
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
+use App\Exceptions\DataInvalidException;
 use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookSeatRequest;
+use App\Http\Requests\BusAssignRequest;
 use App\Http\Requests\CancelConfirmedBookingRequest;
 use App\Http\Requests\ConfirmBookingRequest;
 use App\Http\Requests\ConfirmPaymentBookingRequest;
 use App\Http\Requests\GetBookingOrderRequest;
 use App\Models\Agent;
 use App\Models\AgentActionLog;
+use App\Models\Bus;
+use App\Models\BusAssign;
+use App\Models\BusDriver;
 use App\Models\BusType;
 use App\Models\Customer;
 use App\Models\CustomerBookDetail;
@@ -1310,7 +1315,54 @@ class BookingService
             })
             ->where('is_holiday', empty($holiday) ? 0 : 1)
             ->get();
+    }
 
+    public function assignBus(BusAssignRequest $request): bool
+    {
+        DB::beginTransaction();
+        try {
+            /** @var BusDriver $driver */
+            $driver = BusDriver::lockForUpdate()->find($request->bus_driver_1);
+            if (empty($driver) && $driver->status != BusDriver::STATUS_FREE) {
+                DB::rollBack();
+                throw  new DataInvalidException(__('Thông tin lái xe chưa chính xác'), 400);
+            }
+            /** @var Bus $bus */
+            $bus = Bus::lockForUpdate()->find($request->bus_id);
+            if (empty($bus) && $bus->status != Bus::STATUS_FREE) {
+                DB::rollBack();
+                throw  new DataInvalidException(__('Thông tin xe chưa chính xác'), 400);
+            }
+            /** @var ListBusOrder $busOrder */
+            $busOrder = ListBusOrder::lockForUpdate()->find($request->bus_order_id);
+
+            BusAssign::create([
+                'bus_order_id'      => $request->bus_order_id,
+                'bus_id'            => $request->bus_id,
+                'bus_driver_id_01'  => $request->bus_driver_1,
+                'bus_driver_id_02'  => $request->bus_driver_id_2 ?? 0,
+                'timer'             => $busOrder->route->timer,
+                'hour_start'        => date('Y-m-d H:i:s', $busOrder->start_time),
+                'created_by'        => Auth::id()
+            ]);
+
+            $driver->update([
+                'status' => BusDriver::STATUS_BUSY
+            ]);
+            $bus->update([
+                'status' => Bus::STATUS_BUSY
+            ]);
+            $busOrder->update([
+                'status' => 'finish'
+            ]);
+
+            DB::commit();
+            return true;
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            Log::error('[AssignBus] Error: ' . $exception->getMessage());
+            throw new DataInvalidException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
+        }
     }
 
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array

@@ -5,8 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property string $status
+ * @property Bus $bus
+ * @property ListBusOrder $busOrder
+ * @property BusDriver $busDriver01
+ * @property BusDriver $busDriver02
+ */
 class BusAssign extends Model
 {
+    const STATUS_STARTED = 'started';
+    const STATUS_COMPLETED = 'completed';
+
     use HasFactory;
 
     protected $fillable = [

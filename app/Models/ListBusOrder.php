@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 
 /**
@@ -29,11 +30,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $remaining_seats
  * @property Route $route
  * @property BusType $bus_type
+ * @property BusAssign $bus_assign
  * @property BusOrderDetail[] $order_details
  * @property BusOrderDetail[] $available_order_details
  */
 class ListBusOrder extends Model
 {
+    const STATUS_FINISH = 'finish';
+
     use HasFactory;
 
     protected $fillable = [
@@ -64,7 +68,12 @@ class ListBusOrder extends Model
         return $this->hasMany(BusOrderDetail::class, 'bus_order_id');
     }
 
-    public function available_order_details()
+    public function bus_assign(): HasOne
+    {
+        return $this->hasOne(BusAssign::class, 'bus_order_id');
+    }
+
+    public function available_order_details(): HasMany
     {
         return $this->order_details()->where('seat_status', '<>', 'cancelled');
     }
