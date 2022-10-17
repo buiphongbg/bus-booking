@@ -4,12 +4,16 @@ namespace App\Providers;
 
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
+use App\Events\BusFinished;
+use App\Events\BusStarted;
 use App\Events\HolidayDeleted;
 use App\Events\HolidayUpdated;
 use App\Events\LocationUpdated;
 use App\Events\RouteUpdated;
 use App\Listeners\BookingCancelledListener;
 use App\Listeners\BookingUpdatedListener;
+use App\Listeners\BusFinishedListener;
+use App\Listeners\BusStartedListener;
 use App\Listeners\HolidayDeletedListener;
 use App\Listeners\HolidayUpdatedListener;
 use App\Listeners\LocationUpdatedListener;
@@ -26,6 +30,12 @@ class EventServiceProvider extends ServiceProvider
      * @var array<class-string, array<int, class-string>>
      */
     protected $listen = [
+        BusStarted::class => [
+            BusStartedListener::class
+        ],
+        BusFinished::class => [
+            BusFinishedListener::class
+        ],
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],

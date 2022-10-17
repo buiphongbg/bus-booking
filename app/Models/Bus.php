@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int $id
  * @property string $status
+ * @property string $exp
  */
 class Bus extends Model
 {

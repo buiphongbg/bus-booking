@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property string $status
+ * @property string $timer
+ * @property string $hour_start
  * @property Bus $bus
  * @property ListBusOrder $busOrder
  * @property BusDriver $busDriver01

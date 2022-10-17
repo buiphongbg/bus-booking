@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Dtos\BusOrderItemData;
 use App\Events\BookingCancelled;
 use App\Events\BookingUpdated;
+use App\Events\BusStarted;
 use App\Exceptions\DataInvalidException;
 use App\Http\Requests\BookingChangeDateRequest;
 use App\Http\Requests\BookSeatRequest;
@@ -73,11 +74,18 @@ class BusAssignService
                 DB::rollBack();
                 throw  new DataInvalidException(__('Thông tin lái xe chưa chính xác'), 400);
             }
+            if ($driver->license_exp < Carbon::now()->toDateString()) {
+                throw  new DataInvalidException(__('Giấy phép lái xe của tài xế đã hết hạn'), 400);
+            }
+
             /** @var Bus $bus */
             $bus = Bus::lockForUpdate()->find($request->bus_id);
             if (empty($bus) && $bus->status != Bus::STATUS_FREE) {
                 DB::rollBack();
                 throw  new DataInvalidException(__('Thông tin xe chưa chính xác'), 400);
+            }
+            if (empty($bus->exp) || $bus->exp < Carbon::now()->toDateString()) {
+                throw  new DataInvalidException(__('Xe đã hết hạn đăng kiểm, vui lòng kiểm tra lại'), 400);
             }
             /** @var ListBusOrder $busOrder */
             $busOrder = ListBusOrder::lockForUpdate()->find($request->bus_order_id);
@@ -121,10 +129,47 @@ class BusAssignService
                 throw  new DataInvalidException(__('Thông tin chuyến xe chưa chính xác'), 400);
             }
             $busAssign->update(['status' => BusAssign::STATUS_STARTED]);
-            $busAssign->bus->update(['work_status' => Bus::STATUS_BUSY]);
-            $busAssign->busDriver01->update(['work_status' => Bus::STATUS_BUSY]);
+            $busAssign->bus->update([
+                'work_status' => Bus::STATUS_BUSY,
+                'last_location' => $busAssign->busOrder->route->from,
+                'current_location' => $busAssign->busOrder->route->to
+            ]);
+            $busAssign->busDriver01->update([
+                'work_status' => Bus::STATUS_BUSY,
+                'last_location' => $busAssign->busOrder->route->from,
+                'current_location' => $busAssign->busOrder->route->to
+            ]);
             if (!empty($busAssign->busDriver02)) {
-                $busAssign->busDriver02->update(['work_status' => Bus::STATUS_BUSY]);
+                $busAssign->busDriver02->update([
+                    'work_status' => Bus::STATUS_BUSY,
+                    'last_location' => $busAssign->busOrder->route->from,
+                    'current_location' => $busAssign->busOrder->route->to
+                ]);
+            }
+            DB::commit();
+            event(new BusStarted($busAssign));
+            return true;
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            Log::error('[StartBus] Error: ' . $exception->getMessage() . '. ' . $exception->getFile() . ':' . $exception->getLine());
+            throw new DataInvalidException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
+        }
+    }
+
+    public function handleBusFinished(int $busAssignId)
+    {
+        DB::beginTransaction();
+        try {
+            /** @var BusAssign $busAssign */
+            $busAssign = BusAssign::lockForUpdate()->find($busAssignId);
+            if (empty($busAssign)) {
+                throw  new DataInvalidException(__('Thông tin chuyến xe chưa chính xác'), 400);
+            }
+            $busAssign->update(['status' => BusAssign::STATUS_COMPLETED]);
+            $busAssign->bus->update(['work_status' => Bus::STATUS_FREE]);
+            $busAssign->busDriver01->update(['work_status' => Bus::STATUS_FREE]);
+            if (!empty($busAssign->busDriver02)) {
+                $busAssign->busDriver02->update(['work_status' => Bus::STATUS_FREE]);
             }
             DB::commit();
             return true;

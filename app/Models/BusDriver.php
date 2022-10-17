@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $name
  * @property string $status
+ * @property string $license_exp
  */
 class BusDriver extends Model
 {
