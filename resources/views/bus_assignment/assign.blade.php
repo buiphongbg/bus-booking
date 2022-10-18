@@ -52,12 +52,12 @@
                     </div>
                 </div>
                 <div class="col-lg-10 col-md-9">
-                    @{{ busOrder.code + ' - ' + busOrder.quantity + '(seats) - ' + busOrder.route.timer }}
+                    @{{ busOrder.code + ' - ' + busOrder.booked_seats + '(seats) - ' + busOrder.route.timer }}
                     <br>
                     <div class="row">
                         <div class="col-md-3">
                             <span>{{ __('Chọn tài xế 01') }}:</span><br>
-                            <select class="form-control" name="bus_driver_1" required>
+                            <select class="form-control" name="bus_driver_1" required :disabled="busOrder.disabled">
                                 <option value="">Select Bus Driver 01</option>
                                 <option v-for="driver in drivers"
                                         :disabled="driver.work_status !== 'free'"
@@ -68,7 +68,7 @@
                         </div>
                         <div class="col-md-3">
                             <span>{{ __('Chọn tài xế 02 (optional)') }}:</span><br>
-                            <select class="form-control" name="bus_driver_2">
+                            <select class="form-control" name="bus_driver_2" :disabled="busOrder.disabled">
                                 <option value="">Select Bus Driver 02</option>
                                 <option v-for="driver in drivers"
                                         :disabled="driver.work_status !== 'free'"
@@ -79,7 +79,7 @@
                         </div>
                         <div class="col-md-3">
                             <span>{{ __('Chọn bus') }}:</span><br>
-                            <select class="form-control" name="bus_id" required>
+                            <select class="form-control" name="bus_id" required :disabled="busOrder.disabled">
                                 <option v-for="bus in buses"
                                         :disabled="bus.work_status !== 'free'"
                                         :value="bus.id"
@@ -92,12 +92,19 @@
                                     v-if="!busOrder.bus_assign"
                                     v-on:click="busConfirm($event)">{{ __('Xác nhận') }}</button>
                             <template v-if="busOrder.bus_assign">
-                                <button type="button" class="btn btn-warning"
-                                        v-on:click="cancelAssign(busOrder.bus_assign.id, $event)">{{ __('Thay đổi') }}</button>
-                                <button type="button" class="btn btn-success ml-10"
-                                        v-on:click="busStart(busOrder.bus_assign.id, $event)">{{ __('Khởi hành') }}</button>
+                                <template v-if="busOrder.bus_assign.status === 'started'">
+                                    <span>@{{ countdown[busOrder.id] }}</span>
+                                </template>
+                                <template v-else-if="busOrder.bus_assign.status === 'completed'">
+                                    <span>Completed</span>
+                                </template>
+                                <template v-else>
+                                    <button type="button" class="btn btn-warning"
+                                            v-on:click="cancelAssign(busOrder.bus_assign.id, $event)">{{ __('Thay đổi') }}</button>
+                                    <button type="button" class="btn btn-success ml-10"
+                                            v-on:click="busStart(busOrder.bus_assign.id, $event)">{{ __('Khởi hành') }}</button>
+                                </template>
                             </template>
-
                         </div>
                     </div>
                 </div>
@@ -116,5 +123,6 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.5/plugin/duration.js"></script>
     <script src="{{ asset('js/bus_assignment.js?v=1.0.0') }}"></script>
 @endpush

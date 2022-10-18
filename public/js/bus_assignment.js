@@ -5,10 +5,14 @@ createApp({
             isHoliday: false,
             buses: BUSES || [],
             drivers: DRIVERS || [],
-            busOrders: BUS_ORDERS || []
+            busOrders: BUS_ORDERS || [],
+            countdown: {}
         }
     },
     mounted() {
+        dayjs.extend(window.dayjs_plugin_customParseFormat);
+        dayjs.extend(window.dayjs_plugin_duration);
+
         const currentApp = this;
         const fromSelect = $('#from-select-chosen');
         fromSelect.change(function() {
@@ -21,7 +25,20 @@ createApp({
 
         fromSelect.trigger('change');
 
-        dayjs.extend(window.dayjs_plugin_customParseFormat);
+        this.busOrders.forEach((busOrder, index) => {
+            currentApp.busOrders[index]['disabled'] = false;
+            if (busOrder.bus_assign) {
+                switch (busOrder.bus_assign.status) {
+                    case 'started':
+                        currentApp.initTimer(busOrder.bus_assign);
+                        currentApp.busOrders[index]['disabled'] = true;
+                        break;
+                    case 'completed':
+                        currentApp.busOrders[index]['disabled'] = true;
+                        break;
+                }
+            }
+        })
     },
     methods: {
         loadToLocations() {
@@ -144,15 +161,22 @@ createApp({
             }
         },
         busStart(busAssignId, event) {
-            $(event.target).waitMe();
-            $.post('/booking/assign/start', {bus_assign_id: busAssignId}, function (result) {
-                $(event.target).waitMe('hide');
-                if (result.code === 200) {
-
-                } else {
-                    alert("Start Fail!! Error: " + result.msg);
-                }
-            });
+            if (confirm('Xác nhận khởi hành chuyến xe?')) {
+                const currentApp = this;
+                $(event.target).waitMe();
+                $.post('/booking/assign/start', {bus_assign_id: busAssignId}, function (result) {
+                    $(event.target).waitMe('hide');
+                    if (result.code === 200) {
+                        if (result.bus_assign) {
+                            const busOrderIndex = currentApp.busOrders.findIndex(item => item.bus_assign.id == busAssignId);
+                            currentApp.busOrders[busOrderIndex].bus_assign = result.bus_assign;
+                            currentApp.initTimer(result.bus_assign);
+                        }
+                    } else {
+                        alert("Start Fail!! Error: " + result.msg);
+                    }
+                });
+            }
         },
         changeStatusRelation(busAssign, status) {
             let index = 0;
@@ -174,6 +198,22 @@ createApp({
                     this.buses[index].work_status = status;
                 }
             }
+        },
+        initTimer(busAssign) {
+            const currentApp = this;
+            const timer = busAssign.timer.split(':');
+            const seconds = (+timer[0]) * 60 * 60 + (+timer[1]) * 60 + (+timer[2]);
+            const endTime = dayjs(busAssign.hour_start).add(seconds, 'second');
+            let remainingSeconds = endTime.diff(dayjs(), 'seconds');
+            const intervalCountdown = setInterval(function () {
+                if (remainingSeconds > 0) {
+                    let duration = dayjs.duration(remainingSeconds, 'seconds');
+                    currentApp.countdown[busAssign.bus_order_id] = duration.format('HH:mm:ss');
+                    remainingSeconds -= 1;
+                } else {
+                    clearInterval(intervalCountdown);
+                }
+            }, 1000);
         }
     }
 }).mount('#bus-assignment-app');

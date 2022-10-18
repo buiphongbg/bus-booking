@@ -155,7 +155,7 @@ class BusAssignService
         }
     }
 
-    public function startBus(int $busAssignId): bool
+    public function startBus(int $busAssignId): BusAssign
     {
         DB::beginTransaction();
         try {
@@ -165,7 +165,10 @@ class BusAssignService
                 DB::rollBack();
                 throw  new DataInvalidException(__('Thông tin chuyến xe chưa chính xác'), 400);
             }
-            $busAssign->update(['status' => BusAssign::STATUS_STARTED]);
+            $busAssign->update([
+                'status' => BusAssign::STATUS_STARTED,
+                'hour_start' => Carbon::now()->toDateTimeString()
+            ]);
             $busAssign->bus->update([
                 'work_status' => Bus::STATUS_BUSY,
                 'last_location' => $busAssign->busOrder->route->from,
@@ -185,7 +188,7 @@ class BusAssignService
             }
             DB::commit();
             event(new BusStarted($busAssign));
-            return true;
+            return $busAssign;
         } catch (DataInvalidException $exception) {
             DB::rollBack();
             throw new BadRequestException($exception->getMessage());

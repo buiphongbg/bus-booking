@@ -1,5 +1,5 @@
 @extends('layouts.master')
-
+@section('title', 'Bus Drivers')
 @section('content')
     <div id="page-content">
         <ul id="nav-info" class="clearfix">

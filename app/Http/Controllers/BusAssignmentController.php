@@ -52,7 +52,6 @@ class BusAssignmentController extends Controller
         $listBuses = $this->busAssignService->listBuses();
 
         $startDate = Carbon::now()->toDateString();
-        $startDate = '2022-10-15';
 
         $busOrders = ListBusOrder::with(['bus_type', 'route', 'bus_assign'])
             ->where('date_to_start', $startDate)->get();
@@ -96,9 +95,10 @@ class BusAssignmentController extends Controller
     public function assignBusStart(Request $request): array
     {
         try {
-            $this->busAssignService->startBus($request->input('bus_assign_id'));
+            $busAssign = $this->busAssignService->startBus($request->input('bus_assign_id'));
             return [
                 'code'  => 200,
+                'bus_assign' => $busAssign,
                 'msg'   => "Bus Start Successful"
             ];
         } catch (\Exception $e) {
