@@ -211,9 +211,34 @@ createApp({
                     currentApp.countdown[busAssign.bus_order_id] = duration.format('HH:mm:ss');
                     remainingSeconds -= 1;
                 } else {
+                    currentApp.completed(busAssign);
                     clearInterval(intervalCountdown);
                 }
             }, 1000);
+        },
+        completed(busAssign) {
+            const busOrderIndex = this.busOrders.findIndex(item => item.bus_assign.id == busAssign.id);
+            this.busOrders[busOrderIndex].bus_assign.status = 'complete';
+        },
+        driverChanged(event) {
+            const prevValue = parseInt($(event.target).attr('data-prev')) || 0;
+            const driverId = parseInt(event.target.value) || 0;
+            if (prevValue != driverId) {
+                let index = 0;
+                if (prevValue > 0) {
+                    index = this.drivers.findIndex(driver => driver.id == prevValue);
+                    if (index) {
+                        this.drivers[index].work_status = 'free';
+                    }
+                }
+                if (driverId > 0) {
+                    index = this.drivers.findIndex(driver => driver.id == driverId);
+                    if (index) {
+                        this.drivers[index].work_status = 'busy';
+                    }
+                }
+            }
+            $(event.target).attr('data-prev', driverId);
         }
     }
 }).mount('#bus-assignment-app');

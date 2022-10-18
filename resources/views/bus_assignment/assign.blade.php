@@ -57,7 +57,10 @@
                     <div class="row">
                         <div class="col-md-3">
                             <span>{{ __('Chọn tài xế 01') }}:</span><br>
-                            <select class="form-control" name="bus_driver_1" required :disabled="busOrder.disabled">
+                            <select class="form-control" name="bus_driver_1" required
+                                    :disabled="busOrder.disabled"
+                                    @change="driverChanged"
+                            >
                                 <option value="">Select Bus Driver 01</option>
                                 <option v-for="driver in drivers"
                                         :disabled="driver.work_status !== 'free'"
