@@ -91,11 +91,13 @@
                             <button type="button" class="btn btn-primary"
                                     v-if="!busOrder.bus_assign"
                                     v-on:click="busConfirm($event)">{{ __('Xác nhận') }}</button>
-                            <button type="button" class="btn btn-warning"
-                                    v-if="busOrder.bus_assign"
-                                    v-on:click="busConfirm($event)">{{ __('Thay đổi') }}</button>
-                            <button type="button" class="btn btn-success ml-10"
-                                    v-on:click="busStart($event)">{{ __('Khởi hành') }}</button>
+                            <template v-if="busOrder.bus_assign">
+                                <button type="button" class="btn btn-warning"
+                                        v-on:click="cancelAssign(busOrder.bus_assign.id, $event)">{{ __('Thay đổi') }}</button>
+                                <button type="button" class="btn btn-success ml-10"
+                                        v-on:click="busStart(busOrder.bus_assign.id, $event)">{{ __('Khởi hành') }}</button>
+                            </template>
+
                         </div>
                     </div>
                 </div>

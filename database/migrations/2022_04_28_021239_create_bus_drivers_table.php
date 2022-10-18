@@ -20,11 +20,11 @@ class CreateBusDriversTable extends Migration
             $table->string('personal_id')->nullable();
             $table->string('license')->nullable();
             $table->date('license_exp')->nullable();
-            $table->string('phone')->nullable(); 
+            $table->string('phone')->nullable();
             $table->string('phone_alt')->nullable();
             $table->text('address')->nullable();
             $table->integer('last_location');
-            $table->enum('work_status', ['stand_by', 'busy', 'free', 'out'])->default('out');
+            $table->enum('work_status', ['stand_by', 'busy', 'free', 'out', 'assigned'])->default('out');
             $table->date('start_date')->nullable();
             $table->boolean('status');
             $table->timestamps();

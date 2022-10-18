@@ -41,7 +41,7 @@
                         <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->license_exp)->format("d-m-Y") }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->phone }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->location->name }}</td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] ?? $item->work_status }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ ($item->status) ? "Available" : "Not Available" }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->start_date)->format("d-m-Y") }}</td>
                         <td class="text-center">
@@ -50,7 +50,7 @@
                                 <form method="post" action="{{ route('bus-types.destroy', $item) }}" class="d-inline" onsubmit="return confirm('{{ __('Confirm delete bus type?') }}')">
                                     @method('delete')
                                     @csrf
-                                    
+
                                 </form>
                             </div>
                         </td>

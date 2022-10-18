@@ -20,7 +20,7 @@ class CreateBusesTable extends Migration
             $table->date('exp');
             $table->integer('last_location');
             $table->integer('bus_type_id');
-            $table->enum('work_status', ['maintainance', 'busy', 'free'])->default('free');
+            $table->enum('work_status', ['maintainance', 'busy', 'free', 'assigned'])->default('free');
             $table->boolean('status');
             $table->integer('created_by');
             $table->timestamps();

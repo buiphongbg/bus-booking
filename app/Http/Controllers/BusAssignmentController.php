@@ -63,19 +63,34 @@ class BusAssignmentController extends Controller
     public function assignBusConfirm(BusAssignRequest $request): array
     {
         try {
-            $result = $this->busAssignService->assignBus($request);
+            $busAssign = $this->busAssignService->assignBus($request);
             return [
                 'code'  => 200,
+                'bus_assign' => $busAssign,
                 'msg'   => __("Assign Bus Successful")
             ];
         } catch (\Exception $e) {
-            // return fail
             return [
                 'code'  => 400,
                 'msg'   => $e->getMessage()
             ];
         }
+    }
 
+    public function assignBusCancel(Request $request): array
+    {
+        try {
+            $this->busAssignService->unassignedBus($request->input('bus_assign_id'));
+            return [
+                'code'  => 200,
+                'msg'   => __("Cancel Assign Bus Successful")
+            ];
+        } catch (\Exception $e) {
+            return [
+                'code'  => 400,
+                'msg'   => $e->getMessage()
+            ];
+        }
     }
 
     public function assignBusStart(Request $request): array

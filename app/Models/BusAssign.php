@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BusAssign extends Model
 {
+    const STATUS_PENDING = 'pending';
     const STATUS_STARTED = 'started';
     const STATUS_COMPLETED = 'completed';
 

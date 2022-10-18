@@ -109,6 +109,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('role_or_permission:Administrators|booking.assign')->group(function () {
             Route::get('/assign', [BusAssignmentController::class, 'assignBus'])->name('booking.bus_assign');
             Route::post('/assign/confirm', [BusAssignmentController::class, 'assignBusConfirm'])->name('booking.bus_assign.confirm');
+            Route::post('/assign/cancel', [BusAssignmentController::class, 'assignBusCancel'])->name('booking.bus_assign.cancel');
             Route::post('/assign/start', [BusAssignmentController::class, 'assignBusStart'])->name('booking.bus_assign.start');
         });
 

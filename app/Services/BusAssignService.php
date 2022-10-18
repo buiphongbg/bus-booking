@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Support\Collection;
 use JetBrains\PhpStorm\ArrayShape;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 
 class BusAssignService
 {
@@ -64,7 +65,7 @@ class BusAssignService
             ->get();
     }
 
-    public function assignBus(BusAssignRequest $request): bool
+    public function assignBus(BusAssignRequest $request)
     {
         DB::beginTransaction();
         try {
@@ -90,7 +91,7 @@ class BusAssignService
             /** @var ListBusOrder $busOrder */
             $busOrder = ListBusOrder::lockForUpdate()->find($request->bus_order_id);
 
-            BusAssign::create([
+            $busAssign = BusAssign::create([
                 'bus_order_id'      => $request->bus_order_id,
                 'bus_id'            => $request->bus_id,
                 'bus_driver_id_01'  => $request->bus_driver_1,
@@ -111,11 +112,46 @@ class BusAssignService
             ]);
 
             DB::commit();
-            return true;
+            return $busAssign;
+        } catch (DataInvalidException $exception) {
+            DB::rollBack();
+            throw new BadRequestException($exception->getMessage());
         } catch (\Exception $exception) {
             DB::rollBack();
             Log::error('[AssignBus] Error: ' . $exception->getMessage() . '. ' . $exception->getFile() . ':' . $exception->getLine());
-            throw new DataInvalidException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
+            throw new BadRequestException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
+        }
+    }
+
+    public function unassignedBus(int $busAssignId): bool
+    {
+        DB::beginTransaction();
+        try {
+            /** @var BusAssign $busAssign */
+            $busAssign = BusAssign::lockForUpdate()->find($busAssignId);
+            if (empty($busAssign)) {
+                DB::rollBack();
+                throw  new DataInvalidException(__('Thông tin chuyến xe chưa chính xác'), 400);
+            }
+            if ($busAssign->status == BusAssign::STATUS_PENDING) {
+                $busAssign->bus->update(['work_status' => Bus::STATUS_FREE]);
+                $busAssign->busDriver01->update(['work_status' => Bus::STATUS_FREE]);
+                if (!empty($busAssign->busDriver02)) {
+                    $busAssign->busDriver02->update(['work_status' => Bus::STATUS_FREE]);
+                }
+                DB::commit();
+                return true;
+            } else {
+                DB::rollBack();
+                throw  new DataInvalidException(__('Chuyến xe đã khởi hành'), 400);
+            }
+        } catch (DataInvalidException $exception) {
+            DB::rollBack();
+            throw new BadRequestException($exception->getMessage());
+        } catch (\Exception $exception) {
+            DB::rollBack();
+            Log::error('[UnassignedBus] Error: ' . $exception->getMessage() . '. ' . $exception->getFile() . ':' . $exception->getLine());
+            throw new BadRequestException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
         }
     }
 
@@ -126,6 +162,7 @@ class BusAssignService
             /** @var BusAssign $busAssign */
             $busAssign = BusAssign::lockForUpdate()->find($busAssignId);
             if (empty($busAssign)) {
+                DB::rollBack();
                 throw  new DataInvalidException(__('Thông tin chuyến xe chưa chính xác'), 400);
             }
             $busAssign->update(['status' => BusAssign::STATUS_STARTED]);
@@ -149,14 +186,17 @@ class BusAssignService
             DB::commit();
             event(new BusStarted($busAssign));
             return true;
+        } catch (DataInvalidException $exception) {
+            DB::rollBack();
+            throw new BadRequestException($exception->getMessage());
         } catch (\Exception $exception) {
             DB::rollBack();
             Log::error('[StartBus] Error: ' . $exception->getMessage() . '. ' . $exception->getFile() . ':' . $exception->getLine());
-            throw new DataInvalidException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
+            throw new BadRequestException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
         }
     }
 
-    public function handleBusFinished(int $busAssignId)
+    public function handleBusFinished(int $busAssignId): bool
     {
         DB::beginTransaction();
         try {
@@ -173,10 +213,13 @@ class BusAssignService
             }
             DB::commit();
             return true;
+        } catch (DataInvalidException $exception) {
+            DB::rollBack();
+            throw new BadRequestException($exception->getMessage());
         } catch (\Exception $exception) {
             DB::rollBack();
             Log::error('[StartBus] Error: ' . $exception->getMessage() . '. ' . $exception->getFile() . ':' . $exception->getLine());
-            throw new DataInvalidException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
+            throw new BadRequestException(__('Đã có lỗi xảy ra khi, vui lòng thử lại sau.'));
         }
     }
 }
