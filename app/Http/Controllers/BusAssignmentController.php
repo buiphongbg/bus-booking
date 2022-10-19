@@ -10,18 +10,22 @@ use App\Models\BusDriver;
 use App\Models\ListBusOrder;
 use App\Services\BookingService;
 use App\Services\BusAssignService;
+use App\Services\RouteService;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 
 class BusAssignmentController extends Controller
 {
+    protected RouteService $routeService;
     protected BookingService $bookingService;
     protected BusAssignService $busAssignService;
 
-    public function __construct(BookingService $bookingService,
+    public function __construct(RouteService $routeService,
+                                BookingService $bookingService,
                                 BusAssignService $busAssignService)
     {
+        $this->routeService = $routeService;
         $this->bookingService = $bookingService;
         $this->busAssignService = $busAssignService;
     }
@@ -48,13 +52,20 @@ class BusAssignmentController extends Controller
     {
         $fromLocations = $this->bookingService->getFromLocations();
 
-        $listDriver = $this->busAssignService->listDrivers();
-        $listBuses = $this->busAssignService->listBuses();
-
         $startDate = Carbon::now()->toDateString();
 
-        $busOrders = ListBusOrder::with(['bus_type', 'route', 'bus_assign'])
-            ->where('date_to_start', $startDate)->get();
+        $busOrders = [];
+        $listBuses = [];
+        $listDriver = [];
+        if (!empty($request->to_id) && !empty($request->from_id)) {
+            $listDriver = $this->busAssignService->listDrivers($request->from_id);
+            $listBuses = $this->busAssignService->listBuses($request->from_id);
+
+            $routes = $this->routeService->getRoutesByLocation($request->from_id, $request->to_id, $fromLocations->pluck('id')->toArray());
+            $busOrders = ListBusOrder::with(['bus_type', 'route', 'bus_assign'])
+                ->whereIn('route_id', $routes->pluck('id')->toArray())
+                ->where('date_to_start', $startDate)->get();
+        }
 
         return view('bus_assignment.assign', compact('fromLocations', 'listBuses', 'listDriver', 'busOrders'));
     }

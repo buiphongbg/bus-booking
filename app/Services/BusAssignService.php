@@ -53,16 +53,34 @@ class BusAssignService
         $this->settingService = $settingService;
     }
 
-    public function listDrivers()
+    public function listDrivers(int $locationId = 0)
     {
-        return BusDriver::whereStatus(true)
-            ->get();
+        if (empty($locationId)) {
+            return BusDriver::whereStatus(true)
+                ->get();
+        } else {
+            return BusDriver::whereStatus(true)
+                ->where(function ($query) use ($locationId) {
+                    $query->where('current_location', $locationId)
+                        ->orWhere('current_location', 0);
+                })
+                ->get();
+        }
     }
 
-    public function listBuses()
+    public function listBuses(int $locationId = 0)
     {
-        return Bus::whereStatus(true)
-            ->get();
+        if (empty($locationId)) {
+            return Bus::whereStatus(true)
+                ->get();
+        } else {
+            return Bus::whereStatus(true)
+                ->where(function ($query) use ($locationId) {
+                    $query->where('current_location', $locationId)
+                        ->orWhere('current_location', 0);
+                })
+                ->get();
+        }
     }
 
     public function assignBus(BusAssignRequest $request)
