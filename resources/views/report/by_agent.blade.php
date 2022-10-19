@@ -43,7 +43,7 @@
                         <label class="control-label">{{ __('Chọn NV') }}</label>
                         <select name="agent_id" class="form-control" data-value="{{ request('agent_id') }}">
                             <option value="">{{ __('Toàn bộ') }}</option>
-                            <option v-for="agent in locationAgents" :value="agent.id">@{{ agent.name }}</option>
+                            <option v-for="agent in locationAgents" :value="agent.id" :selected="agent.id == {{ request('agent_id') }}">@{{ agent.name }}</option>
                         </select>
                     </div>
                     <div class="col-md-1">
