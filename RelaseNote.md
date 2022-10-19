@@ -146,3 +146,5 @@
 ####V2.5.2 - 2022-10-14
 - BOOK-65: update send email feedback
 - BOOK-94: fix error statistic bus order dashboard
+####V2.6.0 - 2022-10-19
+- BOOK-107: Bus assignment
