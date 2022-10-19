@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $name
  * @property string $status
+ * @property string $work_status
  * @property string $license_exp
  */
 class BusDriver extends Model
@@ -33,7 +34,7 @@ class BusDriver extends Model
         'name', 'dob', 'personal_id',
         'license', 'license_exp', 'phone',
         'phone_alt', 'address', 'last_location','work_status',
-        'status', 'start_date'
+        'status', 'start_date', 'current_location'
     ];
 
     public function location(){

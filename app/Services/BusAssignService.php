@@ -89,9 +89,13 @@ class BusAssignService
         try {
             /** @var BusDriver $driver */
             $driver = BusDriver::lockForUpdate()->find($request->bus_driver_1);
-            if (empty($driver) && $driver->status != BusDriver::STATUS_FREE) {
+            if (empty($driver)) {
                 DB::rollBack();
                 throw  new DataInvalidException(__('Thông tin lái xe chưa chính xác'), 400);
+            }
+            if ($driver->work_status != BusDriver::STATUS_FREE) {
+                DB::rollBack();
+                throw  new DataInvalidException(__('Lái xe đã được chỉ định'), 400);
             }
             if ($driver->license_exp < Carbon::now()->toDateString()) {
                 throw  new DataInvalidException(__('Giấy phép lái xe của tài xế đã hết hạn'), 400);
@@ -99,9 +103,13 @@ class BusAssignService
 
             /** @var Bus $bus */
             $bus = Bus::lockForUpdate()->find($request->bus_id);
-            if (empty($bus) && $bus->status != Bus::STATUS_FREE) {
+            if (empty($bus)) {
                 DB::rollBack();
                 throw  new DataInvalidException(__('Thông tin xe chưa chính xác'), 400);
+            }
+            if ($bus->work_status != Bus::STATUS_FREE) {
+                DB::rollBack();
+                throw  new DataInvalidException(__('Xe đã được chỉ định, vui lòng chọn xe khác'), 400);
             }
             if (empty($bus->exp) || $bus->exp < Carbon::now()->toDateString()) {
                 throw  new DataInvalidException(__('Xe đã hết hạn đăng kiểm, vui lòng kiểm tra lại'), 400);
@@ -157,6 +165,7 @@ class BusAssignService
                 if (!empty($busAssign->busDriver02)) {
                     $busAssign->busDriver02->update(['work_status' => Bus::STATUS_FREE]);
                 }
+                $busAssign->delete();
                 DB::commit();
                 return true;
             } else {

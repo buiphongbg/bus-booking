@@ -26,7 +26,7 @@
                     <th>{{ __('Last Location') }}</th>
                     <th>{{ __('Work Status') }}</th>
                     <th>{{ __('Status') }}</th>
-                  
+
                     <th class="cell-small"></th>
                 </tr>
             </thead>
@@ -39,16 +39,16 @@
                         <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->exp)->format('d-m-Y') }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->busType->name }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->location->name }}</td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] ?? '' }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ ($item->status) ? "Available" : "Not Available" }}</td>
-                      
+
                         <td class="text-center">
                             <div class="btn-group">
                                 <a href="{{ route('bus.edit', $item) }}" data-toggle="tooltip" title="Edit" class="btn btn-xs btn-success"><i class="fa fa-pencil"></i></a>
                                 <form method="post" action="{{ route('bus.destroy', $item) }}" class="d-inline" onsubmit="return confirm('{{ __('Confirm delete bus?') }}')">
                                     @method('delete')
                                     @csrf
-                                    
+
                                 </form>
                             </div>
                         </td>

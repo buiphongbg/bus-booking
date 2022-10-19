@@ -44,17 +44,17 @@ class BusDriverController extends Controller
     {
 
         BusDriver::create([
-            'name'          => $request->name, 
+            'name'          => $request->name,
             'dob'           => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'),
-            'personal_id'   => $request->personal_id, 
-            'license'       => $request->license, 
+            'personal_id'   => $request->personal_id,
+            'license'       => $request->license,
             'license_exp'   => Carbon::createFromFormat('d-m-Y', $request->license_exp)->format('Y-m-d'),
             'start_date'    => Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d'),
-            'phone'         => $request->phone, 
-            'phone_alt'     => $request->phone_alt, 
-            'address'       => $request->address, 
+            'phone'         => $request->phone,
+            'phone_alt'     => $request->phone_alt,
+            'address'       => $request->address,
             'last_location' => $request->last_location,
-            'work_status'   => $request->work_status, 
+            'work_status'   => $request->work_status,
             'status'        => $request->status
         ]);
         return redirect()->route('bus-driver.index')->withSuccess(__('Create bus type successfully.'));
@@ -81,10 +81,11 @@ class BusDriverController extends Controller
     {
         $locations = Location::pluck('name', 'id')->toArray();
         $work_status = [
-            'stand_by'  => "Stand By", 
-            'busy'      => "Busy", 
-            'free'      => "Free", 
-            'out'       => "Out"
+            'stand_by'  => "Stand By",
+            'busy'      => "Busy",
+            'free'      => "Free",
+            'out'       => "Out",
+            'assigned'  => 'Assigned'
         ];
         return view('bus_driver.edit', compact(['busDriver', 'locations', 'work_status']));
     }
@@ -99,13 +100,13 @@ class BusDriverController extends Controller
     public function update(UpdateBusDriverRequest $request, BusDriver $busDriver)
     {
         $rules = array(
-            'name'          => 'required', 
-            'dob'           => 'required', 
-            'personal_id'   => 'required', 
-            'license'       => 'required', 
+            'name'          => 'required',
+            'dob'           => 'required',
+            'personal_id'   => 'required',
+            'license'       => 'required',
             'license_exp'   => 'required',
             'last_location' => 'required',
-            'work_status'   => 'required', 
+            'work_status'   => 'required',
             'status'        => 'required'
         );
         $validator = Validator::make($request->input(), $rules);
@@ -114,20 +115,20 @@ class BusDriverController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-   
-            $update_data = ['name' => $request->name, 
-                            'dob'  => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'), 
-                            'personal_id' => $request->personal_id, 
-                            'license' => $request->license, 
+
+            $update_data = ['name' => $request->name,
+                            'dob'  => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'),
+                            'personal_id' => $request->personal_id,
+                            'license' => $request->license,
                             'license_exp' => Carbon::createFromFormat('d-m-Y', $request->license_exp)->format('Y-m-d'),
-                            'phone' => $request->phone, 
-                            'phone_alt' => $request->phone_alt, 
-                            'address' => $request->address, 
+                            'phone' => $request->phone,
+                            'phone_alt' => $request->phone_alt,
+                            'address' => $request->address,
                             'last_location' => $request->last_location,
-                            'work_status' => $request->work_status, 
+                            'work_status' => $request->work_status,
                             'start_date'  => Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d'),
                             'status' => $request->status ];
-         
+
             $busDriver->update($update_data);
             return redirect(route('bus-driver.index'));
         }

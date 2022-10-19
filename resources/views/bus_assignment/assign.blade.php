@@ -59,7 +59,6 @@
                             <span>{{ __('Chọn tài xế 01') }}:</span><br>
                             <select class="form-control" name="bus_driver_1" required
                                     :disabled="busOrder.disabled"
-                                    @change="driverChanged"
                             >
                                 <option value="">Select Bus Driver 01</option>
                                 <option v-for="driver in drivers"

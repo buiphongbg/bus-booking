@@ -135,6 +135,7 @@ createApp({
                         currentApp.busOrders[busOrderIndex]['status'] = 'finish';
                         if (result.bus_assign) {
                             currentApp.busOrders[busOrderIndex]['bus_assign'] = result.bus_assign;
+                            currentApp.busOrders[busOrderIndex]['disabled'] = true;
                             currentApp.changeStatusRelation(result.bus_assign, 'assigned');
                         }
                     } else {
@@ -152,6 +153,7 @@ createApp({
                     $(event.target).waitMe('hide');
                     if (result.code === 200) {
                         currentApp.busOrders[busOrderIndex]['status'] = 'pending';
+                        currentApp.busOrders[busOrderIndex]['disabled'] = false;
                         currentApp.changeStatusRelation(currentApp.busOrders[busOrderIndex].bus_assign, 'free');
                         delete currentApp.busOrders[busOrderIndex].bus_assign;
                     } else {
@@ -182,19 +184,19 @@ createApp({
             let index = 0;
             if (busAssign.bus_driver_id_01) {
                 index = this.drivers.findIndex(driver => driver.id == busAssign.bus_driver_id_01);
-                if (index) {
+                if (index >= 0) {
                     this.drivers[index].work_status = status;
                 }
             }
             if (busAssign.bus_driver_id_02) {
                 index = this.drivers.findIndex(driver => driver.id == busAssign.bus_driver_id_02);
-                if (index) {
+                if (index >= 0) {
                     this.drivers[index].work_status = status;
                 }
             }
             if (busAssign.bus_id) {
                 index = this.buses.findIndex(bus => bus.id == busAssign.bus_id);
-                if (index) {
+                if (index >= 0) {
                     this.buses[index].work_status = status;
                 }
             }
@@ -218,7 +220,7 @@ createApp({
         },
         completed(busAssign) {
             const busOrderIndex = this.busOrders.findIndex(item => item.bus_assign.id == busAssign.id);
-            this.busOrders[busOrderIndex].bus_assign.status = 'complete';
+            this.busOrders[busOrderIndex].bus_assign.status = 'completed';
         },
         driverChanged(event) {
             const prevValue = parseInt($(event.target).attr('data-prev')) || 0;
@@ -227,13 +229,13 @@ createApp({
                 let index = 0;
                 if (prevValue > 0) {
                     index = this.drivers.findIndex(driver => driver.id == prevValue);
-                    if (index) {
+                    if (index >= 0) {
                         this.drivers[index].work_status = 'free';
                     }
                 }
                 if (driverId > 0) {
                     index = this.drivers.findIndex(driver => driver.id == driverId);
-                    if (index) {
+                    if (index >= 0) {
                         this.drivers[index].work_status = 'busy';
                     }
                 }

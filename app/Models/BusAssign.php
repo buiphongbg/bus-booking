@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property string $status
@@ -21,6 +22,7 @@ class BusAssign extends Model
     const STATUS_COMPLETED = 'completed';
 
     use HasFactory;
+    use SoftDeletes;
 
     protected $fillable = [
         'bus_order_id',

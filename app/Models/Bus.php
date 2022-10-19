@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $status
  * @property string $exp
+ * @property string $work_status
  */
 class Bus extends Model
 {
@@ -28,7 +29,7 @@ class Bus extends Model
     protected $fillable= [
         'plate_number', 'registration', 'exp',
         'last_location', 'bus_type_id', 'work_status',
-        'status', 'created_by'
+        'status', 'created_by', 'current_location'
     ];
 
     public function location(){
