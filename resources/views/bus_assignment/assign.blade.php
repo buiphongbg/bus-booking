@@ -5,7 +5,7 @@
     <!-- Navigation info -->
     <ul id="nav-info" class="clearfix">
         <li><a href="/"><i class="fa fa-home"></i></a></li>
-        <li class="active"><a href="">Assign Bus Management</a></li>
+        <li class="active"><a href="">{{ __('Bus Assignment') }}</a></li>
     </ul>
     <div id="bus-assignment-app">
         <form method="GET" action="{{ route('booking.bus_assign') }}">
@@ -47,46 +47,57 @@
                 <input type="hidden" name="bus_order_id" :value="busOrder.id"/>
                 <div class="col-lg-2 col-md-3">
                     <div class="bus-order-item" data-code="@{{ busOrder.code }}">
-                        <img src="{{ asset('/img/bus-logo.png') }}" height="70"/>
-                        <span class="index">@{{ busOrder.id }}</span>
+                        <div class="bus-icon">
+                            <span class="index">@{{ busOrder.bus_type.name + ' ' + busOrder.bus_index }}</span>
+                        </div>
                     </div>
                 </div>
                 <div class="col-lg-10 col-md-9">
-                    @{{ busOrder.code + ' - ' + busOrder.booked_seats + '(seats) - ' + busOrder.route.timer }}
+                    <strong>@{{ busOrder.title }}</strong>
                     <br>
                     <div class="row">
                         <div class="col-md-3">
                             <span>{{ __('Chọn tài xế 01') }}:</span><br>
                             <select class="form-control" name="bus_driver_1" required
+                                    @change="handleSelectDriver"
                                     :disabled="busOrder.disabled"
                             >
                                 <option value="">Select Bus Driver 01</option>
-                                <option v-for="driver in drivers"
-                                        :disabled="driver.work_status !== 'free'"
-                                        :value="driver.id"
-                                        :selected="busOrder.bus_assign && driver.id == busOrder.bus_assign.bus_driver_id_01"
-                                >@{{ driver.name }}</option>
+                                <template v-for="driver in drivers">
+                                    <option v-if="driver.work_status === 'free' || driver.bus_order === (busOrder.id + 'bus_driver_1')"
+                                            :value="driver.id"
+                                            :selected="busOrder.bus_assign && driver.id == busOrder.bus_assign.bus_driver_id_01"
+                                    >@{{ driver.name }}</option>
+                                </template>
                             </select>
                         </div>
                         <div class="col-md-3">
                             <span>{{ __('Chọn tài xế 02 (optional)') }}:</span><br>
-                            <select class="form-control" name="bus_driver_2" :disabled="busOrder.disabled">
+                            <select class="form-control" name="bus_driver_2"
+                                    @change="handleSelectDriver"
+                                    :disabled="busOrder.disabled">
                                 <option value="">Select Bus Driver 02</option>
-                                <option v-for="driver in drivers"
-                                        :disabled="driver.work_status !== 'free'"
-                                        :value="driver.id"
-                                        :selected="busOrder.bus_assign && driver.id == busOrder.bus_assign.bus_driver_id_02"
-                                >@{{ driver.name }}</option>
+                                <template v-for="driver in drivers">
+                                    <option v-if="driver.work_status === 'free' || driver.bus_order === (busOrder.id + 'bus_driver_2')"
+                                            :value="driver.id"
+                                            :selected="busOrder.bus_assign && driver.id == busOrder.bus_assign.bus_driver_id_02"
+                                    >@{{ driver.name }}</option>
+                                </template>
                             </select>
                         </div>
                         <div class="col-md-3">
                             <span>{{ __('Chọn bus') }}:</span><br>
-                            <select class="form-control" name="bus_id" required :disabled="busOrder.disabled">
-                                <option v-for="bus in buses"
-                                        :disabled="bus.work_status !== 'free'"
-                                        :value="bus.id"
-                                        :selected="busOrder.bus_assign && bus.id == busOrder.bus_assign.bus_id"
-                                >@{{ bus.plate_number }}</option>
+                            <select class="form-control" name="bus_id" required
+                                    @change="handleSelectBus"
+                                    :disabled="busOrder.disabled"
+                            >
+                                <option value="">Select Bus</option>
+                                <template v-for="bus in buses">
+                                    <option v-if="bus.work_status === 'free' || bus.bus_order === (busOrder.id + 'bus_id')"
+                                            :value="bus.id"
+                                            :selected="busOrder.bus_assign && bus.id == busOrder.bus_assign.bus_id"
+                                    >@{{ bus.plate_number }}</option>
+                                </template>
                             </select>
                         </div>
                         <div class="col-md-3" style="margin-top: 20px;">
@@ -126,5 +137,5 @@
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
     <script src="https://unpkg.com/dayjs@1.11.5/plugin/duration.js"></script>
-    <script src="{{ asset('js/bus_assignment.js?v=1.0.0') }}"></script>
+    <script src="{{ asset('js/bus_assignment.js?v=1.0.1') }}"></script>
 @endpush

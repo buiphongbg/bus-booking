@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $reserved_seats
  * @property int $sold_seats
  * @property int $remaining_seats
+ * @property int $departure_time
  * @property Route $route
  * @property BusType $bus_type
  * @property BusAssign $bus_assign
@@ -43,6 +45,10 @@ class ListBusOrder extends Model
     protected $fillable = [
         'code', 'route_id', 'route_hour_id', 'bus_type_id', 'date_to_start', 'pos_midpoint', 'quantity',
         'created_by', 'status', 'booked_seats', 'reserved_seats'
+    ];
+
+    protected $appends = [
+        'bus_index'
     ];
 
     public function route(): BelongsTo
@@ -100,6 +106,13 @@ class ListBusOrder extends Model
             return $time;
         }
         return 0;
+    }
+
+    public function getDepartureTimeAttribute(): float|int|string
+    {
+        [$hour, $minute, $second] = explode(':', $this->route->timer);
+        $endTime = Carbon::createFromTimestamp($this->start_time)->addSeconds(((int)$hour * 60 + (int)$minute) * 60 + (int)$second);
+        return $endTime->timestamp;
     }
 
     public function getSoldSeatsAttribute()
