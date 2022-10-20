@@ -148,3 +148,7 @@
 - BOOK-94: fix error statistic bus order dashboard
 ####V2.6.0 - 2022-10-19
 - BOOK-107: Bus assignment
+####V2.6.1 - 2022-10-21
+- BOOK-107: update feedback
+- BOOK-107: update style
+- BOOK-105: update rollback_price for cancelled seat
