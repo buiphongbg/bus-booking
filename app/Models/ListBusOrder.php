@@ -45,6 +45,10 @@ class ListBusOrder extends Model
         'created_by', 'status', 'booked_seats', 'reserved_seats'
     ];
 
+    protected $appends = [
+        'bus_index'
+    ];
+
     public function route(): BelongsTo
     {
         return $this->belongsTo(Route::class);

@@ -103,7 +103,7 @@
 .bus-order-item.active img {
     border: 1px solid red;
 }
-.bus-order-item .index {
+.bus-order-item > .index {
     position: absolute;
     top: 10px;
     left: 60px;
@@ -114,6 +114,23 @@
     font-weight: bold;
     font-size: 18px;
 }
+.bus-icon {
+    background: url(../img/bus-logo.png) center center no-repeat;
+    background-size: contain;
+    height: 70px;
+    width: 134px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.bus-icon .index {
+    height: 20px;
+    background: #fff;
+    color: #000;
+    font-weight: bold;
+    font-size: 18px;
+}
+
 #bus-layout .bus-booking-info {
     padding: 5px;
     background: #ffe124;

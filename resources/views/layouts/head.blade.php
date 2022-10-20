@@ -41,7 +41,7 @@
     <link rel="stylesheet" href="{{ asset('uadmin/css/themes.css') }}">
     <!-- END Stylesheets -->
     <link rel="stylesheet" href="{{ asset('plugins/waitme/waitMe.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/custom.css') }}?v=1.1.0">
+    <link rel="stylesheet" href="{{ asset('css/custom.css') }}?v=1.1.1">
     @stack('styles')
     <!-- Modernizr (browser feature detection library) & Respond.js (Enable responsive CSS code on browsers that don't support it, eg IE8) -->
     <script src="{{ asset('uadmin/js/vendor/modernizr-respond.min.js') }}"></script>

@@ -55,7 +55,7 @@
             'permissions' => ['booking.assign', 'bus-driver', 'bus-listing', 'bus_orders.index', 'bus-types'],
             'child_items' => [
                 [
-                    'title' => __('Bus Assign Management'),
+                    'title' => __('Bus Assignment'),
                     'route' => route('booking.bus_assign'),
                     'icon' => 'fa fa-first-order',
                     'routeName' => 'bus-driver',

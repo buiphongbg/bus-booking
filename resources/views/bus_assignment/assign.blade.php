@@ -5,7 +5,7 @@
     <!-- Navigation info -->
     <ul id="nav-info" class="clearfix">
         <li><a href="/"><i class="fa fa-home"></i></a></li>
-        <li class="active"><a href="">Assign Bus Management</a></li>
+        <li class="active"><a href="">{{ __('Bus Assignment') }}</a></li>
     </ul>
     <div id="bus-assignment-app">
         <form method="GET" action="{{ route('booking.bus_assign') }}">
@@ -47,12 +47,13 @@
                 <input type="hidden" name="bus_order_id" :value="busOrder.id"/>
                 <div class="col-lg-2 col-md-3">
                     <div class="bus-order-item" data-code="@{{ busOrder.code }}">
-                        <img src="{{ asset('/img/bus-logo.png') }}" height="70"/>
-                        <span class="index">@{{ busOrder.id }}</span>
+                        <div class="bus-icon">
+                            <span class="index">@{{ busOrder.bus_type.name + ' ' + busOrder.bus_index }}</span>
+                        </div>
                     </div>
                 </div>
                 <div class="col-lg-10 col-md-9">
-                    @{{ busOrder.code + ' - ' + busOrder.booked_seats + '(seats) - ' + busOrder.route.timer }}
+                    @{{ busOrder.title }}
                     <br>
                     <div class="row">
                         <div class="col-md-3">

@@ -65,6 +65,13 @@ class BusAssignmentController extends Controller
             $busOrders = ListBusOrder::with(['bus_type', 'route', 'bus_assign'])
                 ->whereIn('route_id', $routes->pluck('id')->toArray())
                 ->where('date_to_start', $startDate)->get();
+
+            $busOrders = $busOrders->map(function ($busOrder) {
+                $busOrder->title = $busOrder->busType->name . ' - ' . $busOrder->bus_index .
+                    ' (' . $this->routeService->getRouteName($busOrder->route) .
+                    ' | Elapsed time: ' . $busOrder->route->timer . ' | Departure time: )';
+                return $busOrder;
+            });
         }
 
         return view('bus_assignment.assign', compact('fromLocations', 'listBuses', 'listDriver', 'busOrders'));
