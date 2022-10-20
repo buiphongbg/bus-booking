@@ -69,7 +69,7 @@ class BusAssignmentController extends Controller
             $busOrders = $busOrders->map(function ($busOrder) {
                 $busOrder->title = $busOrder->busType->name . ' - ' . $busOrder->bus_index .
                     ' (' . $this->routeService->getRouteName($busOrder->route) .
-                    ' | Elapsed time: ' . $busOrder->route->timer . ' | Departure time: )';
+                    ' | Elapsed time: ' . substr($busOrder->route->timer, 0, -3) . ' hrs | Departure time: ' . date('g:i A', $busOrder->departure_time) . ')';
                 return $busOrder;
             });
         }

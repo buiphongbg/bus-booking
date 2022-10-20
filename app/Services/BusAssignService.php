@@ -57,9 +57,11 @@ class BusAssignService
     {
         if (empty($locationId)) {
             return BusDriver::whereStatus(true)
+                ->whereWorkStatus('free')
                 ->get();
         } else {
             return BusDriver::whereStatus(true)
+                ->whereWorkStatus('free')
                 ->where(function ($query) use ($locationId) {
                     $query->where('current_location', $locationId)
                         ->orWhere('current_location', 0);

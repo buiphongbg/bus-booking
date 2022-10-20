@@ -222,25 +222,49 @@ createApp({
             const busOrderIndex = this.busOrders.findIndex(item => item.bus_assign.id == busAssign.id);
             this.busOrders[busOrderIndex].bus_assign.status = 'completed';
         },
-        driverChanged(event) {
+        handleSelectDriver(event) {
             const prevValue = parseInt($(event.target).attr('data-prev')) || 0;
             const driverId = parseInt(event.target.value) || 0;
-            if (prevValue != driverId) {
+            if (prevValue !== driverId) {
                 let index = 0;
                 if (prevValue > 0) {
                     index = this.drivers.findIndex(driver => driver.id == prevValue);
                     if (index >= 0) {
                         this.drivers[index].work_status = 'free';
+                        this.drivers[index].bus_order = '';
                     }
                 }
                 if (driverId > 0) {
                     index = this.drivers.findIndex(driver => driver.id == driverId);
                     if (index >= 0) {
                         this.drivers[index].work_status = 'busy';
+                        this.drivers[index].bus_order = $(event.target).closest('.bus-assign-item').find('[name=bus_order_id]').val() + $(event.target).attr('name');
                     }
                 }
             }
             $(event.target).attr('data-prev', driverId);
+        },
+        handleSelectBus(event) {
+            const prevValue = parseInt($(event.target).attr('data-prev')) || 0;
+            const busId = parseInt(event.target.value) || 0;
+            if (prevValue !== busId) {
+                let index = 0;
+                if (prevValue > 0) {
+                    index = this.buses.findIndex(bus => bus.id == prevValue);
+                    if (index >= 0) {
+                        this.buses[index].work_status = 'free';
+                        this.buses[index].bus_order = '';
+                    }
+                }
+                if (busId > 0) {
+                    index = this.buses.findIndex(bus => bus.id == busId);
+                    if (index >= 0) {
+                        this.buses[index].work_status = 'busy';
+                        this.buses[index].bus_order = $(event.target).closest('.bus-assign-item').find('[name=bus_order_id]').val() + $(event.target).attr('name');
+                    }
+                }
+            }
+            $(event.target).attr('data-prev', busId);
         }
     }
 }).mount('#bus-assignment-app');
