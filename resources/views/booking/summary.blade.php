@@ -133,20 +133,40 @@
                                                     <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->seat_id }}</td>
-                                                    <td>{{ number_format($order_detail->price) }}</td>
+                                                    <td>
+                                                        {{ number_format($order_detail->price) }}
+                                                    </td>
                                                     <td>{{ $order_detail->time_to_start }}</td>
                                                     <td>{{ $order_detail->by_agent->name ?? '' }}</td>
                                                     <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                 </tr>
+                                                @if(!empty($order_detail->change_price_to))
+                                                    <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
+                                                        <td></td>
+                                                        <th></th>
+                                                        <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
+                                                        <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
+                                                        <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
+                                                        <td>{{ $order_detail->seat_id }}</td>
+                                                        <td>
+                                                            {{ number_format(abs($order_detail->rollback_price)) }}
+                                                        </td>
+                                                        <td>{{ $order_detail->time_to_start }}</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                @endif
                                             @endif
                                         @endforeach
-                                        <tr class="underline">
-                                            <td></td>
-                                            <td></td>
-                                            <td colspan="4"><strong>{{ ($newPrice - $oldPrice) < 0 ? __('Hoàn trả') : __('Phụ thu') }}</strong></td>
-                                            <td>{{ number_format($newPrice - $oldPrice) }}</td>
-                                            <td colspan="3"></td>
-                                        </tr>
+                                        @if($customer_book->surcharge_price != 0)
+                                            <tr class="underline">
+                                                <td></td>
+                                                <td></td>
+                                                <td colspan="4"><strong>{{ __('Phụ thu') }}</strong></td>
+                                                <td>{{ number_format($customer_book->surcharge_price) }}</td>
+                                                <td colspan="3"></td>
+                                            </tr>
+                                        @endif
                                         @if($customer_book->return_price > 0)
                                             <tr class="underline text-danger">
                                                 <td></td>
