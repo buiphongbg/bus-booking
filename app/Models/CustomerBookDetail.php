@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property array $changed_agents
  * @property float $total_price
  * @property float $return_price
+ * @property float $surcharge_price
  * @property ListBusOrder $bus_order
  * @property Customer $customer
  * @property BusOrderDetail[] $order_details
@@ -159,16 +160,29 @@ class CustomerBookDetail extends Model
 
     public function getTotalPriceAttribute()
     {
-        return $this->order_details->sum(fn($order_detail) => $order_detail->seat_status == 'complete'
-            ? $order_detail->price : 0
-        );
+        return $this->order_details->sum(function ($order_detail) {
+            return match ($order_detail->seat_status) {
+                'complete' => $order_detail->price,
+                'cancelled' =>
+                    empty($order_detail->change_to_id) ? $order_detail->price - $order_detail->rollback_price : 0,
+                default => 0,
+            };
+        });
     }
 
     public function getReturnPriceAttribute(): float
     {
         return $this->order_details->sum(
             fn($order_detail) => $order_detail->seat_status === 'cancelled' && empty($order_detail->change_to_id)
-                ? $order_detail->price : 0
+                ? (max($order_detail->rollback_price, 0)) : 0
+        );
+    }
+
+    public function getSurchargePriceAttribute(): float|int
+    {
+        return -1 * $this->order_details->sum(
+            fn($order_detail) => $order_detail->seat_status === 'cancelled' && empty($order_detail->change_to_id)
+                ? (min($order_detail->rollback_price, 0)) : 0
         );
     }
 }

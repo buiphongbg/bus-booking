@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $customer_book_id
  * @property float $price
  * @property float $original_price
+ * @property float $rollback_price
  * @property int $created_by
  * @property bool $is_owner
  * @property string $time_to_start
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $cancelled_by
  * @property string $last_booked_at
  * @property string $cancelled_at
+ * @property int $change_price_to_id
  * @property string $status_text
  * @property bool $can_change
  * @property string $sold_by
@@ -47,6 +49,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property Agent $last_booked_agent
  * @property Agent $canceled_agent
  * @property BusOrderDetail $change_from
+ * @property BusOrderDetail $change_price_to
  */
 class BusOrderDetail extends Model
 {
@@ -55,7 +58,8 @@ class BusOrderDetail extends Model
     protected $fillable = [
         'bus_order_id', 'route_id', 'seat_id', 'midpoint_count', 'customer_book_id', 'time_to_start', 'time_to_end',
         'price', 'seat_status', 'created_by', 'start_location_id', 'change_to_id', 'original_price', 'note',
-        'last_updated_by', 'last_booked_at', 'cancelled_at', 'cancelled_by', 'route_start_time'
+        'last_updated_by', 'last_booked_at', 'cancelled_at', 'cancelled_by', 'route_start_time', 'change_price_to_id',
+        'rollback_price'
     ];
 
     public function bus_order(): BelongsTo
@@ -81,6 +85,11 @@ class BusOrderDetail extends Model
     public function change_from(): HasOne
     {
         return $this->hasOne(BusOrderDetail::class, 'change_to_id');
+    }
+
+    public function change_price_to(): BelongsTo
+    {
+        return $this->belongsTo(BusOrderDetail::class, 'change_price_to_id');
     }
 
     public function create_agent(): BelongsTo

@@ -282,13 +282,19 @@ class BookingService
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->cancelled_by = $agent->id;
                     $order_detail->cancelled_at = Carbon::now()->toDateTimeString();
+                    $order_detail->rollback_price = $order_detail->price;
                     $order_detail->save();
 
                     if (!empty($order_detail->customer_book->customer)) {
                         if ($last_status == 'complete') {
                             $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
-                            [$has_free_ticket, $price_diff] = $this->cancelFreeTicketForScoreChange($order_detail, $agent);
+                            [$has_free_ticket, $price_diff, $free_ticket_id] = $this->cancelFreeTicketForScoreChange($order_detail, $agent);
+                            $order_detail->update([
+                                'change_price_to_id' => $free_ticket_id,
+                                'rollback_price' => -1 * $price_diff
+                            ]);
                         }
+
                         $this->customerService->updateBookingActivity(collect([$order_detail]), $agent);
                         CustomerLog::create([
                             'customer_id' => $order_detail->customer_book->customer_id,
@@ -695,6 +701,7 @@ class BookingService
 
             $current_order_detail->update([
                 'seat_status' => 'cancelled',
+                'rollback_price' => $current_order_detail->price - $new_order_detail->price,
                 'change_to_id' => $new_order_detail->id,
                 'cancelled_by' => $agent->id,
                 'cancelled_at' => Carbon::now()->toDateTimeString()
@@ -763,7 +770,8 @@ class BookingService
     {
         /** @var CustomerBookDetail $customer_book_detail */
         $customer_book_detail = CustomerBookDetail::where('code', $booking_code)
-            ->with('bus_order', 'bus_order.route', 'order_details.route', 'order_details.change_from')
+            ->with('bus_order', 'bus_order.route', 'order_details.route', 'order_details.change_from',
+                'order_details.change_price_to')
             ->first();
         return [
             $customer_book_detail->bus_route,
@@ -1225,7 +1233,7 @@ class BookingService
 
         if ($customer->booked_count == $customer->last_reset_score) {
             if ($cancelledOrderDetail->price == 0) {
-                return [false, 0];
+                return [false, 0, 0];
             }
             // Cancel free ticket
             $customer_books = CustomerBookDetail::where('customer_id', $customer->id)
@@ -1245,10 +1253,10 @@ class BookingService
                 $latest_free_ticket->created_by = $cancelledOrderDetail->created_by;
                 $latest_free_ticket->last_booked_at = Carbon::now()->toDateTimeString();
                 $latest_free_ticket->save();
-                return [true, floatval($latest_free_ticket->price - $cancelledOrderDetail->price)];
+                return [true, floatval($latest_free_ticket->price - $cancelledOrderDetail->price), $latest_free_ticket->id];
             }
         }
-        return false;
+        return [false, 0, 0];
     }
 
     public function getLimitBookingTime(): string
