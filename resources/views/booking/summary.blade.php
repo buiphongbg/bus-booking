@@ -81,6 +81,7 @@
                                             <th></th>
                                             <th></th>
                                             <th>{{ __('Tuyến') }}</th>
+                                            <th>{{ __('Loại xe') }}</th>
                                             <th>{{ __('Số xe') }}</th>
                                             <th>{{ __('Ngày khời hành') }}</th>
                                             <th>{{ __('Số ghế') }}</th>
@@ -105,6 +106,7 @@
                                                     <td>{{ $index + 1 }}</td>
                                                     <th>-</th>
                                                     <td>{{ $routeService->getRouteNameForOrder($order_detail->change_from) }}</td>
+                                                    <td>{{ $order_detail->bus_order->bus_type->name }}</td>
                                                     <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->change_from->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->change_from->seat_id }}</td>
@@ -117,6 +119,7 @@
                                                     <td></td>
                                                     <th>+</th>
                                                     <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
+                                                    <td>{{ $order_detail->bus_order->bus_type->name }}</td>
                                                     <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->seat_id }}</td>
@@ -130,6 +133,7 @@
                                                     <td>{{ $index + 1 }}</td>
                                                     <th></th>
                                                     <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
+                                                    <td>{{ $order_detail->bus_order->bus_type->name }}</td>
                                                     <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                     <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                     <td>{{ $order_detail->seat_id }}</td>
@@ -145,6 +149,7 @@
                                                         <td></td>
                                                         <th></th>
                                                         <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
+                                                        <td>{{ $order_detail->bus_order->bus_type->name }}</td>
                                                         <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
                                                         <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                         <td>{{ $order_detail->seat_id }}</td>
