@@ -152,6 +152,7 @@ createApp({
                 $.post('/booking/assign/cancel', {bus_assign_id: busAssignId}, function (result) {
                     $(event.target).waitMe('hide');
                     if (result.code === 200) {
+                        $(event.target).closest('.bus-assign-item').find('select').attr('data-prev', '');
                         currentApp.busOrders[busOrderIndex]['status'] = 'pending';
                         currentApp.busOrders[busOrderIndex]['disabled'] = false;
                         currentApp.changeStatusRelation(currentApp.busOrders[busOrderIndex].bus_assign, 'free');
@@ -186,18 +187,27 @@ createApp({
                 index = this.drivers.findIndex(driver => driver.id == busAssign.bus_driver_id_01);
                 if (index >= 0) {
                     this.drivers[index].work_status = status;
+                    if (status === 'free') {
+                        this.drivers[index].bus_order = '';
+                    }
                 }
             }
             if (busAssign.bus_driver_id_02) {
                 index = this.drivers.findIndex(driver => driver.id == busAssign.bus_driver_id_02);
                 if (index >= 0) {
                     this.drivers[index].work_status = status;
+                    if (status === 'free') {
+                        this.drivers[index].bus_order = '';
+                    }
                 }
             }
             if (busAssign.bus_id) {
                 index = this.buses.findIndex(bus => bus.id == busAssign.bus_id);
                 if (index >= 0) {
                     this.buses[index].work_status = status;
+                    if (status === 'free') {
+                        this.buses[index].bus_order = '';
+                    }
                 }
             }
         },
