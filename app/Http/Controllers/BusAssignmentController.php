@@ -53,6 +53,7 @@ class BusAssignmentController extends Controller
         $fromLocations = $this->bookingService->getFromLocations();
 
         $startDate = Carbon::now()->toDateString();
+        $startDate = '2022-10-21';
 
         $busOrders = [];
         $listBuses = [];
@@ -67,7 +68,7 @@ class BusAssignmentController extends Controller
                 ->where('date_to_start', $startDate)->get();
 
             $busOrders = $busOrders->map(function ($busOrder) {
-                $busOrder->title = $busOrder->busType->name . ' - ' . $busOrder->bus_index .
+                $busOrder->title = $busOrder->bus_type->name . ' - ' . $busOrder->bus_index .
                     ' (' . $this->routeService->getRouteName($busOrder->route) .
                     ' | Elapsed time: ' . substr($busOrder->route->timer, 0, -3) . ' hrs | Departure time: ' . date('g:i A', $busOrder->departure_time) . ')';
                 return $busOrder;

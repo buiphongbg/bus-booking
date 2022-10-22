@@ -137,5 +137,5 @@
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
     <script src="https://unpkg.com/dayjs@1.11.5/plugin/duration.js"></script>
-    <script src="{{ asset('js/bus_assignment.js?v=1.0.1') }}"></script>
+    <script src="{{ asset('js/bus_assignment.js?v=1.0.2') }}"></script>
 @endpush
