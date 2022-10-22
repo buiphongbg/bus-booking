@@ -152,3 +152,7 @@
 - BOOK-107: update feedback
 - BOOK-107: update style
 - BOOK-105: update rollback_price for cancelled seat
+####V2.6.2 - 2022-10-22
+- BOOK-107: remove relation ListBusOrder.busType, fix error choose driver after cancel assignment
+- BOOK-108: add bus type to invoice
+- BOOK-109: agent report, fix error set selected agent
