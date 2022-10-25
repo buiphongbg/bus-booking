@@ -132,10 +132,10 @@
         const DRIVERS = JSON.parse(atob('{{ base64_encode(json_encode($listDriver)) }}'));
         const BUSES = JSON.parse(atob('{{ base64_encode(json_encode($listBuses)) }}'));
         const BUS_ORDERS = JSON.parse(atob('{{ base64_encode(json_encode($busOrders)) }}'));
+        const TIMEZONE = '{{ $timeZone }}';
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
-    <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="https://unpkg.com/dayjs@1.11.5/plugin/duration.js"></script>
+    <script src="{{ asset('plugins/momentjs/moment.min.js') }}"></script>
+    <script src="{{ asset('plugins/momentjs/moment-timezone-with-data.min.js') }}"></script>
     <script src="{{ asset('js/bus_assignment.js?v=1.0.2') }}"></script>
 @endpush
