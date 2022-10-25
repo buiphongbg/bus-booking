@@ -10,9 +10,6 @@ createApp({
         }
     },
     mounted() {
-        dayjs.extend(window.dayjs_plugin_customParseFormat);
-        dayjs.extend(window.dayjs_plugin_duration);
-
         const currentApp = this;
         const fromSelect = $('#from-select-chosen');
         fromSelect.change(function() {
@@ -215,12 +212,11 @@ createApp({
             const currentApp = this;
             const timer = busAssign.timer.split(':');
             const seconds = (+timer[0]) * 60 * 60 + (+timer[1]) * 60 + (+timer[2]);
-            const endTime = dayjs(busAssign.hour_start).add(seconds, 'second');
-            let remainingSeconds = endTime.diff(dayjs(), 'seconds');
+            const endTime = moment.tz(busAssign.hour_start, TIMEZONE).add(seconds, 'seconds');
+            let remainingSeconds = endTime.diff(moment().tz(TIMEZONE), 'seconds');
             const intervalCountdown = setInterval(function () {
                 if (remainingSeconds > 0) {
-                    let duration = dayjs.duration(remainingSeconds, 'seconds');
-                    currentApp.countdown[busAssign.bus_order_id] = duration.format('HH:mm:ss');
+                    currentApp.countdown[busAssign.bus_order_id] = new Date(remainingSeconds * 1000).toISOString().slice(11, 19);
                     remainingSeconds -= 1;
                 } else {
                     currentApp.completed(busAssign);

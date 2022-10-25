@@ -4,15 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BusAssignRequest;
 use App\Http\Requests\ListAssignBusRequest;
-use App\Models\Bus;
-use App\Models\BusAssign;
-use App\Models\BusDriver;
 use App\Models\ListBusOrder;
 use App\Services\BookingService;
 use App\Services\BusAssignService;
 use App\Services\RouteService;
 use Carbon\Carbon;
-use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 
 class BusAssignmentController extends Controller
@@ -50,10 +46,10 @@ class BusAssignmentController extends Controller
 
     public function assignBus(ListAssignBusRequest $request)
     {
+        $timeZone = config('app.timezone');
         $fromLocations = $this->bookingService->getFromLocations();
 
         $startDate = Carbon::now()->toDateString();
-        $startDate = '2022-10-21';
 
         $busOrders = [];
         $listBuses = [];
@@ -70,12 +66,13 @@ class BusAssignmentController extends Controller
             $busOrders = $busOrders->map(function ($busOrder) {
                 $busOrder->title = $busOrder->bus_type->name . ' - ' . $busOrder->bus_index .
                     ' (' . $this->routeService->getRouteName($busOrder->route) .
-                    ' | Elapsed time: ' . substr($busOrder->route->timer, 0, -3) . ' hrs | Departure time: ' . date('g:i A', $busOrder->departure_time) . ')';
+                    ' | Elapsed time: ' . substr($busOrder->route->timer, 0, -3) . ' hrs | Departure time: ' . date('g:i A', $busOrder->start_time) . ')';
                 return $busOrder;
             });
         }
 
-        return view('bus_assignment.assign', compact('fromLocations', 'listBuses', 'listDriver', 'busOrders'));
+        return view('bus_assignment.assign', compact('fromLocations', 'listBuses', 'listDriver',
+            'busOrders', 'timeZone'));
     }
 
     public function assignBusConfirm(BusAssignRequest $request): array

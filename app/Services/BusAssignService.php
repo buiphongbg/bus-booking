@@ -194,6 +194,7 @@ class BusAssignService
                 DB::rollBack();
                 throw  new DataInvalidException(__('Thông tin chuyến xe chưa chính xác'), 400);
             }
+
             $busAssign->update([
                 'status' => BusAssign::STATUS_STARTED,
                 'hour_start' => Carbon::now()->toDateTimeString()
