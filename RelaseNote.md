@@ -156,3 +156,7 @@
 - BOOK-107: remove relation ListBusOrder.busType, fix error choose driver after cancel assignment
 - BOOK-108: add bus type to invoice
 - BOOK-109: agent report, fix error set selected agent
+####V2.6.3 - 2022-10-25
+- BOOK-107: Fix error missing timezone when countdown
+- BOOK-107: fix error fix check date
+- BOOK-105: update show invoice for case cancel with free seat
