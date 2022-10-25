@@ -14,6 +14,7 @@ use App\Services\RouteService;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 
 class BusAssignmentController extends Controller
 {
@@ -53,7 +54,6 @@ class BusAssignmentController extends Controller
         $fromLocations = $this->bookingService->getFromLocations();
 
         $startDate = Carbon::now()->toDateString();
-        $startDate = '2022-10-21';
 
         $busOrders = [];
         $listBuses = [];
