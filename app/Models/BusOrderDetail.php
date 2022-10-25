@@ -50,6 +50,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property Agent $canceled_agent
  * @property BusOrderDetail $change_from
  * @property BusOrderDetail $change_price_to
+ * @property BusOrderDetail $change_price_from
  */
 class BusOrderDetail extends Model
 {
@@ -90,6 +91,11 @@ class BusOrderDetail extends Model
     public function change_price_to(): BelongsTo
     {
         return $this->belongsTo(BusOrderDetail::class, 'change_price_to_id');
+    }
+
+    public function change_price_from(): BelongsTo
+    {
+        return $this->belongsTo(BusOrderDetail::class, 'id', 'change_price_to_id');
     }
 
     public function create_agent(): BelongsTo

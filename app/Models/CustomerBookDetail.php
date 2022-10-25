@@ -162,7 +162,7 @@ class CustomerBookDetail extends Model
     {
         return $this->order_details->sum(function ($order_detail) {
             return match ($order_detail->seat_status) {
-                'complete' => $order_detail->price,
+                'complete' => empty($order_detail->change_price_from) ? $order_detail->price : 0,
                 'cancelled' =>
                     empty($order_detail->change_to_id) ? $order_detail->price - $order_detail->rollback_price : 0,
                 default => 0,
