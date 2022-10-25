@@ -161,13 +161,30 @@
                                                         <td></td>
                                                     </tr>
                                                 @endif
+                                                @if(!empty($order_detail->change_price_from))
+                                                    <tr class="danger">
+                                                        <td></td>
+                                                        <th></th>
+                                                        <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
+                                                        <td>{{ $order_detail->bus_order->bus_type->name }}</td>
+                                                        <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
+                                                        <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
+                                                        <td>{{ $order_detail->seat_id }}</td>
+                                                        <td>
+                                                            {{ number_format($order_detail->price - ($order_detail->change_price_from->price - $order_detail->change_price_from->rollback_discount)) }}
+                                                        </td>
+                                                        <td>{{ $order_detail->time_to_start }}</td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                @endif
                                             @endif
                                         @endforeach
                                         @if($customer_book->surcharge_price != 0)
                                             <tr class="underline">
                                                 <td></td>
                                                 <td></td>
-                                                <td colspan="4"><strong>{{ __('Phụ thu') }}</strong></td>
+                                                <td colspan="5"><strong>{{ __('Phụ thu') }}</strong></td>
                                                 <td>{{ number_format($customer_book->surcharge_price) }}</td>
                                                 <td colspan="3"></td>
                                             </tr>
@@ -176,7 +193,7 @@
                                             <tr class="underline text-danger">
                                                 <td></td>
                                                 <td></td>
-                                                <td colspan="4"><strong>{{ __('Hoàn trả') }}</strong></td>
+                                                <td colspan="5"><strong>{{ __('Hoàn trả') }}</strong></td>
                                                 <td>-{{ number_format($customer_book->return_price) }}</td>
                                                 <td colspan="3"></td>
                                             </tr>
@@ -184,7 +201,7 @@
                                         <tr>
                                             <td></td>
                                             <td></td>
-                                            <td colspan="4"><strong>{{ __('Tổng tiền') }}</strong></td>
+                                            <td colspan="5"><strong>{{ __('Tổng tiền') }}</strong></td>
                                             <td>{{ number_format($customer_book->total_price) }}</td>
                                             <td colspan="3"></td>
                                         </tr>
