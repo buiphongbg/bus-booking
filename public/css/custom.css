@@ -271,4 +271,10 @@ tr.underline td {
     #page-sidebar {
         display: none !important;
     }
+    .bus-seat-layout .cell-item.same-status-below.complete {
+        border-color: #333 !important;
+    }
+    .bus-seat-layout .cell-item.white-border {
+        border-color: #333 !important;
+    }
 }
