@@ -135,6 +135,7 @@
                              data-date-format="dd-mm-yyyy"
                              data-date-min-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
                              data-end-date="{{ !empty($limit_date) ? format_date('d-m-Y', $limit_date) : '' }}"
+                             data-dates="{{ base64_encode(json_encode($holidays)) }}"
                         >
                             <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control can-check-price-input" required value="{{ $preload_data['pickup_date'] }}">
                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
@@ -190,7 +191,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="control-label">Mã VIP</label>
-                                            <input type="text" class="form-control" name="vip_number"/>
+                                            <input type="text" class="form-control" name="vip_number" readonly/>
                                         </div>
                                     </div>
                                 </div>
@@ -279,5 +280,5 @@
 
 @push('scripts')
     <script src="{{ asset('plugins/jquery-autocomplete/jquery.autocomplete.min.js') }}"></script>
-    <script src="{{ asset('js/booking.js?v=1.2.4') }}"></script>
+    <script src="{{ asset('js/booking.js?v=1.2.7') }}"></script>
 @endpush

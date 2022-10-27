@@ -6,6 +6,7 @@
             'route' => route('dashboard'),
             'icon' => 'fa fa-fire',
             'section' => ['booking'],
+            'permissions' => '',
             'child_items' => [],
         ],
         [
@@ -13,24 +14,28 @@
             'route' => '#',
             'icon' => 'fa fa-calendar',
             'section' => ['booking', 'booking_management'],
+            'permissions' => ['booking.create', 'booking_management.index', 'booking.index'],
             'child_items' => [
                 [
                     'title' => __('Create booking'),
                     'route' => route('booking.create'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'booking'
+                    'routeName' => 'booking',
+                    'permissions' => 'booking.create'
                 ],
                 [
                     'title' => __('View/Print Form'),
                     'route' => route('booking'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'booking'
+                    'routeName' => 'booking',
+                    'permissions' => 'booking.index'
                 ],
                 [
                     'title' => __('Booking listing'),
                     'route' => route('booking_management.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'booking'
+                    'routeName' => 'booking',
+                    'permissions' => 'booking_management.index'
                 ]
             ],
         ],
@@ -39,6 +44,7 @@
             'route' => route('invoices.index'),
             'icon' => 'fa fa-fire',
             'section' => ['invoices'],
+            'permissions' => 'invoices.index',
             'child_items' => [],
         ],
         [
@@ -46,36 +52,42 @@
             'route' => '#',
             'icon' => 'gi gi-old_man',
             'section' => ['bus-driver', 'bus', 'bus-types', 'bus-orders'],
+            'permissions' => ['booking.assign', 'bus-driver', 'bus-listing', 'bus_orders.index', 'bus-types'],
             'child_items' => [
                 [
                     'title' => __('Bus Assign Management'),
                     'route' => route('booking.assign'),
                     'icon' => 'fa fa-first-order',
-                    'routeName' => 'bus-driver'
+                    'routeName' => 'bus-driver',
+                    'permissions' => 'booking.assign',
                 ],
                 [
                     'title' => __('Bus Driver Listing'),
                     'route' => route('bus-driver.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'bus-driver'
+                    'routeName' => 'bus-driver',
+                    'permissions' => 'bus-driver',
                 ],
                 [
                     'title' => __('Lock/Unlock Bus'),
                     'route' => route('bus_orders.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'bus-orders'
+                    'routeName' => 'bus-orders',
+                    'permissions' => 'bus_orders.index',
                 ],
                 [
                     'title' => __('Bus Listing'),
                     'route' => route('bus.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'bus'
+                    'routeName' => 'bus',
+                    'permissions' => 'bus-listing',
                 ],
                 [
                     'title' => __('Bus Type'),
                     'route' => route('bus-types.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'bus-types'
+                    'routeName' => 'bus-types',
+                    'permissions' => 'bus-types',
                 ],
 
             ],
@@ -86,24 +98,28 @@
             'route' => '#',
             'icon' => 'fa fa-road',
             'section' => ['route_hours','locations','routes'],
+            'permissions' => ['route_hours', 'locations|routes'],
             'child_items' => [
                 [
                     'title' => __('Route hours'),
                     'route' => route('route_hours.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'customers'
+                    'routeName' => 'route_hours',
+                    'permissions' => 'route_hours',
                 ],
                 [
                     'title' => __('Location Management'),
                     'route' => route('locations.index'),
                     'icon' => 'fa fa-location-arrow',
-                    'routeName' => 'customers'
+                    'routeName' => 'locations',
+                    'permissions' => 'locations',
                 ],
                 [
                     'title' => __('Route Listing'),
                     'route' => route('routes.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'customers'
+                    'routeName' => 'routes',
+                    'permissions' => 'routes',
                 ]
 
             ],
@@ -114,18 +130,21 @@
             'route' => '#',
             'icon' => 'fa fa-gamepad',
             'section' => ['holidays'],
+            'permissions' => ['holidays.create', 'holidays.index'],
             'child_items' => [
                 [
                     'title' => __('Listing'),
                     'route' => route('holidays.index'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'holidays'
+                    'routeName' => 'holidays',
+                    'permissions' => 'holidays.index'
                 ],
                 [
                     'title' => __('Create holiday'),
                     'route' => route('holidays.create'),
                     'icon' => 'fa fa-glass',
-                    'routeName' => 'holidays'
+                    'routeName' => 'holidays',
+                    'permissions' => 'holidays.create'
                 ]
             ],
         ],
@@ -135,18 +154,21 @@
             'route' => '#',
             'icon' => 'fa fa-user',
             'section' => ['customers'],
+            'permissions' => ['customers.create', 'customers.index'],
             'child_items' => [
                 [
                     'title' => __('Listing'),
                     'route' => route('customers.index'),
                     'icon' => 'fa fa-file-text',
-                    'routeName' => 'customers'
+                    'routeName' => 'customers',
+                    'permissions' => 'customers.index'
                 ],
                 [
                     'title' => __('Create customer'),
                     'route' => route('customers.create'),
                     'icon' => 'fa fa-exclamation-triangle',
-                    'routeName' => 'customers'
+                    'routeName' => 'customers',
+                    'permissions' => 'customers.create'
                 ]
             ],
         ],
@@ -155,17 +177,20 @@
             'route' => '#',
             'icon' => 'gi gi-old_man',
             'section' => ['users'],
+            'permissions' => ['users.index', 'users.create'],
             'child_items' => [
                 [
                     'title'     => __('Listing'),
                     'route'     => route('users.index'),
                     'icon'      => 'fa fa-file-text',
-                    'routeName' => 'users'
+                    'routeName' => 'users',
+                    'permissions' => 'users.index'
                 ], [
                     'title'     => __('Create user'),
                     'route'     => route('users.create'),
                     'icon'  => 'fa fa-exclamation-triangle',
-                    'routeName' => 'users'
+                    'routeName' => 'users',
+                    'permissions' => 'users.create'
                 ]
             ],
         ],
@@ -174,20 +199,51 @@
             'route' => route('reports.index'),
             'icon' => 'gi gi-pie_chart',
             'section' => ['reports'],
-            'child_items' => [],
+            'permissions' => 'reports.index',
+            'child_items' => [
+                [
+                    'title'     => __('Report'),
+                    'route'     => route('reports.index'),
+                    'icon'      => 'gi gi-pie_chart',
+                    'routeName' => 'reports',
+                    'permissions' => 'reports.index'
+                ], [
+                    'title'     => __('Agent Report'),
+                    'route'     => route('reports.by_agents'),
+                    'icon'  => 'gi gi-pie_chart',
+                    'routeName' => 'reports',
+                    'permissions' => 'reports.agent'
+                ]
+            ],
         ],
         [
             'title' => __('Roles Management'),
             'route' => route('roles.index'),
             'icon' => 'gi gi-group',
             'section' => ['roles'],
-            'child_items' => [],
+            'permissions' => ['roles.create', 'roles.index'],
+            'child_items' => [
+                [
+                    'title'     => __('Roles'),
+                    'route'     => route('roles.index'),
+                    'icon'      => 'gi gi-group',
+                    'routeName' => 'roles',
+                    'permissions' => 'roles.index'
+                ], [
+                    'title'     => __('Permissions'),
+                    'route'     => route('roles.permissions'),
+                    'icon'  => 'gi gi-group',
+                    'routeName' => 'roles',
+                    'permissions' => 'roles.index'
+                ]
+],
         ],
         [
             'title' => __('Employees Management'),
             'route' => route('agents.index'),
             'icon' => 'gi gi-user',
             'section' => ['agents'],
+            'permissions' => ['agents.create', 'agents.index'],
             'child_items' => [],
         ],
         [
@@ -195,13 +251,30 @@
             'route' => route('settings.index'),
             'icon' => 'gi gi-settings',
             'section' => ['settings'],
-            'child_items' => [],
+            'permissions' => 'settings.index',
+            'child_items' => [
+                [
+                    'title'     => __('Settings'),
+                    'route'     => route('settings.index'),
+                    'icon'  => 'gi gi-settings',
+                    'routeName' => 'settings',
+                    'permissions' => 'settings.index'
+                ],
+                [
+                    'title'     => __('Email template'),
+                    'route'     => route('settings.email_template'),
+                    'icon'  => 'gi gi-envelope',
+                    'routeName' => 'settings',
+                    'permissions' => 'settings.index'
+                ]
+            ],
         ],
         [
             'title' => __('Restrictions'),
             'route' => route('settings.restrictions'),
             'icon' => 'gi gi-ban',
             'section' => ['restrictions'],
+            'permissions' => 'settings.restrictions',
             'child_items' => [],
         ],
         [
@@ -209,6 +282,7 @@
             'route' => route('settings.access_limit'),
             'icon' => 'gi gi-ban',
             'section' => ['access_limit'],
+            'permissions' => 'settings.restrictions',
             'child_items' => [],
         ]
     ];
@@ -216,31 +290,26 @@
 @endphp
 <!-- Sidebar -->
 <aside id="page-sidebar" class="collapse navbar-collapse navbar-main-collapse">
-    <!-- Sidebar search -->
-    <form id="sidebar-search" action="page_search_results.html" method="post">
-        <div class="input-group">
-            <input type="text" id="sidebar-search-term" name="sidebar-search-term" placeholder="Search..">
-            <button><i class="fa fa-search"></i></button>
-        </div>
-    </form>
-    <!-- END Sidebar search -->
-
     <!-- Primary Navigation -->
     <nav id="primary-nav">
         <ul>
             @foreach($menu_items as $menu_item)
-                <li class="{{ in_array($currentRoute[0], $menu_item['section']) ? 'active' : '' }}">
-                    <a href="{{ $menu_item['route'] }}"><i class="{{ $menu_item['icon'] }}"></i>{{ $menu_item['title'] }}</a>
-                    @if(!empty($menu_item['child_items']))
-                        <ul>
-                            @foreach($menu_item['child_items'] as $child_item)
-                                <li>
-                                    <a href="{{ $child_item['route'] }}" class="{{ ($currentRoute[0] == $child_item['routeName']) ? 'active' : '' }}"><i class="{{ $child_item['icon'] }}"></i>{{ $child_item['title'] }}</a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </li>
+                @if(empty($menu_item['permissions']) || auth()->user()->canany($menu_item['permissions']))
+                    <li class="{{ in_array($currentRoute[0], $menu_item['section']) ? 'active' : '' }}">
+                        <a href="{{ $menu_item['route'] }}"><i class="{{ $menu_item['icon'] }}"></i>{{ $menu_item['title'] }}</a>
+                        @if(!empty($menu_item['child_items']))
+                            <ul>
+                                @foreach($menu_item['child_items'] as $child_item)
+                                    @if(empty($child_item['permissions']) || auth()->user()->canany($child_item['permissions']))
+                                        <li>
+                                            <a href="{{ $child_item['route'] }}" class="{{ ($currentRoute[0] == $child_item['routeName']) ? 'active' : '' }}"><i class="{{ $child_item['icon'] }}"></i>{{ $child_item['title'] }}</a>
+                                        </li>
+                                    @endif
+                                @endforeach
+                            </ul>
+                        @endif
+                    </li>
+                @endif
             @endforeach
         </ul>
     </nav>

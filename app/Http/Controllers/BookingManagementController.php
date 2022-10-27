@@ -39,13 +39,11 @@ class BookingManagementController extends Controller
         $page_size = 15;
         $current_route = '';
         $limit_date = $this->bookingService->getLimitBookingDate();
+        $holidays = $this->bookingService->getHolidayDates();
         $from_locations = $this->bookingService->getFromLocations();
-        $from_location_ids = $this->bookingService->getLimitFromLocation();
+        $from_location_ids = $from_locations->pluck('id')->toArray();
         if (!empty($from_location_ids)) {
             $availableRoutes = $this->routeService->listByFromLocations($from_location_ids);
-            $from_locations = $from_locations->filter(function ($location) use ($from_location_ids) {
-                return $location->main == 0 || in_array($location->id, $from_location_ids);
-            });
         }
 
         $query = BusOrderDetail::whereIn('seat_status', ['confirm', 'complete']);
@@ -60,9 +58,9 @@ class BookingManagementController extends Controller
         } catch (InvalidFormatException $exception) {
             return redirect()->back()->withErrors('Invalid date format');
         }
-
         if (!empty($request->from_id) && !empty($request->to_id)) {
             $availableRoutes = $this->routeService->getRoutesByLocation($request->from_id, $request->to_id, $from_location_ids);
+            $query->where('start_location_id', $request->from_id);
         }
 
         if (!empty($request->route_id)) {
@@ -86,7 +84,7 @@ class BookingManagementController extends Controller
             ->orderBy('created_at', 'DESC')
             ->paginate($page_size);
         return view('booking_management.index', compact('order_details', 'page_size',
-            'current_route', 'limit_date', 'from_locations'));
+            'current_route', 'limit_date', 'from_locations', 'holidays'));
     }
 
     #[ArrayShape(['success' => "bool", 'order_details' => "array", 'order_detail' => "array", 'message' => "string"])]

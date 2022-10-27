@@ -22,6 +22,7 @@ use App\Models\CustomerBookDetail;
 use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\RouteHour;
+use App\Models\User;
 use App\Services\BookingService;
 use App\Services\RouteService;
 use App\Services\SettingService;
@@ -50,6 +51,7 @@ class BookingController extends Controller
 
     public function viewBusForm(Request $request)
     {
+        /** @var User $user */
         $user = Auth::user();
         $busTypes = $this->bookingService->getAllBusTypes();
         $from_locations = $this->bookingService->getFromLocations();
@@ -109,6 +111,7 @@ class BookingController extends Controller
         $seat_colors = $this->settingService->getSetting('seat_color');
         $floating_banner = $this->settingService->getSetting('floating_banner');
         $limit_date = $this->bookingService->getLimitBookingDate();
+        $holidays = $this->bookingService->getHolidayDates();
 
         $preload_data = [
             'from_id' => 0,
@@ -125,7 +128,7 @@ class BookingController extends Controller
             $booking_detail = BusOrderDetail::find($request->session()->get('booking_id'));
 
             $preload_data = [
-                'from_id' => $booking_detail->route->from,
+                'from_id' => $booking_detail->start_location_id,
                 'to_id' => $booking_detail->route->to,
                 'pickup_date' => !empty($booking_detail->bus_order->date_to_start) ?
                     Carbon::parse($booking_detail->bus_order->date_to_start)->format('d-m-Y') : '',
@@ -135,12 +138,16 @@ class BookingController extends Controller
                 'bus_code' => $booking_detail->bus_order->code
             ];
 
-            $route_hours = $this->routeService->getRouteHoursByRoute($booking_detail->route_id,
-                $booking_detail->bus_order->bus_type_id, $booking_detail->bus_order->date_to_start);
+            $route_hours = $this->routeService->getRouteHours(
+                $booking_detail->start_location_id,
+                $booking_detail->route->to,
+                $booking_detail->bus_order->bus_type_id,
+                $booking_detail->bus_order->date_to_start
+            );
         }
 
         return view('booking.create', compact('user', 'busTypes', 'from_locations', 'agents',
-            'seat_colors', 'floating_banner', 'limit_date', 'preload_data', 'route_hours'));
+            'seat_colors', 'floating_banner', 'limit_date', 'preload_data', 'route_hours', 'holidays'));
     }
 
     public function createStep1Post(GetBookingOrderRequest $request): array
@@ -361,8 +368,15 @@ class BookingController extends Controller
     public function summary(Request $request)
     {
         [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
+        $change_seats = $order_details->whereNotNull('change_from')->count();
+        if (!empty($change_seats)) {
+            $item_ids = $order_details->pluck('id')->toArray();
+            $order_details = $order_details->filter(function ($order_detail) use ($item_ids) {
+                return $order_detail->change_to_id == 0 || !in_array($order_detail->change_to_id, $item_ids);
+            });
+        }
         return view('booking.summary', compact('bus_route', 'order_details', 'customer',
-            'customer_book'));
+            'customer_book', 'change_seats'));
     }
 
     public function sendETicket(Request $request): array

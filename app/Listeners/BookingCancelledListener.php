@@ -26,10 +26,16 @@ class BookingCancelledListener
      */
     public function handle(BookingCancelled $event)
     {
+        /** @var BusOrderDetail $orderDetail */
+        $orderDetail = BusOrderDetail::find($event->book_detail_id);
         $booked = BusOrderDetail::where('customer_book_id', $event->customer_book_id)
             ->where('seat_status', 'complete')
             ->count();
-        if ($booked > 0) {
+        if (!empty($orderDetail->change_to_id)) {
+            CustomerBookDetail::where('id', $event->customer_book_id)->update([
+                'status' => CustomerBookDetail::STATUS_CHANGED
+            ]);
+        } elseif ($booked > 0) {
             CustomerBookDetail::where('id', $event->customer_book_id)->update([
                 'status' => CustomerBookDetail::STATUS_PARTIALLY_CANCELLED
             ]);

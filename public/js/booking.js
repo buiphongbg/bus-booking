@@ -78,7 +78,12 @@ $(document).ready(function() {
             }
         },
         onSearchComplete: function (query, suggestions) {
-
+            if (suggestions.length !== 1 || (suggestions.length === 1 && suggestions[0].data !== $('#modal-confirm-booking [name=phone]').val())) {
+                $('#modal-confirm-booking [name=email]').val('');
+                $('#modal-confirm-booking [name=vip_number]').val('');
+                $('#modal-confirm-booking [name=name]').val('');
+                $('#modal-confirm-booking [name=alt_phone]').val('');
+            }
         }
     });
 
@@ -176,6 +181,7 @@ function loadSeatLayout(bookingCode, routeHourId) {
                 loadCustomerInfo(res.customer);
             }
             checkSeatInfo(res.booking_code);
+            checkStyleBookedSeats();
 
             var ce = document.querySelector('[contenteditable]')
             if (ce) {
@@ -199,6 +205,7 @@ function makeBooking(seatId, orderCode) {
     formWrapper.waitMe();
     $.post('/booking/book-seat', {
         start_location_id: $('#from-select-chosen').val(),
+        pickup_time: $('#hour-select-choosen option:selected').text(),
         seat_id: seatId,
         order_code: orderCode,
         route_hour_id: $('[name=route_hour_id]').val(),
@@ -311,6 +318,7 @@ function updateSeatStatus(seatId, status, bookId, orderCode, seatInfo, isOwner) 
     }
     checkSeatInfo($('.order-item [name=bus_order_code]').val());
     checkCanMakeConfirm();
+    checkStyleBookedSeats();
 }
 
 function removeBookedSeat(bookId) {
@@ -355,10 +363,10 @@ function initSubscriber(bookingCode) {
 }
 
 function checkCanMakeConfirm() {
-    let bookingItems = $(".order-item [name='book_ids[]']");
+    let bookingItems = $(".booked-item [name='book_ids[]']");
     let canMake = false;
     bookingItems.each(function (index, item) {
-        if ($(item).parent().attr('data-status') === 'hold') {
+        if ($(item).closest('.booked-item').attr('data-status') === 'hold') {
             canMake = true;
         }
     });
@@ -555,6 +563,13 @@ function handleHolidayChanged(fromDate, toDate) {
     }
 }
 
+function checkStyleBookedSeats() {
+    $('.seat-item.complete').each(function () {
+        if ($(this).next().hasClass('complete')) {
+            $(this).addClass('white-border');
+        }
+    });
+}
 function printBookingForm() {
     $('header, #page-sidebar, #filter-booking-form, footer, .list-bus-wrapper, #page-content h5, #nav-info').addClass('hide-print');
     javascript:window.print();

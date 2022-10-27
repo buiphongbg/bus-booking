@@ -39,6 +39,7 @@ createApp({
         $('#from-select-chosen').change(function() {
             currentApp.loadToLocations();
         });
+        $('#from-select-chosen').trigger('change');
         dayjs.extend(window.dayjs_plugin_customParseFormat);
     },
     methods: {
@@ -325,6 +326,7 @@ createApp({
                             text : element.name
                         }));
                     }
+                    $('#to-select-chosen').val($('#to-select-chosen').data('id'));
                 });
             }
         },

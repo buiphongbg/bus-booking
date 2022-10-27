@@ -99,3 +99,46 @@
 - BOOK-44: cancel free ticket
 ####V2.3.7 - 2022-09-21
 - BOOK-82: invoice for canceled seat
+####V2.3.8 - 2022-10-01
+- BOOK-73: update highlight date for booking calendar
+- BOOK-90: Update css print booking form
+- BOOK-92: update edit user
+- BOOK-97: fix error calc total vip score
+- BOOK-84: remove debug log
+- BOOK-94: cleanup dashboard
+- BOOK-55: update border color for booked seats
+- BOOK-96: add agent info to invoice
+- BOOK-76: Add cancelled info
+####V2.3.9 - 2022-10-03
+- BOOK-96: add so-xe to invoice
+- BOOK-90: update stylesheet for print
+- BOOK-80: fix error get route-hours for quick load
+- BOOK-28: update seat item html structure
+- BOOK-98: fix error create customer book's code
+- BOOK-73: update highlight date for booking calendar
+####V2.3.10 - 2022-10-04
+- BOOK-100: fix error print bus form, missing for backseats
+- BOOK-43: update restriction sub-location
+- BOOK-101: show return value for invoice
+- BOOK-99: fix error create customer with duplicate vip code
+- BOOK-98: fix error generate invoice number
+####V2.3.11 - 2022-10-08
+- BOOK-69: add permission menu agent report
+- BOOK-93: update filter agent report with location
+- BOOK-43: update condition filter booking listing
+- BOOK-98: Create invoice code: change to increment by loc_id
+####V2.4.0 - 2022-10-10
+- BOOK-93: add summary row
+- BOOK-69: update role-permission for report
+- BOOK-104: update show agent info when changing seat
+- BOOK-94: update statistic data dashboard
+####V2.5.0 - 2022-10-12
+- BOOK-65: add setting email template
+- BOOK-94: fix error toggle statistic data
+- BOOK-104: change seat, set changed agent as creator for new seat
+- BOOK-98: Fix error create customer book code after clear cache
+- Update route name, start time for sub-location bookings
+####V2.5.1 - 2022-10-13
+- BOOK-69: fix error check administrator role
+- BOOK-105: fix error log price for agent logs
+- BOOK-69: fix error validate permission for customer

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $timer
  * @property string $phone
  * @property string $phone_2
+ * @property string $address
  * @property string $contact_phones
  * @property Location[] $sub_locations
  */

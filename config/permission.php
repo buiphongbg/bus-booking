@@ -158,4 +158,140 @@ return [
 
         'store' => 'default',
     ],
+    'permissions' => [
+        'Booking' => [
+            [
+                'name' => 'booking.create',
+                'title' => 'Create Booking'
+            ], // create booking
+            [
+                'name' => 'booking_management.index',
+                'title' => 'Booking Listing'
+            ], //Booking listing
+        ],
+        'View/Print' => [
+            [
+                'name' => 'booking.index',
+                'title' => 'View/Print Form'
+            ],
+        ],
+        'Invoice Management' => [
+            [
+                'name' => 'invoices.index',
+                'title' => 'Invoices'
+            ],
+        ],
+        'Bus Management' => [
+            [
+                'name' => 'booking.assign',
+                'title' => 'Bus assignment'
+            ],
+            [
+                'name' => 'bus-driver',
+                'title' => 'Driver listing'
+            ],
+            [
+                'name' => 'bus-listing',
+                'title' => 'Bus listing'
+            ],
+            [
+                'name' => 'bus_orders.index',
+                'title' => 'Lock/Unlock Bus'
+            ],
+            [
+                'name' => 'bus-types',
+                'title' => 'Bus type'
+            ]
+        ],
+        'Routing & Location' => [
+            [
+                'name' => 'route_hours',
+                'title' => 'Route hours'
+            ],
+            [
+                'name' => 'locations',
+                'title' => 'Location management'
+            ],
+            [
+                'name' => 'routes',
+                'title' => 'Route listing'
+            ],
+        ],
+        'Holiday Management' => [
+            [
+                'name' => 'holidays.create',
+                'title' => 'Create Holiday'
+            ],
+            [
+                'name' => 'holidays.index',
+                'title' => 'Listing'
+            ],
+        ],
+        'Customer Management' => [
+            [
+                'name' => 'customers.create',
+                'title' => 'Create customer'
+            ],
+            [
+                'name' => 'customers.index',
+                'title' => 'Listing'
+            ],
+        ],
+        'Employees Management' => [
+            [
+                'name' => 'agents.create',
+                'title' => 'Create staff'
+            ],
+            [
+                'name' => 'agents.index',
+                'title' => 'Staff listing'
+            ],
+        ],
+        'Users/Roles Management' => [
+            [
+                'name' => 'users.create',
+                'title' => 'Create user'
+            ],
+            [
+                'name' => 'roles.create',
+                'title' => 'Create roles'
+            ],
+            [
+                'name' => 'users.index',
+                'title' => 'User listing'
+            ],
+            [
+                'name' => 'roles.index',
+                'title' => 'Roles listing'
+            ],
+        ],
+        'Reports' => [
+            [
+                'name' => 'reports.index',
+                'title' => 'General reports'
+            ],
+            [
+                'name' => 'reports.agent',
+                'title' => 'Agent report'
+            ]
+        ],
+        'Settings' => [
+            [
+                'name' => 'settings.index',
+                'title' => ''
+            ]
+        ],
+        'Restriction' => [
+            [
+                'name' => 'settings.restrictions',
+                'title' => ''
+            ]
+        ],
+        'Roles and permissions' => [
+            [
+                'name' => 'roles.permissions',
+                'title' => ''
+            ]
+        ]
+    ]
 ];

@@ -178,6 +178,12 @@ tr.underline td {
     border-left: 0;
     padding: 5px;
 }
+.bus-seat-layout .cell-item.white-border {
+    border-color: #fff;
+}
+.bus-seat-layout .cell-item.same-status-below.complete {
+    border-bottom: 1px solid #fff !important;
+}
 .bus-seat-layout .cell-item input {
     border: none;
 }
@@ -221,6 +227,15 @@ tr.underline td {
 .bus-seat-layout.view .cell-item.non-seat svg line {
     stroke: rgb(255, 0, 0);
     stroke-width: 1;
+}
+
+.datepicker .day.today {
+    text-decoration: underline;
+    background-color: #91b9fa !important;
+}
+.datepicker .highlight, .datepicker .today.highlight {
+    background-color: #f0ad4e !important;
+    color: #fff !important;
 }
 
 @media print {

@@ -70,6 +70,7 @@ Route::middleware(['trust_ips'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [MainController::class, 'dashboard'])->name('dashboard');
     Route::get('/booking', [MainController::class, 'booking'])->name('booking');
+    Route::get('/booking-statistic', [MainController::class, 'bookingStatistic'])->name('booking_statistic');
 
     Route::post('/location/ajax/getAllTo', [LocationController::class, 'ajaxGetAllTo'])->name('location.ajax.get_all_to');
     Route::post('/route-hour/ajax/getAll', [RouteHourController::class, 'ajaxGetAll'])->name('route_hour.ajax.get_all');

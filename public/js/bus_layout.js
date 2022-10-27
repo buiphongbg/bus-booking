@@ -3,7 +3,7 @@ createApp({
     data() {
         return {
             levels: {},
-            upperRows: parseInt(LAYOUT_CONFIG.upper_rows) || 6,
+            upperRows: parseInt(LAYOUT_CONFIG.upper_rows) || 0,
             lowerRows: parseInt(LAYOUT_CONFIG.lower_rows) || 6,
             columns: parseInt(LAYOUT_CONFIG.columns) || 5,
             upperBackSeats: parseInt(LAYOUT_CONFIG.upper_back_seats) || 5,
@@ -12,12 +12,13 @@ createApp({
             selectedCells: [],
             seatIds: LAYOUT_CONFIG.seat_ids || {},
             cellsType: LAYOUT_CONFIG.cells_type || {},
-            preview: false
+            preview: false,
+            originalValues: {}
         }
     },
     created() {
         this.loadBusLevels();
-        console.log(this.levels);
+        this.originalValues = JSON.parse(JSON.stringify(this));
     },
     watch: {
         upperRows() {
@@ -87,9 +88,18 @@ createApp({
                     break;
             }
         },
-        removeSelectedCells() {
-            this.selectedCells = [];
+        resetBuildForm() {
+            console.log(this.originalValues.seatIds);
+            this.levels = this.originalValues.levels;
+            this.upperRows = this.originalValues.upperRows;
+            this.lowerRows = this.originalValues.lowerRows;
+            this.columns = this.originalValues.columns;
+            this.upperBackSeats = this.originalValues.upperBackSeats;
+            this.lowerBackSeats = this.originalValues.lowerBackSeats;
             this.selectedAction = '';
+            this.selectedCells = [];
+            this.seatIds = this.originalValues.seatIds;
+            this.cellsType = this.originalValues.cellsType;
         },
         setAisle() {
             const currentApp = this;
@@ -108,25 +118,26 @@ createApp({
             this.selectedCells = [];
         },
         setSeatId() {
-            this.seatIds = {};
-            for (let key in this.levels) {
-                let level = this.levels[key];
-                let seatIndex = 1;
-                for (let row = level.rows; row >= 1; row--) {
-                    for (let column = this.columns; column >= 1; column--) {
-                        const cellId = level.id + '' + row + '' + column;
-                        if (this.cellsType[cellId] === undefined || (this.cellsType[cellId] !== 'aisle' && this.cellsType[cellId] !== 'non-seat')) {
-                            this.seatIds[cellId] = level.id + seatIndex;
-                            seatIndex++;
+            if (Object.keys(this.seatIds).length === 0) {
+                for (let key in this.levels) {
+                    let level = this.levels[key];
+                    let seatIndex = 1;
+                    for (let row = level.rows; row >= 1; row--) {
+                        for (let column = this.columns; column >= 1; column--) {
+                            const cellId = level.id + '' + row + '' + column;
+                            if (this.cellsType[cellId] === undefined || (this.cellsType[cellId] !== 'aisle' && this.cellsType[cellId] !== 'non-seat')) {
+                                this.seatIds[cellId] = level.id + seatIndex;
+                                seatIndex++;
+                            }
                         }
                     }
-                }
-                if (level.back_seats > 0) {
-                    for (let index = level.back_seats; index >= 1; index--) {
-                        const cellId = level.id + '' + index;
-                        if (this.cellsType[cellId] === undefined || this.cellsType[cellId] !== 'aisle') {
-                            this.seatIds[cellId] = level.id + seatIndex;
-                            seatIndex++;
+                    if (level.back_seats > 0) {
+                        for (let index = level.back_seats; index >= 1; index--) {
+                            const cellId = level.id + '' + index;
+                            if (this.cellsType[cellId] === undefined || this.cellsType[cellId] !== 'aisle') {
+                                this.seatIds[cellId] = level.id + seatIndex;
+                                seatIndex++;
+                            }
                         }
                     }
                 }

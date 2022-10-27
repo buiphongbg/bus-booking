@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\Validator;
 
 class HolidayController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['role_or_permission:Administrators|holidays.index'])->only('index');
+        $this->middleware(['role_or_permission:Administrators|holidays.create'])->except('index');
+    }
+
     public function index()
     {
         $holidays = Holiday::paginate(15);

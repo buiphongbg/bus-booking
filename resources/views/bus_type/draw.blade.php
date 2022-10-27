@@ -99,7 +99,7 @@
                     <div><label><input type="radio" name="action" value="seat_id" v-model="selectedAction"/> Set seats #</label></div>
                     <div>
                         <button type="button" class="btn btn-sm btn-primary" @click="applySelectedCells">{{ __('Done') }}</button>
-                        <button type="button" class="btn btn-sm btn-warning" @click="removeSelectedCells">{{ __('Reset') }}</button>
+                        <button type="button" class="btn btn-sm btn-warning" @click="resetBuildForm">{{ __('Reset') }}</button>
                     </div>
                 </div>
                 <div class="col-md-8 text-center mt-10">
@@ -117,5 +117,5 @@
         const LAYOUT_CONFIG = JSON.parse(atob('{{ base64_encode(json_encode($bus_type->layout_config ?? [])) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/bus_layout.js?v=1.0.1') }}"></script>
+    <script src="{{ asset('js/bus_layout.js?v=1.0.2') }}"></script>
 @endpush

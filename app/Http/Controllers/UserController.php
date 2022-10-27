@@ -11,9 +11,14 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(['role_or_permission:Administrators|users.index'])->only('index');
+        $this->middleware(['role_or_permission:Administrators|users.create'])->except('index');
+    }
+
     public function index()
     {
-
         $users = User::with('roles')->paginate(10);
         return view('user.listing', compact('users'));
     }
@@ -58,7 +63,8 @@ class UserController extends Controller
     {
         $roles = Role::pluck('name', 'id');
         $user_role_ids = $user->roles->pluck('id')->toArray();
-        return view('user.edit', compact('user', 'roles', 'user_role_ids'));
+        $locations = Location::pluck('name', 'id');
+        return view('user.edit', compact('user', 'roles', 'user_role_ids', 'locations'));
     }
 
     public function update(Request $request, User $user)
@@ -73,7 +79,10 @@ class UserController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $update_data = $request->only(['name', 'email']);
+            $update_data = $request->only(['name', 'email', 'status', 'location_id']);
+            if (!empty($request->input('password'))) {
+                $update_data['password'] = bcrypt($request->input('password'));
+            }
             $user->update($update_data);
 
             if (!empty($request->role_ids)) {

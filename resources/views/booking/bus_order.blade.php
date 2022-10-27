@@ -1,3 +1,4 @@
+@inject('routeService', 'App\Services\RouteService')
 <style>
     * {
         -webkit-box-sizing: border-box;
@@ -97,9 +98,9 @@
                 </tr>
             </thead>
             <tbody>
-            @if(!empty($layout_config['back_seats']))
+            @if(!empty($level['back_seats']))
                 <div class="back-seats-wrapper">
-                @for($back_seat = 1; $back_seat <= $layout_config['back_seats']; $back_seat++)
+                @for($back_seat = 1; $back_seat <= $level['back_seats']; $back_seat++)
                     @php
                         $id = $level['id'] . $back_seat;
                         $seat_id = $layout_config['seat_ids'][$id] ?? '';
@@ -110,7 +111,7 @@
                                 <td class="text-center">{{ $seat_id }}</td>
                                 <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                                 <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                                <td>{{ $order_detail->route->name }}</td>
+                                <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                                 <td>{{ $order_detail->customer_book->note ?? '' }}</td>
                             </tr>
                         @endforeach
@@ -129,7 +130,7 @@
                                 <td class="text-center">{{ $seat_id }}</td>
                                 <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
                                 <td>{{ $order_detail->customer_book->customer->phone ?? '' }}</td>
-                                <td>{{ $order_detail->route->name }}</td>
+                                <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                                 <td>{{ $order_detail->customer_book->note ?? '' }}</td>
                             </tr>
                         @endforeach

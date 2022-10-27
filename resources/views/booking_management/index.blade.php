@@ -2,6 +2,7 @@
 @section('title', 'Booking Management')
 @section('content')
     @inject('bookingService', 'App\Services\BookingService')
+    @inject('routeService', 'App\Services\RouteService')
     <div id="page-booking-management">
         <!-- Page Content -->
         <div id="page-content">
@@ -42,7 +43,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="control-label">Chọn nơi đến</label>
-                        <select id="to-select-chosen" name="to_id" class="form-control">
+                        <select id="to-select-chosen" name="to_id" class="form-control" data-id="{{ request('to_id') }}">
                             <option value="">{{ __('Chọn nơi đến') }}</option>
                         </select>
                     </div>
@@ -108,7 +109,7 @@
                         <td>
                             {{ $index }}
                         </td>
-                        <td>{{ $order_detail->route->name ?? '' }}</td>
+                        <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
                         <td>{{ \Carbon\Carbon::parse($order_detail->bus_order->date_to_start)->format('d-m-Y') }}</td>
                         <td>{{ $order_detail->time_to_start }}</td>
                         <td>{{ $order_detail->customer_book->customer->name ?? '' }}</td>
@@ -278,7 +279,9 @@
                                         <div class="input-group date booking-datepicker"
                                              data-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
                                              data-date-format="dd-mm-yyyy"
+                                             data-date-min-date="{{ \Carbon\Carbon::now()->format('d-m-Y') }}"
                                              data-end-date="{{ !empty($limit_date) ? format_date('d-m-Y', $limit_date) : '' }}"
+                                             data-dates="{{ base64_encode(json_encode($holidays)) }}"
                                         >
                                             <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control"
                                                    @change="getListRouteHours"
@@ -395,5 +398,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.5') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.6') }}"></script>
 @endpush

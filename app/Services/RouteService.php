@@ -4,6 +4,7 @@
 namespace App\Services;
 
 
+use App\Models\BusOrderDetail;
 use App\Models\Holiday;
 use App\Models\Location;
 use App\Models\Route;
@@ -118,28 +119,39 @@ class RouteService
 
     public function getRouteName(Route $route): string
     {
+        return $this->getRouteNameByLocation($route->from, $route->to);
+    }
+
+    public function getRouteNameForOrder(BusOrderDetail $busOrderDetail): string
+    {
+        return $this->getRouteNameByLocation($busOrderDetail->start_location_id, $busOrderDetail->route->to);
+    }
+
+    public function getRouteNameByLocation(int $fromId, int $toId): string
+    {
         try {
             /** @var Location $fromLocation */
-            $fromLocation = Cache::tags('locations')->remember('location_' . $route->from, 60*30, function () use ($route) {
-                $locations = Location::whereIn('id', [$route->from, $route->to])->get();
-                Cache::tags('locations')->remember('location_' . $route->to, 60*30, function () use ($locations, $route) {
-                    return $locations->where('id', $route->to)->first();
+            $fromLocation = Cache::tags('locations')->remember('location_' . $fromId, 60*30, function () use ($fromId, $toId) {
+                $locations = Location::whereIn('id', [$fromId, $toId])->get();
+                Cache::tags('locations')->remember('location_' . $toId, 60*30, function () use ($locations, $toId) {
+                    return $locations->where('id', $toId)->first();
                 });
-                return $locations->where('id', $route->from)->first();
+                return $locations->where('id', $fromId)->first();
             });
 
             /** @var Location $toLocation */
-            $toLocation = Cache::tags('locations')->remember('location_' . $route->to, 60*30, function () use ($route) {
-                $locations = Location::whereIn('id', [$route->from, $route->to])->get();
-                Cache::tags('locations')->remember('location_' . $route->from, 60*30, function () use ($locations, $route) {
-                    return $locations->where('id', $route->from)->first();
+            $toLocation = Cache::tags('locations')->remember('location_' . $toId, 60*30, function () use ($fromId, $toId) {
+                $locations = Location::whereIn('id', [$fromId, $toId])->get();
+                Cache::tags('locations')->remember('location_' . $fromId, 60*30, function () use ($locations, $fromId) {
+                    return $locations->where('id', $fromId)->first();
                 });
-                return $locations->where('id', $route->to)->first();
+                return $locations->where('id', $toId)->first();
             });
             return $fromLocation->name . ' - ' . $toLocation->name;
         } catch (\Exception $exception) {
-            Log::error('[GetRouteName] Failed', [
-                'route' => $route->toArray(),
+            Log::error('[GetRouteNameByLocation] Failed', [
+                'from_id' => $fromId,
+                'to_id' => $toId,
                 'from_location' => $fromLocation ?? [],
                 'to_location' => $toLocation ?? []
             ]);
@@ -155,7 +167,17 @@ class RouteService
             $fromId = $mainLocation->id;
         }
         if (!empty($limitFromIds) && !in_array($fromId, $limitFromIds)) {
-            return collect([]);
+            if (!empty($mainLocation)) {
+                $limitFromSubLocations = Location::whereIn('id', $limitFromIds)
+                    ->where('main', 0)
+                    ->where('loc_id', $mainLocation->loc_id)
+                    ->count();
+                if ($limitFromSubLocations == 0) {
+                    return collect([]);
+                }
+            } else {
+                return collect([]);
+            }
         }
         return Route::where('from', $fromId)->where('to', $toId)->get();
     }

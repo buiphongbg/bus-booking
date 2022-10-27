@@ -13,6 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @property string $order_code
  * @property int $route_hour_id
  * @property string $agent_code
+ * @property string $pickup_time
  */
 class BookSeatRequest extends FormRequest
 {
@@ -35,6 +36,7 @@ class BookSeatRequest extends FormRequest
     {
         return [
             'start_location_id' => 'required',
+            'pickup_time' => 'required',
             'seat_id' => 'required',
             'order_code' => 'required'
         ];
