@@ -1,3 +1,8 @@
+@php
+    /**
+     * @var \App\Models\BusOrderDetail[] $order_details
+     */
+@endphp
 @extends('layouts.master')
 @section('title', 'Booking Bill')
 @section('content')
