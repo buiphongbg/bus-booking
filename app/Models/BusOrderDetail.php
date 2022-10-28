@@ -48,6 +48,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property Agent $create_agent
  * @property Agent $last_booked_agent
  * @property Agent $canceled_agent
+ * @property Agent $collect_by_agent
  * @property BusOrderDetail $change_from
  * @property BusOrderDetail $change_price_to
  * @property BusOrderDetail $change_price_from
@@ -176,6 +177,23 @@ class BusOrderDetail extends Model
             'cancelled' => $this->canceled_agent,
             default => $this->create_agent,
         };
+    }
+
+    public function getCollectByAgentAttribute(): ?Agent
+    {
+        switch ($this->seat_status) {
+            case 'cancelled':
+                if (!empty($this->change_price_to_id)) {
+                    return $this->create_agent;
+                } else {
+                    return $this->canceled_agent;
+                }
+            default:
+                if (!empty($this->change_price_from)) {
+                    return null;
+                }
+                return $this->create_agent;
+        }
     }
 
     public function getLastActionTimeAttribute(): string
