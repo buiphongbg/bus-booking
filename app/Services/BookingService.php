@@ -771,7 +771,9 @@ class BookingService
         /** @var CustomerBookDetail $customer_book_detail */
         $customer_book_detail = CustomerBookDetail::where('code', $booking_code)
             ->with('bus_order', 'bus_order.route', 'order_details.route', 'order_details.change_from',
-                'order_details.change_price_to', 'order_details.change_price_from')
+                'order_details.change_price_to', 'order_details.change_price_from', 'order_details.create_agent',
+                'order_details.canceled_agent', 'order_details.bus_order', 'order_details.bus_order.bus_type',
+                'bus_route')
             ->first();
         return [
             $customer_book_detail->bus_route,
