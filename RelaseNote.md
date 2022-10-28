@@ -160,3 +160,6 @@
 - BOOK-107: Fix error missing timezone when countdown
 - BOOK-107: fix error fix check date
 - BOOK-105: update show invoice for case cancel with free seat
+####V2.6.4 - 2022-10-28
+- Update show agent in invoice
+- BOOK-90: fix border color for booked seats when print
