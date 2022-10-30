@@ -248,6 +248,12 @@ class RouteService
         return $this->_getRouteHours($routes, $bus_type_id, $pickup_date);
     }
 
+    public function getRouteHoursByRoutes(array $route_ids, $bus_type_id = 0, $pickup_date = '')
+    {
+        $routes = Route::whereIn('id', $route_ids)->get();
+        return $this->_getRouteHours($routes, $bus_type_id, $pickup_date);
+    }
+
     public function checkHoliday(string $check_date)
     {
         return Cache::tags('check_holiday')->remember('holiday_for_' . $check_date, 60 * 10, function () use ($check_date) {

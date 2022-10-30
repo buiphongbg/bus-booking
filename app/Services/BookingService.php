@@ -1377,6 +1377,48 @@ class BookingService
         }
     }
 
+    public function generateListBusOrder(array $route_hour_ids, $pickup_date): array
+    {
+        $cache_key = 'generated_list_bus_order_' . $pickup_date;
+        if (Cache::has($cache_key)) {
+            return [
+                'success' => true
+            ];
+        }
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        $list_bus = collect([]);
+        foreach ($route_hours as $route_hour) {
+            $list_bus = $list_bus->merge($this->getListBusForRoute($route_hour, $pickup_date, false));
+        }
+        /** @var BusOrderItemData $bus_order */
+        foreach ($list_bus as $bus_order) {
+            try {
+                ListBusOrder::updateOrCreate([
+                    'code' => $bus_order->booking_code,
+                    'bus_type_id' => $bus_order->bus_type->id,
+                    'date_to_start' => $pickup_date,
+                ], [
+                    'route_id' => $bus_order->route->id,
+                    'route_hour_id' => $bus_order->route_hour_id,
+                    'date_to_start' => $pickup_date,
+                    'pos_midpoint' => 0,
+                    'status' => 'pending',
+                    'created_by' => 0,
+                ]);
+            } catch (\Exception $exception) {
+                Log::error('[BookingGetOrder] Failed: ' . $exception->getMessage(), $exception->getTrace());
+                return [
+                    'success' => false,
+                    'error' => $exception->getMessage()
+                ];
+            }
+        }
+        Cache::add($cache_key, true);
+        return [
+            'success' => true
+        ];
+    }
+
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
     {
         /** @var Route $prevRoute */
