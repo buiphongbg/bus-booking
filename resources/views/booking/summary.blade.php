@@ -179,7 +179,7 @@
                                                             {{ number_format($order_detail->price - ($order_detail->change_price_from->price - $order_detail->change_price_from->rollback_discount)) }}
                                                         </td>
                                                         <td>{{ $order_detail->time_to_start }}</td>
-                                                        <td>{{ $order_detail->by_agent->name ?? '' }}</td>
+                                                        <td>{{ $order_detail->create_agent->name ?? '' }}</td>
                                                         <td></td>
                                                     </tr>
                                                 @endif
