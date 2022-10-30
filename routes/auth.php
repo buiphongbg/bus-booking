@@ -113,10 +113,6 @@ Route::middleware('auth')->group(function () {
             Route::post('/assign/start', [BusAssignmentController::class, 'assignBusStart'])->name('booking.bus_assign.start');
         });
 
-        Route::middleware('role_or_permission:Administrators|booking.assign.listing')->group(function () {
-            Route::get('/assign/bus-listing', [BookingController::class, 'ajaxLoadAssignBus'])->name('booking.assign.listing');
-        });
-
         Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');
         Route::post('/change-agent', [BookingController::class, 'changeAgent'])->name('booking.change_agent');
         Route::get('/summary', [BookingController::class, 'summary'])->name('booking.summary');

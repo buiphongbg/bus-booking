@@ -26,24 +26,6 @@ class BusAssignmentController extends Controller
         $this->busAssignService = $busAssignService;
     }
 
-    public function ajaxLoadAssignBus(Request $request){
-        $from = $request->from_location_id;
-        $to = $request->to_location_id;
-        $hour = $request->hour;
-        $busOrders = ListBusOrder::with(['route', 'busType', 'routeHour'])
-            ->whereDate('date_to_start', Carbon::now()->format('Y-m-d'))
-            ->whereHas('route', function($q) use ($from, $to){
-                $q->whereFrom($from)
-                    ->whereTo($to);
-            })
-            ->whereHas('routeHour', function($q) use ($hour){
-                $q->whereHour($hour);
-            })
-            ->whereStatus('pending')
-            ->get();
-        return json_encode($busOrders);
-    }
-
     public function assignBus(ListAssignBusRequest $request)
     {
         $timeZone = config('app.timezone');
@@ -59,6 +41,14 @@ class BusAssignmentController extends Controller
             $listBuses = $this->busAssignService->listBuses($request->from_id);
 
             $routes = $this->routeService->getRoutesByLocation($request->from_id, $request->to_id, $fromLocations->pluck('id')->toArray());
+            $routeHourIds = $this->routeService->getRouteHoursByRoutes($routes->pluck('id')->toArray());
+            $routeHourIds = explode('|', implode('|', array_values($routeHourIds->toArray())));
+
+            if (!empty($routeHourIds)) {
+                // Generate ListBusOrder
+                $this->bookingService->generateListBusOrder($routeHourIds, $startDate);
+            }
+
             $busOrders = ListBusOrder::with(['bus_type', 'route', 'bus_assign'])
                 ->whereIn('route_id', $routes->pluck('id')->toArray())
                 ->where('date_to_start', $startDate)->get();
