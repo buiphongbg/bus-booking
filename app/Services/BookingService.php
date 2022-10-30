@@ -289,10 +289,12 @@ class BookingService
                         if ($last_status == 'complete') {
                             $this->customerService->updateStatisticForSeatCancelled($order_detail->customer_book->customer_id);
                             [$has_free_ticket, $price_diff, $free_ticket_id] = $this->cancelFreeTicketForScoreChange($order_detail, $agent);
-                            $order_detail->update([
-                                'change_price_to_id' => $free_ticket_id,
-                                'rollback_price' => -1 * $price_diff
-                            ]);
+                            if (!empty($free_ticket_id)) {
+                                $order_detail->update([
+                                    'change_price_to_id' => $free_ticket_id,
+                                    'rollback_price' => -1 * $price_diff
+                                ]);
+                            }
                         }
 
                         $this->customerService->updateBookingActivity(collect([$order_detail]), $agent);
