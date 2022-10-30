@@ -163,3 +163,7 @@
 ####V2.6.4 - 2022-10-28
 - Update show agent in invoice
 - BOOK-90: fix border color for booked seats when print
+####V2.6.5 - 2022-10-31
+- BOOK-105: update show agent for changed free ticket
+- BOOK-105: fix error check free ticket when cancel seat
+- BOOK-107: auto generate list bus order
