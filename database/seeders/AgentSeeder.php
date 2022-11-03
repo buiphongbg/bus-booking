@@ -17,32 +17,15 @@ class AgentSeeder extends Seeder
      */
     public function run()
     {
-        // Agent::create([
-        //     'name' => "NV 01",
-        //     "code" => "NV01",
-        //     "phone" => "090923242452"
-        // ]);
-        $role = Role::where(['name' => 'agent'])->get();
-        $locations = Location::get();
-        foreach($locations as $item){
-            $agent = User::create([
-                'name' => 'Agent '. $item->location,
-                'email' => 'test'. $item->id .'@gmail.com',
-                'password' => bcrypt('123456'),
-                'location_id' => $item->id
-            ]);
-            $agent->assignRole($role);
-        }
-
         Agent::create([
-            'name' => "NV 03",
+            'name' => "NV 01",
             "code" => "NV01",
             "phone" => "090923242452"
         ]);
 
         Agent::create([
-            'name' => "NV 04",
-            "code" => "NV01",
+            'name' => "NV 02",
+            "code" => "NV02",
             "phone" => "090923242452"
         ]);
     }

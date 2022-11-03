@@ -20,38 +20,27 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run()
     {
         // done by chaining
-        $role = Role::create(['name' => 'manager'])
-            ->givePermissionTo(['users.*', 'bus_drivers.*', 'locations.*', 'bus_types.*']);
+        $adminRole = Role::create([
+            'name' => 'Administrators',
+            'guard_name' => 'web'
+        ]);
+        $mangerRole = Role::create([
+            'name' => 'Managers',
+            'guard_name' => 'web'
+        ]);
+
         $manager = User::create([
             'name' => 'Manager 01',
             'email' => 'manager_01@gmail.com',
             'password' => bcrypt('123456'),
         ]);
-        $manager->assignRole($role);
+        $manager->assignRole($mangerRole);
 
-        $role = Role::create(['name' => 'admin']);
-        $role->givePermissionTo(Permission::all());
         $admin = User::create([
             'name' => 'Issac',
             'email' => 'issac@gmail.com',
             'password' => bcrypt('123456'),
         ]);
-        $admin->assignRole($role);
-
-        $role = Role::create(['name' => 'agent']);
-        /*
-        $role->givePermissionTo('booking');
-        $locations = Location::get();
-        foreach($locations as $item){
-            $agent = User::create([
-                'name' => 'Agent '. $item->location,
-                'email' => 'agent_'. $item->id .'@gmail.com',
-                'password' => bcrypt('123456'),
-                'location_id' => $item->id
-            ]);
-            $agent->assignRole($role);
-        }
-        */
-
+        $admin->assignRole($adminRole);
     }
 }
