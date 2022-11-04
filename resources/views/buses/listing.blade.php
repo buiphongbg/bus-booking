@@ -24,6 +24,7 @@
                     <th>{{ __('Expire') }}</th>
                     <th>{{ __('Bus Type') }}</th>
                     <th>{{ __('Last Location') }}</th>
+                    <th>{{ __('Current Location') }}</th>
                     <th>{{ __('Work Status') }}</th>
                     <th>{{ __('Status') }}</th>
 
@@ -39,6 +40,7 @@
                         <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->exp)->format('d-m-Y') }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->busType->name }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->location->name }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->current_location_obj->name ?? '' }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] ?? '' }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ ($item->status) ? "Available" : "Not Available" }}</td>
 

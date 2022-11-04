@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
  * @property string $status
  * @property string $exp
  * @property string $work_status
+ * @property Location $location
+ * @property Location $current_location_obj
  */
 class Bus extends Model
 {
@@ -32,15 +35,23 @@ class Bus extends Model
         'status', 'created_by', 'current_location'
     ];
 
-    public function location(){
+    public function location(): BelongsTo
+    {
         return $this->belongsTo(Location::class, 'last_location');
     }
 
-    public function busType(){
+    public function current_location_obj(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'current_location');
+    }
+
+    public function busType(): BelongsTo
+    {
         return $this->belongsTo(BusType::class, 'bus_type_id');
     }
 
-    public function createBy(){
+    public function createBy(): BelongsTo
+    {
         return $this->belongsTo(User::class, 'created_by');
     }
 }

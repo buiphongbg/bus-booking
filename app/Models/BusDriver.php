@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $status
  * @property string $work_status
  * @property string $license_exp
+ * @property Location $location
+ * @property Location $current_location_obj
  */
 class BusDriver extends Model
 {
@@ -39,5 +42,10 @@ class BusDriver extends Model
 
     public function location(){
         return $this->belongsTo(Location::class, 'last_location');
+    }
+
+    public function current_location_obj(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'current_location');
     }
 }
