@@ -18,7 +18,7 @@ class BusController extends Controller
      */
     public function index()
     {
-        $buses = Bus::paginate(15);
+        $buses = Bus::with(['location', 'current_location_obj'])->paginate(15);
         return view('buses.listing', compact('buses'));
     }
 
@@ -44,24 +44,24 @@ class BusController extends Controller
     {
         $validator = $request->validate([
             'plate_number'  => 'required',
-            'registration'  => 'required', 
-            'exp'           => 'required', 
-            'last_location' => 'required', 
-            'bus_type_id'   => 'required', 
+            'registration'  => 'required',
+            'exp'           => 'required',
+            'last_location' => 'required',
+            'bus_type_id'   => 'required',
         ]);
 
         Bus::create([
-            'plate_number'  => $request->plate_number, 
+            'plate_number'  => $request->plate_number,
             'registration'  => Carbon::createFromFormat('d-m-Y', $request->registration)->format('Y-m-d'),
             'exp'           => Carbon::createFromFormat('d-m-Y', $request->exp)->format('Y-m-d'),
-            'bus_type_id'   => $request->bus_type_id, 
+            'bus_type_id'   => $request->bus_type_id,
             'last_location' => $request->last_location,
-            'work_status'   => $request->work_status, 
+            'work_status'   => $request->work_status,
             'status'        => $request->status,
             'created_by'    => $request->created_by
         ]);
         return redirect()->route('bus.index')->withSuccess(__('Create bus successfully.'));
-       
+
     }
 
     /**
@@ -101,23 +101,23 @@ class BusController extends Controller
     {
         $request->validate([
             'plate_number'  => 'required',
-            'registration'  => 'required', 
-            'exp'           => 'required', 
-            'last_location' => 'required', 
-            'bus_type_id'   => 'required', 
+            'registration'  => 'required',
+            'exp'           => 'required',
+            'last_location' => 'required',
+            'bus_type_id'   => 'required',
         ]);
 
-        $update_data = [ 
-                        'plate_number'  => $request->plate_number, 
+        $update_data = [
+                        'plate_number'  => $request->plate_number,
                         'registration'  => Carbon::createFromFormat('d-m-Y', $request->registration)->format('Y-m-d'),
                         'exp'           => Carbon::createFromFormat('d-m-Y', $request->exp)->format('Y-m-d'),
-                        'bus_type_id'   => $request->bus_type_id, 
+                        'bus_type_id'   => $request->bus_type_id,
                         'last_location' => $request->last_location,
-                        'work_status'   => $request->work_status, 
+                        'work_status'   => $request->work_status,
                         'status'        => $request->status,
                         'created_by'    => $request->created_by
                     ];
-       
+
         $bu->update($update_data);
         return redirect(route('bus.index'));
     }

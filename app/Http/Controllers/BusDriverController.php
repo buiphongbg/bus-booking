@@ -19,7 +19,7 @@ class BusDriverController extends Controller
      */
     public function index()
     {
-        $bus_drivers = BusDriver::paginate(15);
+        $bus_drivers = BusDriver::with(['location', 'current_location_obj'])->paginate(15);
         return view('bus_driver.listing', compact('bus_drivers'));
     }
 

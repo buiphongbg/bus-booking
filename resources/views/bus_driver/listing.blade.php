@@ -24,6 +24,7 @@
                     <th>{{ __('License Expire') }}</th>
                     <th>{{ __('Phone Number') }}</th>
                     <th>{{ __('Last Location') }}</th>
+                    <th>{{ __('Current Location') }}</th>
                     <th>{{ __('Work Status') }}</th>
                     <th>{{ __('Status') }}</th>
                     <th>{{ __('Start Date') }}</th>
@@ -40,6 +41,7 @@
                         <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->license_exp)->format("d-m-Y") }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->phone }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->location->name }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->current_location_obj->name ?? '' }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] ?? $item->work_status }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ ($item->status) ? "Available" : "Not Available" }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->start_date)->format("d-m-Y") }}</td>
