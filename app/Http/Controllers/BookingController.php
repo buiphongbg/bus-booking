@@ -368,6 +368,9 @@ class BookingController extends Controller
 
     public function summary(Request $request)
     {
+        $logo = $this->settingService->getSetting('logo');
+        $hotline = $this->settingService->getSetting('hotline');
+        $companyName = $this->settingService->getSetting('email_company_name');
         [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
         $change_seats = $order_details->whereNotNull('change_from')->count();
         if (!empty($change_seats)) {
@@ -377,7 +380,7 @@ class BookingController extends Controller
             });
         }
         return view('booking.summary', compact('bus_route', 'order_details', 'customer',
-            'customer_book', 'change_seats'));
+            'customer_book', 'change_seats', 'logo', 'hotline', 'companyName'));
     }
 
     public function sendETicket(Request $request): array

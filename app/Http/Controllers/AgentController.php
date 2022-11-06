@@ -62,7 +62,7 @@ class AgentController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $agent_data = $request->only(['name', 'code', 'dob', 'identity_number', 'phone', 'location_id',
+            $agent_data = $request->only(['name', 'nickname', 'code', 'dob', 'identity_number', 'phone', 'location_id',
                 'status', 'emergency_contact', 'address', 'start_date']);
 
             try {
@@ -110,7 +110,7 @@ class AgentController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withInput()->withErrors($validator);
         } else {
-            $update_data = $request->only(['code', 'name', 'dob', 'identity_number', 'phone', 'location_id',
+            $update_data = $request->only(['code', 'name', 'nickname', 'dob', 'identity_number', 'phone', 'location_id',
                 'status', 'emergency_contact', 'address', 'start_date']);
 
             try {

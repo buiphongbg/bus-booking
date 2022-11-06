@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 class SettingController extends Controller
 {
@@ -37,7 +38,7 @@ class SettingController extends Controller
     {
         $setting_keys = [
             'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner',
-            'allow_booking_time_ext', 'alert_email'
+            'allow_booking_time_ext', 'alert_email', 'hotline'
         ];
         $date_keys = [
             'stop_earning_point_from'
@@ -69,6 +70,20 @@ class SettingController extends Controller
                 'setting_value' => $setting_value
             ]);
         }
+
+        if ($request->hasFile('logo')) {
+            $logo = $request->file('logo')->storeAs(
+                'logo',
+                'logo-' . date('YmdHis')  . '.'. $request->file('logo')->extension(),
+                ['disk' => 'public']
+            );
+            Setting::updateOrCreate([
+                'setting_key' => 'logo'
+            ], [
+                'setting_value' => Storage::url($logo)
+            ]);
+        }
+        $this->settingService->clearCache();
 
         return redirect(route('settings.index'));
     }

@@ -8,7 +8,7 @@
             <li><a href="/"><i class="fa fa-home"></i></a></li>
             <li class="active"><a href="">Setting</a></li>
         </ul>
-        <form action="{{ route('settings.update') }}" method="post" class="form-horizontal form-box" id="settings-form">
+        <form action="{{ route('settings.update') }}" method="post" class="form-horizontal form-box" id="settings-form" enctype="multipart/form-data">
             @csrf
             <h4 class="form-box-header">{{ __('Settings') }}</h4>
             <div class="form-box-content">
@@ -24,6 +24,26 @@
                     </div>
                     <div class="col-md-7">
 
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="hotline-input">{{ __('Hotline') }}</label>
+                    <div class="col-md-3">
+                        <input type="text" id="hotline-input" name="hotline" class="form-control input-sm" value="{{ $settings['hotline'] ?? '' }}">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-md-2" for="logo-input">{{ __('Company logo') }}</label>
+                    <div class="col-md-2">
+                        <input type="file" id="logo-input" name="logo" class="form-control input-sm" accept="image/png, image/gif, image/jpeg"/>
+                    </div>
+                    <div class="col-md-7">
+                        @if(!empty($settings['logo']))
+                            <img src="{{ $settings['logo'] }}" height="70"/>
+                        @endif
                     </div>
                 </div>
                 <div class="form-group">

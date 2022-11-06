@@ -1,19 +1,24 @@
 @php
-    /**
-     * @var \App\Models\BusOrderDetail[] $order_details
-     */
+/**
+ * @var \App\Models\BusOrderDetail[] $order_details
+ * @var \App\Models\CustomerBookDetail $customer_book
+ * @var \App\Models\Route $route
+ */
 @endphp
 @extends('layouts.master')
 @section('title', 'Booking Bill')
 @section('content')
     @inject('routeService', 'App\Services\RouteService')
     <style>
+        #thermal-invoice {
+            display: none;
+        }
         @media print {
             header, footer, #nav-info, .invoice-buttons {
                 display: none;
             }
             #booking-invoice {
-                width: 800px;
+                display: none;
             }
             #booking-invoice table, #booking-invoice table th, #booking-invoice table td {
                 border: 1px solid #ddd;
@@ -26,6 +31,14 @@
             #booking-invoice .col-md-6 {
                 width: 50%;
                 float: left;
+            }
+            #thermal-invoice {
+                display: block;
+                max-width: 400px;
+                font-size: 14px;
+            }
+            #thermal-invoice table tr td:first-child {
+                padding-right: 15px;
             }
         }
     </style>
@@ -221,6 +234,88 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div id="thermal-invoice">
+            @php
+                $pCode = $customer_book->route->from_location->loc_id . $customer_book->route->to_location->loc_id .
+                    'k' . ($order_details->where('seat_status', 'complete')->sum('price') / 10000);
+            @endphp
+            <table>
+                <tr>
+                    <td class="text-center" colspan="2" style="font-size: 20px; text-transform: uppercase;">
+                        @if($logo)
+                            <img src="{{ $logo }}" height="30" style="float: left;"/>
+                         @endif
+                        Công ty {{ $companyName }}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="text-center" colspan="2" style="font-size: 13px">ĐC (Addr.): {{ $customer_book->route->from_location->address }}</td>
+                </tr>
+                <tr>
+                    <td class="text-center" colspan="2" style="font-size: 13px">ĐT (Phone No.): {{ $customer_book->route->from_location->contact_phones }} <span style="margin-left: 15px">Hotline: {{ $hotline }}</span></td>
+                </tr>
+                <tr>
+                    <td class="text-center" colspan="2" style="font-weight: bold; font-size: 18px">{{ __('Phiếu Đặt Chỗ') }}</td>
+                </tr>
+                <tr>
+                    <td class="text-right" colspan="2" style="font-size: 13px;">{{ date('d/m/Y - H:i:s') }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Mã số (code):') }}</td>
+                    <td>{{ $customer_book->code }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Tuyến đường (Route):') }}</td>
+                    <td>{{ $routeService->getRouteNameForOrder($order_details->first()) }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __("Tên khách (Customer's Name:") }}</td>
+                    <td>{{ $customer->name }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Số ĐT (Phone No.):') }}</td>
+                    <td>{{ $customer->phone }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Số ghế/giường (Seat/Berth No.):') }}</td>
+                    <td>
+                        {{ implode(', ', $order_details->where('seat_status', 'complete')->pluck('seat_id')->toArray()) }}
+                    </td>
+                </tr>
+                <tr>
+                    <td>{{ __('Xe số (Bus #, Bus Type)') }}</td>
+                    <td>{{ 'Bus ' . $customer_book->bus_order->bus_index }} ({{ $customer_book->bus_order->bus_type->name }})</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Ngày khởi hành (Dep. date):') }}</td>
+                    <td>{{ !empty($customer_book->start_time) ? date('d/m/Y', strtotime($customer_book->start_time)) : '' }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Giờ khởi hành (Dep. time):') }}</td>
+                    <td>{{ !empty($customer_book->start_time) ? date('H:i', strtotime($customer_book->start_time)) : '' }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Mã PCode') }}</td>
+                    <td>{{ $pCode }}</td>
+                </tr>
+                <tr>
+                    <td>{{ __('Nhân viên bán vé') }}</td>
+                    <td>{{ $order_details->first()->by_agent->nickname ?? '' }}</td>
+                </tr>
+            </table>
+            <div style="height: 1px; border-top: 1px dashed #000; margin: 10px 0 5px;"></div>
+            <div class="text-center">
+                {{ __('Quý khách vui lòng đến trước giờ khởi hành: 15 phút.') }}<br>
+                {{ __('(Please come 15 minutes before departure time)') }}
+            </div>
+            <div>
+                * Lưu ý (Notice):<br>
+                - Ngày thường: Hủy và đổi vé trước 1 ngày.<br>
+                (On normal days, change/cancelation must be requested 1 day prior to the departure date).<br>
+                - Ngày lễ: Hủy vé mất 20% và trước 4 ngày.<br>
+                (On the Holidays, cancelation will be charged 20% for each ticket and must be requested 4 days prior the departure date.)
             </div>
         </div>
     </div>

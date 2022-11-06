@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property string $code
  * @property string $name
+ * @property string $nickname
  * @property string $dob
  * @property string $identity_number
  * @property string $emergency_contact
@@ -30,7 +31,7 @@ class Agent extends Model
     use HasFactory;
 
     protected $fillable = ['name', 'code', 'phone', 'dob', 'identity_number', 'emergency_contact', 'address',
-        'start_date', 'location_id', 'status'];
+        'start_date', 'location_id', 'status', 'nickname'];
 
     public function location(): BelongsTo
     {

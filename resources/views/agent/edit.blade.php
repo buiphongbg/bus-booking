@@ -40,6 +40,15 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label class="control-label col-md-2">{{ __('Nickname') }} (*)</label>
+                    <div class="col-md-3">
+                        <input type="text" name="nickname" class="form-control input-sm" required value="{{ $agent->nickname}}">
+                    </div>
+                    <div class="col-md-7">
+
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="control-label col-md-2" for="agent-dob">{{ __('Date Of Birth') }} (*)</label>
                     <div class="col-md-3">
                         <div class="input-group date input-datepicker" data-date="{{ \Carbon\Carbon::parse($agent->dob)->format('d-m-Y') }}" data-date-format="dd-mm-yyyy">
