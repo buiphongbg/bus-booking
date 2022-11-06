@@ -169,3 +169,5 @@
 - BOOK-107: auto generate list bus order
 ####V2.6.6 - 2022-11-04
 - BOOK-107: Update show current location for bus, driver
+####V2.7.0 - 2022-11-06
+- BOOK-111: update agent's nickname, print invoice with thermal printer
