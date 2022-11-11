@@ -47,6 +47,7 @@
                 <tr>
                     <th class="cell-small text-center">#</th>
                     <th>Code</th>
+                    <th>Nickname</th>
                     <th>Name</th>
                     <th>Phone</th>
                     <th>Location</th>
@@ -59,6 +60,7 @@
                     <tr>
                         <td class="text-center">{{ $agent->id }}</td>
                         <td>{{ $agent->code }}</td>
+                        <td>{{ $agent->nickname }}</td>
                         <td>{{ $agent->name }}</td>
                         <td>{{ $agent->phone }}</td>
                         <td>{{ $agent->location->name ?? '' }}</td>

@@ -321,4 +321,29 @@ class SettingController extends Controller
         $this->settingService->clearCache();
         return redirect(route('settings.email_template'));
     }
+
+    public function invoiceTemplateSetting()
+    {
+        $settings = Setting::whereIn('setting_key', ['invoice_company_name', 'invoice_template'])
+            ->pluck('setting_value', 'setting_key');
+
+        return view('setting.invoice_template', compact('settings'));
+    }
+
+    public function saveInvoiceTemplateSetting(Request $request)
+    {
+        $settingKeys = ['invoice_company_name', 'invoice_template'];
+
+        foreach ($settingKeys as $key) {
+            if ($request->has($key)) {
+                Setting::updateOrCreate([
+                    'setting_key' => $key
+                ], [
+                    'setting_value' => $request->input($key)
+                ]);
+            }
+        }
+        $this->settingService->clearCache();
+        return redirect(route('settings.invoice_template'));
+    }
 }

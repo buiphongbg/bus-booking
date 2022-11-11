@@ -266,6 +266,13 @@
                     'icon'  => 'gi gi-envelope',
                     'routeName' => 'settings',
                     'permissions' => 'settings.index'
+                ],
+                [
+                    'title'     => __('Invoice template'),
+                    'route'     => route('settings.invoice_template'),
+                    'icon'  => 'gi gi-envelope',
+                    'routeName' => 'settings',
+                    'permissions' => 'settings.index'
                 ]
             ],
         ],
