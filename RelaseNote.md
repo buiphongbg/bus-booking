@@ -171,3 +171,6 @@
 - BOOK-107: Update show current location for bus, driver
 ####V2.7.0 - 2022-11-06
 - BOOK-111: update agent's nickname, print invoice with thermal printer
+####V2.7.1 - 2022-11-11
+- Update current location for driver
+- Update print invoice with template
