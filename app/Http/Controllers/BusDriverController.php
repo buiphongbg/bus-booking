@@ -42,7 +42,6 @@ class BusDriverController extends Controller
      */
     public function store(StoreBusDriverRequest $request)
     {
-
         BusDriver::create([
             'name'          => $request->name,
             'dob'           => Carbon::createFromFormat('d-m-Y', $request->dob)->format('Y-m-d'),
@@ -53,7 +52,7 @@ class BusDriverController extends Controller
             'phone'         => $request->phone,
             'phone_alt'     => $request->phone_alt,
             'address'       => $request->address,
-            'last_location' => $request->last_location,
+            'current_location' => $request->current_location,
             'work_status'   => $request->work_status,
             'status'        => $request->status
         ]);
@@ -105,7 +104,7 @@ class BusDriverController extends Controller
             'personal_id'   => 'required',
             'license'       => 'required',
             'license_exp'   => 'required',
-            'last_location' => 'required',
+            'current_location' => 'required',
             'work_status'   => 'required',
             'status'        => 'required'
         );
@@ -124,7 +123,7 @@ class BusDriverController extends Controller
                             'phone' => $request->phone,
                             'phone_alt' => $request->phone_alt,
                             'address' => $request->address,
-                            'last_location' => $request->last_location,
+                            'current_location' => $request->current_location,
                             'work_status' => $request->work_status,
                             'start_date'  => Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d'),
                             'status' => $request->status ];

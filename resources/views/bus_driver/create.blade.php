@@ -106,9 +106,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="bus-driver-last-location">{{ __('Last Location') }} <small>(Bus Driver Location)</small></label>
+                    <label class="control-label col-md-2" for="bus-driver-current-location">{{ __('Current Location') }} <small>(Bus Driver Location)</small></label>
                     <div class="col-md-3">
-                        <select name="last_location" id="bus-driver-last-location">
+                        <select name="current_location" id="bus-driver-current-location">
                             @foreach($locations as $key => $item)
                                 <option value="{{ $key }}">{{ $item }}</option>
                             @endforeach
