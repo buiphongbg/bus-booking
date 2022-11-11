@@ -370,7 +370,8 @@ class BookingController extends Controller
     {
         $logo = $this->settingService->getSetting('logo');
         $hotline = $this->settingService->getSetting('hotline');
-        $companyName = $this->settingService->getSetting('email_company_name');
+        $companyName = $this->settingService->getSetting('invoice_company_name');
+        $invoicePrintTemplate = $this->settingService->getSetting('invoice_template');
         [$bus_route, $order_details, $customer, $customer_book] = $this->bookingService->getBookingInfo($request->input('booking_code'));
         $change_seats = $order_details->whereNotNull('change_from')->count();
         if (!empty($change_seats)) {
@@ -379,8 +380,43 @@ class BookingController extends Controller
                 return $order_detail->change_to_id == 0 || !in_array($order_detail->change_to_id, $item_ids);
             });
         }
+
+        $pCode = $customer_book->route->from_location->loc_id . $customer_book->route->to_location->loc_id .
+            'k' . ($order_details->sortByDesc('price')->first()->price / 10000);
+
+        $replaceKeys = [
+            '[logo]', '[company_name]', '[from_location_name]', '[to_location_name]', '[from_location_address]',
+            '[to_location_address]', '[from_location_phone]', '[to_location_phone]', '[invoice]', '[booked_seats]',
+            '[bus_index]', '[customer_name]', '[customer_phone]', '[start_date]', '[start_time]', '[bus_type]',
+            '[hotline]', '[current_time]', '[route]', '[p_code]', '[agent_nickname]'
+        ];
+        $replaceValues = [
+            !empty($logo) ? '<img src="' . $logo . '" height="30" style="float: left;"/>' : '',
+            $companyName,
+            $customer_book->route->from_location->name,
+            $customer_book->route->to_location->name,
+            $customer_book->route->from_location->address,
+            $customer_book->route->to_location->address,
+            $customer_book->route->from_location->contact_phones,
+            $customer_book->route->to_location->contact_phones,
+            $customer_book->code,
+            !empty($customer_book->order_details) ? implode(', ', $customer_book->available_order_details->pluck('seat_id')->toArray()) : '',
+            !empty($customer_book->order_details) ? implode(', ', array_unique($customer_book->available_order_details->pluck('bus_order.bus_index')->toArray())) : '',
+            $customer_book->customer->name,
+            $customer_book->customer->phone,
+            Carbon::parse($customer_book->date_to_start)->format('d/m/Y'),
+            $customer_book->time_to_start,
+            $customer_book->bus_order->bus_type->name,
+            $hotline,
+            date('d/m/Y - H:i:s'),
+            $this->routeService->getRouteNameForOrder($order_details->first()),
+            $pCode,
+            $order_details->first()->by_agent->nickname ?? ''
+        ];
+        $invoicePrintTemplate = str_replace($replaceKeys, $replaceValues, $invoicePrintTemplate);
+
         return view('booking.summary', compact('bus_route', 'order_details', 'customer',
-            'customer_book', 'change_seats', 'logo', 'hotline', 'companyName'));
+            'customer_book', 'change_seats', 'logo', 'hotline', 'companyName', 'invoicePrintTemplate'));
     }
 
     public function sendETicket(Request $request): array

@@ -170,6 +170,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/', [SettingController::class, 'update'])->name('settings.update');
             Route::get('/email-template', [SettingController::class, 'emailTemplateSetting'])->name('settings.email_template');
             Route::post('/email-template', [SettingController::class, 'saveEmailTemplateSetting'])->name('settings.update_email_template');
+            Route::get('/invoice-template', [SettingController::class, 'invoiceTemplateSetting'])->name('settings.invoice_template');
+            Route::post('/invoice-template', [SettingController::class, 'saveInvoiceTemplateSetting'])->name('settings.update_invoice_template');
         });
         Route::group(['middleware' => 'role_or_permission:Administrators|settings.restrictions'], function () {
             Route::get('/restrictions', [SettingController::class, 'restrictions'])->name('settings.restrictions');
