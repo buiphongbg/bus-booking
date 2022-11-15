@@ -110,6 +110,7 @@
                     <label class="control-label col-md-2" for="bus-driver-current-location">{{ __('Current Location') }} <small>(Bus Driver Location)</small></label>
                     <div class="col-md-3">
                         <select name="current_location" id="bus-driver-current-location">
+                            <option value="0"></option>
                             @foreach($locations as $key => $item)
                                 <option value="{{ $key }}" @if($busDriver->current_location == $key) selected @endif>{{ $item }}</option>
                             @endforeach

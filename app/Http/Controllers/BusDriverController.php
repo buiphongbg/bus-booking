@@ -48,7 +48,7 @@ class BusDriverController extends Controller
             'personal_id'   => $request->personal_id,
             'license'       => $request->license,
             'license_exp'   => Carbon::createFromFormat('d-m-Y', $request->license_exp)->format('Y-m-d'),
-            'start_date'    => Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d'),
+            'start_date'    => !empty($request->start_date) ? Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d') : null,
             'phone'         => $request->phone,
             'phone_alt'     => $request->phone_alt,
             'address'       => $request->address,

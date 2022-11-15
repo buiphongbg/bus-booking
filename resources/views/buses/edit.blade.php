@@ -65,11 +65,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="bus-last-location">{{ __('Last Location') }} <small>(Bus Driver Location)</small></label>
+                    <label class="control-label col-md-2" for="bus-last-location">{{ __('Current Location') }} <small>(Bus Driver Location)</small></label>
                     <div class="col-md-3">
-                        <select name="last_location" id="bus-last-location" style="width: 100%;">
+                        <select name="current_location" id="bus-current-location" style="width: 100%;">
+                            <option value=""></option>
                             @foreach($locations as $key => $item)
-                                <option value="{{ $key }}" @if($bu->last_location == $key) selected @endif>{{ $item }}</option>
+                                <option value="{{ $key }}" @if($bu->current_location == $key) selected @endif>{{ $item }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -80,7 +81,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-work-status">{{ __('Work Status') }} (*)</label>
                     <div class="col-md-3">
-                        
+
                         <select name="work_status" id="bus-work-status" style="width: 100%;">
                             @foreach($workStatus as $key => $item)
                                 <option value="{{ $key }}" @if($bu->work_status == $key) selected @endif>{{ $item }}</option>
@@ -94,7 +95,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-status">{{ __('Status') }} (*)</label>
                     <div class="col-md-3">
-                       
+
                         <select name="status" id="bus-status" style="width: 100%;">
                             @foreach($status as $key => $item)
                                 <option value="{{ $key }}" @if($bu->status == $key) selected @endif>{{ $item }}</option>
