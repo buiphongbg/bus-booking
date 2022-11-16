@@ -64,9 +64,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="control-label col-md-2" for="bus-last-location">{{ __('Last Location') }} <small>(Bus Driver Location)</small></label>
+                    <label class="control-label col-md-2" for="bus-current-location">{{ __('Current Location') }} <small>(Bus Driver Location)</small></label>
                     <div class="col-md-3">
-                        <select name="last_location" id="bus-last-location" style="width: 100%;">
+                        <select name="current_location" id="bus-current-location" style="width: 100%;">
                             @foreach($locations as $key => $item)
                                 <option value="{{ $key }}">{{ $item }}</option>
                             @endforeach
@@ -76,7 +76,7 @@
                     </div>
                 </div>
 
-                {{-- 
+                {{--
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-work-status">{{ __('Work Status') }} (*)</label>
                     <div class="col-md-3">

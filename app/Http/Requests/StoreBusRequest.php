@@ -25,12 +25,12 @@ class StoreBusRequest extends FormRequest
     {
         return [
             'plate_number'  => 'required',
-            'registration'  => 'required', 
-            'exp'           => 'required', 
-            'last_location' => 'required', 
-            'bus_type_id'   => 'required', 
-            'work_status'   => '', 
-            'status'        => '', 
+            'registration'  => 'required',
+            'exp'           => 'required',
+            'current_location' => 'required',
+            'bus_type_id'   => 'required',
+            'work_status'   => '',
+            'status'        => '',
             'created_by'    => ''
         ];
     }

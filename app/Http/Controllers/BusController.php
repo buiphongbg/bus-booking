@@ -42,20 +42,12 @@ class BusController extends Controller
      */
     public function store(StoreBusRequest $request)
     {
-        $validator = $request->validate([
-            'plate_number'  => 'required',
-            'registration'  => 'required',
-            'exp'           => 'required',
-            'last_location' => 'required',
-            'bus_type_id'   => 'required',
-        ]);
-
         Bus::create([
             'plate_number'  => $request->plate_number,
             'registration'  => Carbon::createFromFormat('d-m-Y', $request->registration)->format('Y-m-d'),
             'exp'           => Carbon::createFromFormat('d-m-Y', $request->exp)->format('Y-m-d'),
             'bus_type_id'   => $request->bus_type_id,
-            'last_location' => $request->last_location,
+            'current_location' => $request->current_location,
             'work_status'   => $request->work_status,
             'status'        => $request->status,
             'created_by'    => $request->created_by
@@ -103,7 +95,7 @@ class BusController extends Controller
             'plate_number'  => 'required',
             'registration'  => 'required',
             'exp'           => 'required',
-            'last_location' => 'required',
+            'current_location' => 'required',
             'bus_type_id'   => 'required',
         ]);
 
@@ -112,7 +104,7 @@ class BusController extends Controller
                         'registration'  => Carbon::createFromFormat('d-m-Y', $request->registration)->format('Y-m-d'),
                         'exp'           => Carbon::createFromFormat('d-m-Y', $request->exp)->format('Y-m-d'),
                         'bus_type_id'   => $request->bus_type_id,
-                        'last_location' => $request->last_location,
+                        'current_location' => $request->current_location,
                         'work_status'   => $request->work_status,
                         'status'        => $request->status,
                         'created_by'    => $request->created_by

@@ -40,7 +40,7 @@
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->license }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ \Carbon\Carbon::parse($item->license_exp)->format("d-m-Y") }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->phone }}</td>
-                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->location->name }}</td>
+                        <td class="hidden-xs hidden-sm hidden-md">{{ $item->location->name ?? '' }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ $item->current_location_obj->name ?? '' }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ \App\Models\BusDriver::STATUS[$item->work_status] ?? $item->work_status }}</td>
                         <td class="hidden-xs hidden-sm hidden-md">{{ ($item->status) ? "Available" : "Not Available" }}</td>
