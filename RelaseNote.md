@@ -174,3 +174,7 @@
 ####V2.7.1 - 2022-11-11
 - Update current location for driver
 - Update print invoice with template
+####V2.7.2 - 2022-11-16
+- Update invoice: show row for canceled seat
+- Update invoiceAM
+- Update current location for bus, driver
