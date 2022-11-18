@@ -38,7 +38,9 @@ class SettingController extends Controller
     {
         $setting_keys = [
             'time_zone', 'hold_seat_timeout', 'free_booked_count', 'seat_color', 'floating_banner',
-            'allow_booking_time_ext', 'alert_email', 'hotline'
+            'allow_booking_time_ext', 'alert_email', 'hotline',
+            'cancellation_fee_normal', 'cancellation_normal_before',
+            'cancellation_fee_holiday', 'cancellation_holiday_before'
         ];
         $date_keys = [
             'stop_earning_point_from'

@@ -83,6 +83,53 @@
                     </div>
                 </div>
                 <div class="form-group">
+                    <label class="control-label col-md-2">{{ __('Policy') }}</label>
+                    <div class="col-md-5">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-addon">
+                                        {{ __('Cancelation fee (normal):') }}
+                                    </span>
+                                    <input type="text" name="cancellation_fee_normal" class="form-control" value="{{ $settings['cancellation_fee_normal'] ?? '' }}"/>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-addon">
+                                        {{ __('Before') }}
+                                    </span>
+                                    <input type="number" class="form-control" name="cancellation_normal_before" value="{{ $settings['cancellation_normal_before'] ?? '' }}">
+                                    <span class="input-group-addon">
+                                        {{ __('day(s)') }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-addon">
+                                        {{ __('Cancelation fee (holiday):') }}
+                                    </span>
+                                    <input type="text" class="form-control" name="cancellation_fee_holiday" value="{{ $settings['cancellation_fee_holiday'] ?? '' }}"/>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-addon">
+                                        {{ __('Before') }}
+                                    </span>
+                                    <input type="number" class="form-control" name="cancellation_holiday_before" value="{{ $settings['cancellation_holiday_before'] ?? '' }}">
+                                    <span class="input-group-addon">
+                                        {{ __('day(s)') }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
                     <label class="control-label col-md-2">{{ __('Stop Earning Points') }}</label>
                     <div class="col-md-5">
                         <div class="row">

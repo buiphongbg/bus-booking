@@ -105,6 +105,7 @@ class BookingManagementController extends Controller
                     $order_detail_info['from_id'] = $order_detail->route->from;
                     $order_detail_info['to_id'] = $order_detail->route->to;
                     $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+                    $order_detail_info['cancel_fee'] = $this->bookingService->getCancelFee($order_detail);
                     return $order_detail_info;
                 })
             ];
@@ -116,6 +117,7 @@ class BookingManagementController extends Controller
                 $order_detail_info['from_id'] = $order_detail->route->from;
                 $order_detail_info['to_id'] = $order_detail->route->to;
                 $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+                $order_detail_info['cancel_fee'] = $this->bookingService->getCancelFee($order_detail);
                 return [
                     'success' => true,
                     'message' => '',

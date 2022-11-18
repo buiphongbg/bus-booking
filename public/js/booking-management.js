@@ -15,7 +15,8 @@ createApp({
             selectedCheckId: '',
             selectedBookingIds: [],
             selectedOrderDetails: [],
-            processBookingIds: []
+            processBookingIds: [],
+            cancelRefundType: ''
         }
     },
     mounted() {
@@ -42,13 +43,27 @@ createApp({
         $('#from-select-chosen').trigger('change');
         dayjs.extend(window.dayjs_plugin_customParseFormat);
     },
+    watch: {
+        currentOrderDetail() {
+            if (this.currentOrderDetail.cancel_fee > 0) {
+                if (this.currentOrderDetail.cancel_fee >= this.currentOrderDetail.price) {
+                    this.cancelRefundType = 'no_refund'
+                } else {
+                    this.cancelRefundType = 'charge'
+                }
+            } else {
+                this.cancelRefundType = 'full'
+            }
+        }
+    },
     methods: {
         resetCurrentOrderDetail() {
             this.currentOrderDetail = {
                 id: 0,
                 route_name: '',
                 price: 0,
-                seat_id: ''
+                seat_id: '',
+                cancel_fee: 0
             };
         },
         loadModalCancelBooking(event) {
