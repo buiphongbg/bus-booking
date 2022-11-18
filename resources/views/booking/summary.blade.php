@@ -252,7 +252,7 @@
                                                             <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
                                                             <td>{{ $order_detail->seat_id }}</td>
                                                             <td>
-                                                                {{ number_format(-1 * $order_detail->price) }}
+                                                                {{ number_format(-1 * $order_detail->rollback_price) }}
                                                             </td>
                                                             <td>{{ $order_detail->time_to_start }}</td>
                                                             <td>{{ $order_detail->canceled_agent->name ?? '' }}</td>
