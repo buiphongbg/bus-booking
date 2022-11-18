@@ -64,6 +64,12 @@ class BusOrderDetail extends Model
         'rollback_price'
     ];
 
+    protected $casts = [
+        'price' => 'float',
+        'rollback_price' => 'float',
+        'original_price' => 'float'
+    ];
+
     public function bus_order(): BelongsTo
     {
         return $this->belongsTo(ListBusOrder::class, 'bus_order_id');

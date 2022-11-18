@@ -178,6 +178,20 @@
                                     <div>Giá vé: <span class="price">@{{ currentOrderDetail.price }}</span></div>
                                 </div>
                             </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <label class="radio-inline" for="subtract-option">
+                                        <input type="radio" id="subtract-option" name="refund_option" value="charge" v-model="cancelRefundType"> {{ __('Trừ phí hủy') }}
+                                        <span class="cancel-fee" v-if="currentOrderDetail.cancel_fee > 0 && currentOrderDetail.cancel_fee < currentOrderDetail.price">(@{{ currentOrderDetail.cancel_fee }})</span>
+                                    </label>
+                                    <label class="radio-inline" for="no-refund-option">
+                                        <input type="radio" id="no-refund-option" name="refund_option" value="no_refund" v-model="cancelRefundType"> {{ __('Không hoàn trả') }}
+                                    </label>
+                                    <label class="radio-inline" for="re-fund-option">
+                                        <input type="radio" id="re-fund-option" name="refund_option" value="full" v-model="cancelRefundType"> {{ __('Hoàn trả đủ') }}
+                                    </label>
+                                </div>
+                            </div>
                         </form>
                     </div>
                     <div class="modal-footer">
@@ -398,5 +412,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/dayjs.min.js"></script>
     <script src="https://unpkg.com/dayjs@1.8.21/plugin/customParseFormat.js"></script>
-    <script src="{{ asset('js/booking-management.js?v=1.1.6') }}"></script>
+    <script src="{{ asset('js/booking-management.js?v=1.1.7') }}"></script>
 @endpush

@@ -279,10 +279,21 @@ class BookingService
                         ];
                     }
                 } else {
+                    $rollback_price = $order_detail->price;
+                    if (!empty($request->input('refund_option'))) {
+                        switch ($request->input('refund_option')) {
+                            case 'no_refund':
+                                $rollback_price = 0;
+                                break;
+                            case 'charge':
+                                $rollback_price -= $this->getCancelFee($order_detail);
+                                break;
+                        }
+                    }
                     $order_detail->seat_status = 'cancelled';
                     $order_detail->cancelled_by = $agent->id;
                     $order_detail->cancelled_at = Carbon::now()->toDateTimeString();
-                    $order_detail->rollback_price = $order_detail->price;
+                    $order_detail->rollback_price = $rollback_price;
                     $order_detail->save();
 
                     if (!empty($order_detail->customer_book->customer)) {
@@ -1417,6 +1428,31 @@ class BookingService
         return [
             'success' => true
         ];
+    }
+
+    public function getCancelFee(BusOrderDetail $busOrderDetail): float|int
+    {
+        if ($this->checkHoliday($busOrderDetail->bus_order->date_to_start)) {
+            $settingCancelFee = $this->settingService->getSetting('cancellation_fee_normal', '');
+            $settingCancelBefore = $this->settingService->getSetting('cancellation_normal_before', '');
+        } else {
+            $settingCancelFee = $this->settingService->getSetting('cancellation_fee_holiday', '');
+            $settingCancelBefore = $this->settingService->getSetting('cancellation_holiday_before', '');
+        }
+        if (!empty($settingCancelFee) || !empty($settingCancelBefore)) {
+            $diffDays = Carbon::now()->startOfDay()->diffInDays(Carbon::parse($busOrderDetail->bus_order->date_to_start)->startOfDay());
+            if ($diffDays < $settingCancelBefore) {
+                return $busOrderDetail->price;
+            } else {
+                if (Str::contains($settingCancelFee, '%')) {
+                    $percent = abs((float)str_replace('%', '', $settingCancelFee));
+                    return $busOrderDetail->price * ($percent / 100);
+                } else {
+                    return abs((float)$settingCancelFee);
+                }
+            }
+        }
+        return 0;
     }
 
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array
