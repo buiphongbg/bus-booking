@@ -160,8 +160,8 @@
                                                             {{ number_format($order_detail->price) }}
                                                         </td>
                                                         <td>{{ $order_detail->time_to_start }}</td>
-                                                        <td>{{ $order_detail->collect_by_agent->name ?? '' }}</td>
-                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
+                                                        <td>{{ $order_detail->create_agent->name ?? '' }}</td>
+                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->created_at) }}</td>
                                                     </tr>
                                                     <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
                                                         <td></td>
@@ -176,7 +176,7 @@
                                                         </td>
                                                         <td>{{ $order_detail->time_to_start }}</td>
                                                         <td>{{ $order_detail->by_agent->name ?? '' }}</td>
-                                                        <td></td>
+                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
                                                     </tr>
                                                 @elseif(!empty($order_detail->change_price_from))
                                                     <tr class="danger">
@@ -192,7 +192,7 @@
                                                         </td>
                                                         <td>{{ $order_detail->time_to_start }}</td>
                                                         <td>{{ $order_detail->create_agent->name ?? '' }}</td>
-                                                        <td></td>
+                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->created_at) }}</td>
                                                     </tr>
                                                     <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
                                                         <td></td>
@@ -206,24 +206,8 @@
                                                             {{ number_format($order_detail->price) }}
                                                         </td>
                                                         <td>{{ $order_detail->time_to_start }}</td>
-                                                        <td>{{ $order_detail->collect_by_agent->name ?? '' }}</td>
-                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
-                                                    </tr>
-                                                @else
-                                                    <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
-                                                        <td>{{ $index + 1 }}</td>
-                                                        <th></th>
-                                                        <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
-                                                        <td>{{ $order_detail->bus_order->bus_type->name }}</td>
-                                                        <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
-                                                        <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
-                                                        <td>{{ $order_detail->seat_id }}</td>
-                                                        <td>
-                                                            {{ number_format($order_detail->price) }}
-                                                        </td>
-                                                        <td>{{ $order_detail->time_to_start }}</td>
-                                                        <td>{{ $order_detail->collect_by_agent->name ?? '' }}</td>
-                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->last_action_time) }}</td>
+                                                        <td></td>
+                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->last_booked_at) }}</td>
                                                     </tr>
                                                     @if($order_detail->seat_status == 'cancelled')
                                                         <tr class="danger">
@@ -238,8 +222,41 @@
                                                                 {{ number_format(-1 * $order_detail->price) }}
                                                             </td>
                                                             <td>{{ $order_detail->time_to_start }}</td>
-                                                            <td>{{ $order_detail->create_agent->name ?? '' }}</td>
+                                                            <td>{{ $order_detail->canceled_agent->name ?? '' }}</td>
+                                                            <td>{{ format_date('H:i d/m/Y', $order_detail->cancelled_at) }}</td>
+                                                        </tr>
+                                                    @endif
+                                                @else
+                                                    <tr class="{{ $order_detail->seat_status == 'complete' ? 'success' : 'danger' }}">
+                                                        <td>{{ $index + 1 }}</td>
+                                                        <th></th>
+                                                        <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
+                                                        <td>{{ $order_detail->bus_order->bus_type->name }}</td>
+                                                        <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
+                                                        <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
+                                                        <td>{{ $order_detail->seat_id }}</td>
+                                                        <td>
+                                                            {{ number_format($order_detail->price) }}
+                                                        </td>
+                                                        <td>{{ $order_detail->time_to_start }}</td>
+                                                        <td>{{ $order_detail->create_agent->name ?? '' }}</td>
+                                                        <td>{{ format_date('H:i d/m/Y', $order_detail->created_at) }}</td>
+                                                    </tr>
+                                                    @if($order_detail->seat_status == 'cancelled')
+                                                        <tr class="danger">
                                                             <td></td>
+                                                            <th></th>
+                                                            <td>{{ $routeService->getRouteNameForOrder($order_detail) }}</td>
+                                                            <td>{{ $order_detail->bus_order->bus_type->name }}</td>
+                                                            <td>{{ $order_detail->bus_order->bus_index ?? '' }}</td>
+                                                            <td>{{ format_date('d/m/Y', $order_detail->bus_order->date_to_start) }}</td>
+                                                            <td>{{ $order_detail->seat_id }}</td>
+                                                            <td>
+                                                                {{ number_format(-1 * $order_detail->rollback_price) }}
+                                                            </td>
+                                                            <td>{{ $order_detail->time_to_start }}</td>
+                                                            <td>{{ $order_detail->canceled_agent->name ?? '' }}</td>
+                                                            <td>{{ format_date('H:i d/m/Y', $order_detail->cancelled_at) }}</td>
                                                         </tr>
                                                     @endif
                                                 @endif
