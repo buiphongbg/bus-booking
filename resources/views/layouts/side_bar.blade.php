@@ -285,28 +285,30 @@
     <!-- END Sidebar search -->
 
     <!-- Primary Navigation -->
-    <nav id="primary-nav">
-        <ul>
-            @foreach($menu_items as $menu_item)
-                @if(empty($menu_item['permissions']) || auth()->user()->canany($menu_item['permissions']))
-                    <li class="{{ in_array($currentRoute[0], $menu_item['section']) ? 'active' : '' }}">
-                        <a href="{{ $menu_item['route'] }}"><i class="{{ $menu_item['icon'] }}"></i>{{ $menu_item['title'] }}</a>
-                        @if(!empty($menu_item['child_items']))
-                            <ul>
-                                @foreach($menu_item['child_items'] as $child_item)
-                                    @if(empty($child_item['permissions']) || auth()->user()->canany($child_item['permissions']))
-                                        <li>
-                                            <a href="{{ $child_item['route'] }}" class="{{ ($currentRoute[0] == $child_item['routeName']) ? 'active' : '' }}"><i class="{{ $child_item['icon'] }}"></i>{{ $child_item['title'] }}</a>
-                                        </li>
-                                    @endif
-                                @endforeach
-                            </ul>
-                        @endif
-                    </li>
-                @endif
-            @endforeach
-        </ul>
-    </nav>
+    @if(auth()->user())
+        <nav id="primary-nav">
+            <ul>
+                @foreach($menu_items as $menu_item)
+                    @if(empty($menu_item['permissions']) || auth()->user()->canany($menu_item['permissions']))
+                        <li class="{{ in_array($currentRoute[0], $menu_item['section']) ? 'active' : '' }}">
+                            <a href="{{ $menu_item['route'] }}"><i class="{{ $menu_item['icon'] }}"></i>{{ $menu_item['title'] }}</a>
+                            @if(!empty($menu_item['child_items']))
+                                <ul>
+                                    @foreach($menu_item['child_items'] as $child_item)
+                                        @if(empty($child_item['permissions']) || auth()->user()->canany($child_item['permissions']))
+                                            <li>
+                                                <a href="{{ $child_item['route'] }}" class="{{ ($currentRoute[0] == $child_item['routeName']) ? 'active' : '' }}"><i class="{{ $child_item['icon'] }}"></i>{{ $child_item['title'] }}</a>
+                                            </li>
+                                        @endif
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </li>
+                    @endif
+                @endforeach
+            </ul>
+        </nav>
+    @endif
     <!-- END Primary Navigation -->
 
     <!-- Demo Theme Options -->
