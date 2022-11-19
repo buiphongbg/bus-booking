@@ -6,7 +6,8 @@ createApp({
             buses: BUSES || [],
             drivers: DRIVERS || [],
             busOrders: BUS_ORDERS || [],
-            countdown: {}
+            countdown: {},
+            intervalCountdown: []
         }
     },
     mounted() {
@@ -25,14 +26,23 @@ createApp({
         this.busOrders.forEach((busOrder, index) => {
             currentApp.busOrders[index]['disabled'] = false;
             if (busOrder.bus_assign) {
+                currentApp.busOrders[index]['disabled'] = true;
                 switch (busOrder.bus_assign.status) {
                     case 'started':
                         currentApp.initTimer(busOrder.bus_assign);
-                        currentApp.busOrders[index]['disabled'] = true;
                         break;
-                    case 'completed':
-                        currentApp.busOrders[index]['disabled'] = true;
-                        break;
+                }
+                let findIndex = this.drivers.findIndex(driver => driver.id == busOrder.bus_assign.bus_driver_id_01);
+                if (findIndex >= 0) {
+                    this.drivers[findIndex].bus_order = busOrder.id + 'bus_driver_1';
+                }
+                findIndex = this.drivers.findIndex(driver => driver.id == busOrder.bus_assign.bus_driver_id_02);
+                if (findIndex >= 0) {
+                    this.drivers[findIndex].bus_order = busOrder.id + 'bus_driver_2';
+                }
+                findIndex = this.buses.findIndex(bus => bus.id == busOrder.bus_assign.bus_id);
+                if (findIndex >= 0) {
+                    this.buses[findIndex].bus_order = busOrder.id + 'bus_id';
                 }
             }
         })
@@ -145,15 +155,10 @@ createApp({
             if (confirm('Xác nhận thay đổi thông tin chuyến xe?')) {
                 const currentApp = this;
                 $(event.target).waitMe();
-                const busOrderIndex = this.busOrders.findIndex(item => item.bus_assign.id == busAssignId);
                 $.post('/booking/assign/cancel', {bus_assign_id: busAssignId}, function (result) {
                     $(event.target).waitMe('hide');
                     if (result.code === 200) {
-                        $(event.target).closest('.bus-assign-item').find('select').attr('data-prev', '');
-                        currentApp.busOrders[busOrderIndex]['status'] = 'pending';
-                        currentApp.busOrders[busOrderIndex]['disabled'] = false;
-                        currentApp.changeStatusRelation(currentApp.busOrders[busOrderIndex].bus_assign, 'free');
-                        delete currentApp.busOrders[busOrderIndex].bus_assign;
+                        currentApp.resetBusState(busAssignId);
                     } else {
                         alert("Cancel Fail!! Error: " + result.msg);
                     }
@@ -208,19 +213,33 @@ createApp({
                 }
             }
         },
+        resetStartedBus(busAssignId, event) {
+          if (confirm('Xác nhận reset chuyến xe?')) {
+              const currentApp = this;
+              $(event.target).waitMe();
+              $.post('/booking/assign/reset', {bus_assign_id: busAssignId}, function (result) {
+                  $(event.target).waitMe('hide');
+                  if (result.code === 200) {
+                      currentApp.resetBusState(busAssignId);
+                  } else {
+                      alert("Reset Fail!! Error: " + result.msg);
+                  }
+              });
+          }
+        },
         initTimer(busAssign) {
             const currentApp = this;
             const timer = busAssign.timer.split(':');
             const seconds = (+timer[0]) * 60 * 60 + (+timer[1]) * 60 + (+timer[2]);
             const endTime = moment.tz(busAssign.hour_start, TIMEZONE).add(seconds, 'seconds');
             let remainingSeconds = endTime.diff(moment().tz(TIMEZONE), 'seconds');
-            const intervalCountdown = setInterval(function () {
+            this.intervalCountdown[busAssign.bus_order_id] = setInterval(function () {
                 if (remainingSeconds > 0) {
                     currentApp.countdown[busAssign.bus_order_id] = new Date(remainingSeconds * 1000).toISOString().slice(11, 19);
                     remainingSeconds -= 1;
                 } else {
                     currentApp.completed(busAssign);
-                    clearInterval(intervalCountdown);
+                    clearInterval(currentApp.intervalCountdown[busAssign.bus_order_id]);
                 }
             }, 1000);
         },
@@ -271,6 +290,14 @@ createApp({
                 }
             }
             $(event.target).attr('data-prev', busId);
+        },
+        resetBusState(busAssignId) {
+            const busOrderIndex = this.busOrders.findIndex(item => item.bus_assign.id == busAssignId);
+            clearInterval(this.intervalCountdown[this.busOrders[busOrderIndex]['id']]);
+            this.busOrders[busOrderIndex]['status'] = 'pending';
+            this.busOrders[busOrderIndex]['disabled'] = false;
+            this.changeStatusRelation(this.busOrders[busOrderIndex].bus_assign, 'free');
+            delete this.busOrders[busOrderIndex].bus_assign;
         }
     }
 }).mount('#bus-assignment-app');

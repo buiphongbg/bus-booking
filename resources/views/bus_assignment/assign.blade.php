@@ -60,7 +60,7 @@
                             <span>{{ __('Chọn tài xế 01') }}:</span><br>
                             <select class="form-control" name="bus_driver_1" required
                                     @change="handleSelectDriver"
-                                    :disabled="busOrder.disabled"
+                                    v-if="!busOrder.disabled"
                             >
                                 <option value="">Select Bus Driver 01</option>
                                 <template v-for="driver in drivers">
@@ -70,12 +70,15 @@
                                     >@{{ driver.name }}</option>
                                 </template>
                             </select>
+                            <select class="form-control" disabled v-if="busOrder.disabled">
+                                <option value="">@{{ busOrder.bus_assign.bus_driver01.name }}</option>
+                            </select>
                         </div>
                         <div class="col-md-3">
                             <span>{{ __('Chọn tài xế 02 (optional)') }}:</span><br>
                             <select class="form-control" name="bus_driver_2"
                                     @change="handleSelectDriver"
-                                    :disabled="busOrder.disabled">
+                                    v-if="!busOrder.disabled">
                                 <option value="">Select Bus Driver 02</option>
                                 <template v-for="driver in drivers">
                                     <option v-if="driver.work_status === 'free' || driver.bus_order === (busOrder.id + 'bus_driver_2')"
@@ -84,12 +87,15 @@
                                     >@{{ driver.name }}</option>
                                 </template>
                             </select>
+                            <select class="form-control" disabled v-if="busOrder.disabled">
+                                <option value="">@{{ busOrder.bus_assign.bus_driver02.name }}</option>
+                            </select>
                         </div>
                         <div class="col-md-3">
                             <span>{{ __('Chọn bus') }}:</span><br>
                             <select class="form-control" name="bus_id" required
                                     @change="handleSelectBus"
-                                    :disabled="busOrder.disabled"
+                                    v-if="!busOrder.disabled"
                             >
                                 <option value="">Select Bus</option>
                                 <template v-for="bus in buses">
@@ -99,6 +105,9 @@
                                     >@{{ bus.plate_number }}</option>
                                 </template>
                             </select>
+                            <select class="form-control" disabled v-if="busOrder.disabled">
+                                <option value="">@{{ busOrder.bus_assign.bus.plate_number }}</option>
+                            </select>
                         </div>
                         <div class="col-md-3" style="margin-top: 20px;">
                             <button type="button" class="btn btn-primary"
@@ -107,6 +116,8 @@
                             <template v-if="busOrder.bus_assign">
                                 <template v-if="busOrder.bus_assign.status === 'started'">
                                     <span>@{{ countdown[busOrder.id] }}</span>
+                                    <button type="button" class="btn btn-danger ml-10"
+                                        v-on:click="resetStartedBus(busOrder.bus_assign.id, $event)">{{ __('Reset') }}</button>
                                 </template>
                                 <template v-else-if="busOrder.bus_assign.status === 'completed'">
                                     <span>Completed</span>
@@ -137,5 +148,5 @@
     <script src="https://unpkg.com/vue@3"></script>
     <script src="{{ asset('plugins/momentjs/moment.min.js') }}"></script>
     <script src="{{ asset('plugins/momentjs/moment-timezone-with-data.min.js') }}"></script>
-    <script src="{{ asset('js/bus_assignment.js?v=1.0.2') }}"></script>
+    <script src="{{ asset('js/bus_assignment.js?v=1.0.3') }}"></script>
 @endpush
