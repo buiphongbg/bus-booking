@@ -24,7 +24,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-name">{{ __('Name') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-name" name="name" class="form-control input-sm" required>
+                        <input type="text" id="bus-driver-name" name="name" class="form-control input-sm" required value="{{ old('name') }}">
                     </div>
                     <div class="col-md-7">
                     </div>
@@ -33,7 +33,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-dob">{{ __('Date of birth') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-dob" name="dob" class="form-control input-sm" required>
+                        <input type="text" id="bus-driver-dob" name="dob" class="form-control input-sm" required value="{{ old('dob') }}">
                     </div>
                     <div class="col-md-7">
                     <small>(<i>dd-mm-yyyy</i>)</small>
@@ -43,7 +43,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-personal-id">{{ __('Personal ID') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-personal-id" name="personal_id" class="form-control input-sm" required>
+                        <input type="text" id="bus-driver-personal-id" name="personal_id" class="form-control input-sm" required value="{{ old('personal_id') }}">
                     </div>
                     <div class="col-md-7">
                     </div>
@@ -52,7 +52,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-license">{{ __('License') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-license" name="license" class="form-control input-sm" required>
+                        <input type="text" id="bus-driver-license" name="license" class="form-control input-sm" required value="{{ old('license') }}">
                     </div>
                     <div class="col-md-7">
                     </div>
@@ -61,7 +61,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-license-exp">{{ __('License Exp') }} (*)</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-license-exp" name="license_exp" class="form-control input-sm" required>
+                        <input type="text" id="bus-driver-license-exp" name="license_exp" class="form-control input-sm" required value="{{ old('license_exp') }}">
                     </div>
                     <div class="col-md-7">
                     <small>(<i>dd-mm-yyyy</i>)</small>
@@ -71,7 +71,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-phone">{{ __('Phone Number') }}</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-phone" name="phone" class="form-control input-sm">
+                        <input type="text" id="bus-driver-phone" name="phone" class="form-control input-sm" value="{{ old('phone') }}">
                     </div>
                     <div class="col-md-7">
                     </div>
@@ -80,7 +80,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-phone-alt">{{ __('Alt Phone Number') }}</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-phone-alt" name="phone_alt" class="form-control input-sm">
+                        <input type="text" id="bus-driver-phone-alt" name="phone_alt" class="form-control input-sm" value="{{ old('phone_alt') }}">
                     </div>
                     <div class="col-md-7">
                     </div>
@@ -89,7 +89,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-address">{{ __('Address') }}</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-address" name="address" class="form-control input-sm">
+                        <input type="text" id="bus-driver-address" name="address" class="form-control input-sm" value="{{ old('address') }}">
                     </div>
                     <div class="col-md-7">
                     </div>
@@ -98,7 +98,7 @@
                 <div class="form-group">
                     <label class="control-label col-md-2" for="bus-driver-start-date">{{ __('Start Date') }}</label>
                     <div class="col-md-3">
-                        <input type="text" id="bus-driver-start-date" name="start_date" class="form-control input-sm">
+                        <input type="text" id="bus-driver-start-date" name="start_date" class="form-control input-sm" value="{{ old('start_date') }}">
                     </div>
                     <div class="col-md-7">
                     <small>(<i>dd-mm-yyyy</i>)</small>

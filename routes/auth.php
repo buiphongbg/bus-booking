@@ -111,6 +111,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/assign/confirm', [BusAssignmentController::class, 'assignBusConfirm'])->name('booking.bus_assign.confirm');
             Route::post('/assign/cancel', [BusAssignmentController::class, 'assignBusCancel'])->name('booking.bus_assign.cancel');
             Route::post('/assign/start', [BusAssignmentController::class, 'assignBusStart'])->name('booking.bus_assign.start');
+            Route::post('/assign/reset', [BusAssignmentController::class, 'resetStartedBus'])->name('booking.bus_assign.reset');
         });
 
         Route::get('/check-price', [BookingController::class, 'checkPrice'])->name('booking.check_price');

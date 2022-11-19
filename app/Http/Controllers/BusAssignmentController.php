@@ -49,7 +49,8 @@ class BusAssignmentController extends Controller
                 $this->bookingService->generateListBusOrder($routeHourIds, $startDate);
             }
 
-            $busOrders = ListBusOrder::with(['bus_type', 'route', 'bus_assign'])
+            $busOrders = ListBusOrder::with(['bus_type', 'route', 'bus_assign', 'bus_assign.busDriver01:id,name',
+                'bus_assign.busDriver02:id,name', 'bus_assign.bus:id,plate_number'])
                 ->whereIn('route_id', $routes->pluck('id')->toArray())
                 ->where('date_to_start', $startDate)->get();
 
@@ -107,6 +108,28 @@ class BusAssignmentController extends Controller
                 'bus_assign' => $busAssign,
                 'msg'   => "Bus Start Successful"
             ];
+        } catch (\Exception $e) {
+            return [
+                'code'  => 400,
+                'msg'   => $e->getMessage()
+            ];
+        }
+    }
+
+    public function resetStartedBus(Request $request): array
+    {
+        try {
+            if ($this->busAssignService->resetStartedBus($request->input('bus_assign_id'))) {
+                return [
+                    'code'  => 200,
+                    'msg'   => "Bus restarted"
+                ];
+            } else {
+                return [
+                    'code'  => 400,
+                    'msg'   => __('Không thể reset chuyến xe, vui lòng kiểm tra lại.')
+                ];
+            }
         } catch (\Exception $e) {
             return [
                 'code'  => 400,

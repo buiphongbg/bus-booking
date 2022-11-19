@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * @property int $bus_order_id
  * @property int $bus_id
  * @property int $bus_driver_1
- * @property int $bus_driver_id_2
+ * @property int $bus_driver_2
  */
 class BusAssignRequest extends FormRequest
 {
