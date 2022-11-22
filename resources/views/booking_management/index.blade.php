@@ -277,7 +277,11 @@
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title mt-0" id="myModalLabel">{{ __('Đổi vé cho tuyến: ') }} <span class="route-name">@{{ currentOrderDetail.route_name }}</span></h5>
+                        <h5 class="modal-title mt-0" id="myModalLabel">
+                            {{ __('Đổi vé cho tuyến: ') }}
+                            <span class="route-name">@{{ currentOrderDetail.route_name }}</span>
+                            <span v-if="currentOrderDetail.is_holiday" class="text-danger ml-10 d-inline">Lưu ý! Không đổi ngày cho vé lễ</span>
+                        </h5>
                     </div>
                     <div class="modal-body">
                         <form>
@@ -299,6 +303,7 @@
                                         >
                                             <input type="text" id="khoihanh-input-datepicker2" name="pickup_date" class="form-control"
                                                    @change="getListRouteHours"
+                                                   :disabled="!currentOrderDetail.can_change"
                                             >
                                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                         </div>
@@ -310,7 +315,7 @@
                                         </select>
                                     </div>
                                     <div class="col-md-2">
-                                        <button type="button" class="btn btn-sm btn-primary" @click="getListBusForChange">{{ __('Kiểm tra') }}</button>
+                                        <button type="button" class="btn btn-sm btn-primary" @click="getListBusForChange" :disabled="!currentOrderDetail.can_change">{{ __('Kiểm tra') }}</button>
                                     </div>
                                 </div>
                             </div>

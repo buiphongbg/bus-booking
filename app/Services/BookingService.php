@@ -31,6 +31,7 @@ use App\Models\LockBusOrder;
 use App\Models\Route;
 use App\Models\RouteHour;
 use App\Models\BusOrderDetail;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -1453,6 +1454,21 @@ class BookingService
             }
         }
         return 0;
+    }
+
+    public function isHolidayBookingDetail(BusOrderDetail $busOrderDetail): bool
+    {
+        return !empty($this->checkHoliday($busOrderDetail->bus_order->date_to_start));
+    }
+
+    public function canChangeDate(BusOrderDetail $busOrderDetail, User $user = null): bool
+    {
+        if ($this->isHolidayBookingDetail($busOrderDetail)) {
+            if (empty($user) || !$user->hasRole(['Managers', 'Supervisors'])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private function _getTimerFromStart(int $checkLocationId, $availableRoutes, Route $parentRoute = null): array

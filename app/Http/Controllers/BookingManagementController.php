@@ -19,6 +19,7 @@ use App\Services\RouteService;
 use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\View;
 use JetBrains\PhpStorm\ArrayShape;
@@ -106,6 +107,7 @@ class BookingManagementController extends Controller
                     $order_detail_info['to_id'] = $order_detail->route->to;
                     $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
                     $order_detail_info['cancel_fee'] = $this->bookingService->getCancelFee($order_detail);
+                    $order_detail_info['is_holiday'] = $this->bookingService->isHolidayBookingDetail($order_detail);
                     return $order_detail_info;
                 })
             ];
@@ -118,6 +120,8 @@ class BookingManagementController extends Controller
                 $order_detail_info['to_id'] = $order_detail->route->to;
                 $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
                 $order_detail_info['cancel_fee'] = $this->bookingService->getCancelFee($order_detail);
+                $order_detail_info['is_holiday'] = $this->bookingService->isHolidayBookingDetail($order_detail);
+                $order_detail_info['can_change'] = $this->bookingService->canChangeDate($order_detail, Auth::user());
                 return [
                     'success' => true,
                     'message' => '',
@@ -169,6 +173,7 @@ class BookingManagementController extends Controller
                 'message' => __('Mã nhân viên tạm ngừng hoạt động. Liên hệ quản lý.')
             ];
         }
+
         $result = $this->bookingService->confirmPaymentBooking($request, $agent);
         if ($result['success']) {
             return [
@@ -266,6 +271,13 @@ class BookingManagementController extends Controller
 
     public function changeDate(BookingChangeDateRequest $request): array
     {
+        $bus_order_detail = BusOrderDetail::find($request->current_order_detail_id);
+        if (!$this->bookingService->canChangeDate($bus_order_detail)) {
+            return [
+                'success' => false,
+                'message' => __('Không thể đổi ngày cho vé, vui lòng liên hệ quản lý.')
+            ];
+        }
         $result = $this->bookingService->changeDate($request);
         Log::debug('[ChangeDate]', [
             'request' => $request->input(),
