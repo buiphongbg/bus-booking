@@ -144,6 +144,11 @@ class BusAssignService
             $driver->update([
                 'work_status' => BusDriver::STATUS_ASSIGNED
             ]);
+            if (!empty($driver2)) {
+                $driver2->update([
+                    'work_status' => BusDriver::STATUS_ASSIGNED
+                ]);
+            }
             $bus->update([
                 'work_status' => Bus::STATUS_ASSIGNED
             ]);
