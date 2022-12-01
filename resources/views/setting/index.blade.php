@@ -84,9 +84,9 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label col-md-2">{{ __('Policy') }}</label>
-                    <div class="col-md-5">
+                    <div class="col-lg-7 col-md-10">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-6 col-sm-6">
                                 <div class="input-group">
                                     <span class="input-group-addon">
                                         {{ __('Cancelation fee (normal):') }}
@@ -94,7 +94,7 @@
                                     <input type="text" name="cancellation_fee_normal" class="form-control" value="{{ $settings['cancellation_fee_normal'] ?? '' }}"/>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="input-group">
                                     <span class="input-group-addon">
                                         {{ __('Before') }}
@@ -107,7 +107,7 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-6 col-sm-6">
                                 <div class="input-group">
                                     <span class="input-group-addon">
                                         {{ __('Cancelation fee (holiday):') }}
@@ -115,7 +115,7 @@
                                     <input type="text" class="form-control" name="cancellation_fee_holiday" value="{{ $settings['cancellation_fee_holiday'] ?? '' }}"/>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4 col-sm-6">
                                 <div class="input-group">
                                     <span class="input-group-addon">
                                         {{ __('Before') }}
@@ -133,7 +133,7 @@
                     <label class="control-label col-md-2">{{ __('Stop Earning Points') }}</label>
                     <div class="col-md-5">
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-lg-2 col-md-3 col-sm-6">
                                 <div class="radio">
                                     <label for="earning-point-enable">
                                         No <input type="radio" id="earning-point-enable" name="earning_point_stop" value="0" class="ml-15" v-model="stopEarningPoint">
@@ -142,14 +142,14 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-2">
+                            <div class="col-lg-2 col-md-3 col-sm-6">
                                 <div class="radio pt-15">
                                     <label for="earning-point-disable">
                                         Yes <input type="radio" id="earning-point-disable" name="earning_point_stop" value="1" class="ml-10" v-model="stopEarningPoint">
                                     </label>
                                 </div>
                             </div>
-                            <div class="col-md-8">
+                            <div class="col-lg-8 col-md-7 col-sm-4">
                                 <template v-if="stopEarningPoint == 1">
                                     <div class="form-group">
                                         <label class="control-label col-md-3" for="stop-earning-from">{{ __('Starting on') }}</label>
@@ -172,7 +172,7 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label col-md-2">{{ __('Seat color-code') }}</label>
-                    <div class="col-md-3">
+                    <div class="col-lg-3 col-md-4">
                         <div class="input-group input-colorpicker color seat-color" data-color="{{ $settings['seat_color']['free'] ?? '#ffffff' }}">
                             <input type="text" name="seat_color[free]" class="form-control" value="{{ $settings['seat_color']['free'] ?? '#ffffff' }}">
                             <span class="input-group-addon"><i style="background-color: {{ $settings['seat_color']['free'] ?? '#ffffff' }}">Free</i></span>
@@ -196,7 +196,7 @@
                 </div>
                 <div class="form-group">
                     <label class="control-label col-md-2">{{ __('Floating Banner') }}</label>
-                    <div class="col-md-6">
+                    <div class="col-lg-6 col-sm-10">
                         <table class="table table-bordered">
                             <thead>
                                 <tr>

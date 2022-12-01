@@ -1433,11 +1433,11 @@ class BookingService
     public function getCancelFee(BusOrderDetail $busOrderDetail): float|int
     {
         if ($this->checkHoliday($busOrderDetail->bus_order->date_to_start)) {
-            $settingCancelFee = $this->settingService->getSetting('cancellation_fee_normal', '');
-            $settingCancelBefore = $this->settingService->getSetting('cancellation_normal_before', '');
-        } else {
             $settingCancelFee = $this->settingService->getSetting('cancellation_fee_holiday', '');
             $settingCancelBefore = $this->settingService->getSetting('cancellation_holiday_before', '');
+        } else {
+            $settingCancelFee = $this->settingService->getSetting('cancellation_fee_normal', '');
+            $settingCancelBefore = $this->settingService->getSetting('cancellation_normal_before', '');
         }
         if (!empty($settingCancelFee) || !empty($settingCancelBefore)) {
             $diffDays = Carbon::now()->startOfDay()->diffInDays(Carbon::parse($busOrderDetail->bus_order->date_to_start)->startOfDay());
