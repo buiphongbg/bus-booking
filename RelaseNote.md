@@ -186,3 +186,5 @@
 - Fix error update driver with invalid date format
 - Add reset option for bus-assign
 - Fix error 403 template
+#### V2.7.5 - 2022-12-01
+- Fix error merge staging
