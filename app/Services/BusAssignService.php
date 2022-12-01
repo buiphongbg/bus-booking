@@ -157,6 +157,7 @@ class BusAssignService
             ]);
 
             DB::commit();
+            $busAssign->load(['busDriver01', 'busDriver02', 'bus']);
             return $busAssign;
         } catch (DataInvalidException $exception) {
             DB::rollBack();
