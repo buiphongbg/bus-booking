@@ -10,6 +10,7 @@ use App\Services\BusAssignService;
 use App\Services\RouteService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class BusAssignmentController extends Controller
 {
@@ -76,6 +77,8 @@ class BusAssignmentController extends Controller
                 'msg'   => __("Assign Bus Successful")
             ];
         } catch (\Exception $e) {
+            Log::error('[AssignBusConfirm] Assign failed: ' . $e->getMessage() . '. ' .
+                $e->getFile() . ':' . $e->getLine());
             return [
                 'code'  => 400,
                 'msg'   => $e->getMessage()
