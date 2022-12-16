@@ -257,7 +257,7 @@ class BookingManagementController extends Controller
     public function changeDate(BookingChangeDateRequest $request): array
     {
         $bus_order_detail = BusOrderDetail::find($request->current_order_detail_id);
-        if (!$this->bookingService->canChangeDate($bus_order_detail)) {
+        if (!$this->bookingService->canChangeDate($bus_order_detail, Auth::user())) {
             return [
                 'success' => false,
                 'message' => __('Không thể đổi ngày cho vé, vui lòng liên hệ quản lý.')
