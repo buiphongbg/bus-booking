@@ -300,6 +300,7 @@ createApp({
                     }
                     window.location.reload();
                 } else {
+                    $('#modal-select-seat').waitMe('hide');
                     alert(res.message);
                 }
             });
