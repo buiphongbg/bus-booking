@@ -287,7 +287,8 @@ class BookingService
                                 $rollback_price = 0;
                                 break;
                             case 'charge':
-                                $rollback_price -= $this->getCancelFee($order_detail);
+                                [$cancel_fee] = $this->getCancelFee($order_detail);
+                                $rollback_price -= $cancel_fee;
                                 break;
                         }
                     }
@@ -327,7 +328,7 @@ class BookingService
                             'bus_order_detail_id' => $order_detail->id,
                             'route_id' => $order_detail->route_id,
                             'seat_id' => $order_detail->seat_id,
-                            'price' => !empty($has_free_ticket) ? 0 : $order_detail->price,
+                            'price' => !empty($has_free_ticket) ? 0 : $rollback_price,
                             'action' => 'cancel',
                             'payment_method' => 'cash'
                         ]);
@@ -1431,7 +1432,7 @@ class BookingService
         ];
     }
 
-    public function getCancelFee(BusOrderDetail $busOrderDetail): float|int
+    public function getCancelFee(BusOrderDetail $busOrderDetail): array
     {
         if ($this->checkHoliday($busOrderDetail->bus_order->date_to_start)) {
             $settingCancelFee = $this->settingService->getSetting('cancellation_fee_holiday', '');
@@ -1440,20 +1441,36 @@ class BookingService
             $settingCancelFee = $this->settingService->getSetting('cancellation_fee_normal', '');
             $settingCancelBefore = $this->settingService->getSetting('cancellation_normal_before', '');
         }
+
+        $cancelFee = 0;
+        $refundType = 'full';
         if (!empty($settingCancelFee) || !empty($settingCancelBefore)) {
             $diffDays = Carbon::now()->startOfDay()->diffInDays(Carbon::parse($busOrderDetail->bus_order->date_to_start)->startOfDay());
+            Log::debug('[GetCancelFee]', [
+                'bus_order' => $busOrderDetail->toArray(),
+                'cancel_fee' => $settingCancelFee,
+                'cancel_before' => $settingCancelBefore,
+                'diff_days' => $diffDays
+            ]);
             if ($diffDays < $settingCancelBefore) {
-                return $busOrderDetail->price;
+                $refundType = 'no_refund';
             } else {
-                if (Str::contains($settingCancelFee, '%')) {
-                    $percent = abs((float)str_replace('%', '', $settingCancelFee));
-                    return $busOrderDetail->price * ($percent / 100);
-                } else {
-                    return abs((float)$settingCancelFee);
-                }
+                $refundType = 'charge';
             }
+            if (Str::contains($settingCancelFee, '%')) {
+                $percent = abs((float)str_replace('%', '', $settingCancelFee));
+                $cancelFee = $busOrderDetail->price * ($percent / 100);
+            } else {
+                $cancelFee = abs((float)$settingCancelFee);
+            }
+        } else {
+            Log::debug('[GetCancelFee]', [
+                'bus_order' => $busOrderDetail->toArray(),
+                'cancel_fee' => $settingCancelFee,
+                'cancel_before' => $settingCancelBefore
+            ]);
         }
-        return 0;
+        return [$cancelFee, $refundType];
     }
 
     public function isHolidayBookingDetail(BusOrderDetail $busOrderDetail): bool
