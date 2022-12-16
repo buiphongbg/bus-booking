@@ -188,3 +188,6 @@
 - Fix error 403 template
 #### V2.7.5 - 2022-12-01
 - Fix error merge staging
+#### V2.7.6 - 2022-12-16
+- Fix error check can change date for holiday
+- Update rollback price for agent_logs
