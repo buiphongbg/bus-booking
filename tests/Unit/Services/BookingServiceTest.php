@@ -2,6 +2,8 @@
 
 namespace Tests\Unit\Services;
 
+use App\Models\BusOrderDetail;
+use App\Models\ListBusOrder;
 use App\Models\Location;
 use App\Models\Setting;
 use App\Models\User;
@@ -36,5 +38,32 @@ class BookingServiceTest extends TestCase
         ]);
 
         $this->actingAs($mainUser);
+    }
+
+    public function test_get_cancel_fee_on_day_normal()
+    {
+        Setting::updateOrCreate([
+            'setting_key' => 'cancellation_fee_normal'
+        ], [
+            'setting_value' => -15000
+        ]);
+        Setting::updateOrCreate([
+            'setting_key' => 'cancellation_normal_before'
+        ], [
+            'setting_value' => 1
+        ]);
+
+        /** @var ListBusOrder $listBusOrder */
+        $listBusOrder = ListBusOrder::factory()->create();
+        /** @var BusOrderDetail $busOrderDetail */
+        $busOrderDetail = BusOrderDetail::factory()->state([
+            'bus_order_id' => $listBusOrder->id,
+            'route_id' => $listBusOrder->route_id
+        ])->create();
+
+        [$cancelFee, $refundType] = $this->bookingService->getCancelFee($busOrderDetail);
+
+        $this->assertTrue($cancelFee == 15000, 'Check cancel fee');
+        $this->assertTrue($refundType == 'no_refund', 'Check refund type');
     }
 }

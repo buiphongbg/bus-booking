@@ -45,15 +45,7 @@ createApp({
     },
     watch: {
         currentOrderDetail() {
-            if (this.currentOrderDetail.cancel_fee > 0) {
-                if (this.currentOrderDetail.cancel_fee >= this.currentOrderDetail.price) {
-                    this.cancelRefundType = 'no_refund'
-                } else {
-                    this.cancelRefundType = 'charge'
-                }
-            } else {
-                this.cancelRefundType = 'full'
-            }
+            this.cancelRefundType = this.currentOrderDetail.refund_type;
         }
     },
     methods: {
@@ -63,7 +55,8 @@ createApp({
                 route_name: '',
                 price: 0,
                 seat_id: '',
-                cancel_fee: 0
+                cancel_fee: 0,
+                refund_type: 'full'
             };
         },
         loadModalCancelBooking(event) {
