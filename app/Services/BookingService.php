@@ -1392,13 +1392,14 @@ class BookingService
 
     public function generateListBusOrder(array $route_hour_ids, $pickup_date): array
     {
-        $cache_key = 'generated_list_bus_order_' . $pickup_date;
+        $cache_key = 'generated_list_bus_order_' . $pickup_date . '_' . sha1(implode('|', $route_hour_ids));
         if (Cache::has($cache_key)) {
             return [
                 'success' => true
             ];
         }
-        $route_hours = RouteHour::whereIn('id', $route_hour_ids)->get();
+        $route_hours = RouteHour::whereIn('id', $route_hour_ids)
+            ->with(['route', 'busType', 'route.from_location', 'route.to_location'])->get();
         $list_bus = collect([]);
         foreach ($route_hours as $route_hour) {
             $list_bus = $list_bus->merge($this->getListBusForRoute($route_hour, $pickup_date, false));
