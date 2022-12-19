@@ -1464,7 +1464,8 @@ class BookingService
     public function canChangeDate(BusOrderDetail $busOrderDetail, User $user = null): bool
     {
         if ($this->isHolidayBookingDetail($busOrderDetail)) {
-            if (empty($user) || !$user->hasRole(['Managers', 'Supervisors'])) {
+            $allowRoles = $this->settingService->getSetting('allow_change_holiday_ticket_roles', ['Managers', 'Supervisors']);
+            if (empty($user) || !$user->hasRole($allowRoles)) {
                 return false;
             }
         }
