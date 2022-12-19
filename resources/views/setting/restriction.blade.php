@@ -100,6 +100,34 @@
                         </table>
                     </div>
                 </div>
+                <h5>{{ __('Holidays') }}</h5>
+                <div class="row">
+                    <div class="col-md-11 col-md-offset-1"><strong>{{ __('Allow this Role to change holiday tickets') }}</strong></div>
+                    <div class="col-md-5 col-md-offset-2">
+                        <table class="table table-bordered">
+                            <thead>
+                            <tr>
+                                <th width="150" style="vertical-align: middle">{{ __('Select a role') }}</th>
+                                <th width="400">
+                                    <select class="form-control" name="allow_change_holiday_ticket_roles">
+                                        @foreach($roles as $role)
+                                            <option value="{{ $role->name }}">{{ $role->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </th>
+                                <th width="100"><button type="button" class="btn btn-sm btn-primary" @click="updateRestrictionItem('allow_change_holiday_ticket_roles', $event)">{{ __('Add') }}</button></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr v-for="allowRole in changeHolidayTicketRoles">
+                                <td></td>
+                                <td>@{{ allowRole }}</td>
+                                <td><button type="button" class="btn btn-sm btn-danger" @click="removeRestrictionItem('allow_change_holiday_ticket_roles', allowRole)">{{ __('Delete') }}</button></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </form>
     </div>
@@ -111,5 +139,5 @@
         const UsersBookFromLocation = JSON.parse(atob('{{ base64_encode(json_encode($usersBookFromLocation)) }}'));
     </script>
     <script src="https://unpkg.com/vue@3"></script>
-    <script src="{{ asset('js/setting_restrictions.js?v=1.0.2') }}"></script>
+    <script src="{{ asset('js/setting_restrictions.js?v=1.0.3') }}"></script>
 @endpush

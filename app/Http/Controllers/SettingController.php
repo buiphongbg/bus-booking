@@ -11,6 +11,7 @@ use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Role;
 
 class SettingController extends Controller
 {
@@ -110,8 +111,11 @@ class SettingController extends Controller
             $usersBookFromLocation = $users->whereIn('id', json_decode($settings['users_booking_from_location'], true));
         }
 
+        $settings['allow_change_holiday_ticket_roles'] = json_decode($settings['allow_change_holiday_ticket_roles'], true) ?? [];
+        $roles = Role::all();
+
         return view('setting.restriction', compact('settings', 'locations', 'users',
-            'bookFromLocations', 'usersBookFromLocation'));
+            'bookFromLocations', 'usersBookFromLocation', 'roles'));
     }
 
     public function updateRestriction(Request $request)
@@ -139,12 +143,13 @@ class SettingController extends Controller
         switch ($request->input('key')) {
             case 'users_booking_from_location':
             case 'only_book_from_locations':
+            case 'allow_change_holiday_ticket_roles':
                 $setting = $this->settingService->getSetting($request->input('key'), []);
                 $setting[] = $request->input('value');
                 Setting::updateOrCreate([
                     'setting_key' => $request->input('key')
                 ], [
-                    'setting_value' => json_encode(array_unique($setting))
+                    'setting_value' => json_encode(array_unique(array_filter($setting)))
                 ]);
                 $this->settingService->clearCache();
                 return [
@@ -164,6 +169,7 @@ class SettingController extends Controller
         switch ($request->input('key')) {
             case 'users_booking_from_location':
             case 'only_book_from_locations':
+            case 'allow_change_holiday_ticket_roles':
                 $setting = $this->settingService->getSetting($request->input('key'), []);
                 $index = array_search($request->input('value'), $setting);
                 if ($index >= 0) {
@@ -171,7 +177,7 @@ class SettingController extends Controller
                     Setting::updateOrCreate([
                         'setting_key' => $request->input('key')
                     ], [
-                        'setting_value' => json_encode($setting)
+                        'setting_value' => json_encode(array_values($setting))
                     ]);
                     $this->settingService->clearCache();
                 }

@@ -7,7 +7,8 @@ createApp({
             allowBookingUntil: SETTINGS.allow_booking_until || '',
             allowBookingUntilUpdate: false,
             bookFromLocations: {},
-            usersBookFromLocation: {}
+            usersBookFromLocation: {},
+            changeHolidayTicketRoles: SETTINGS.allow_change_holiday_ticket_roles || [],
         }
     },
     mounted() {
@@ -18,6 +19,7 @@ createApp({
             const inputElm = $(e.target).find('input');
             currentApp.allowBookingUntil = inputElm.val();
         });
+        console.log(this.changeHolidayTicketRoles);
     },
     watch: {
         allowBookingDaysAhead(newValue, oldValue) {
@@ -73,22 +75,34 @@ createApp({
                         return false;
                     });
                     break;
+                case 'allow_change_holiday_ticket_roles':
+                    index = currentApp.changeHolidayTicketRoles.findIndex(role => {
+                        if (role === settingValue) {
+                            return true;
+                        }
+                        return false;
+                    });
+                    break;
             }
             if (index === -1) {
                 $.post('/settings/restrictions/item', {key: key, value: settingValue}, function (res) {
                     if (res.success) {
+                        const name = $('[name=' + key + '] option:selected').text();
                         switch (key) {
                             case 'only_book_from_locations':
                                 currentApp.bookFromLocations.push({
                                     id: settingValue,
-                                    name: $('[name=' + key + '] option:selected').text()
+                                    name: name
                                 });
                                 break;
                             case 'users_booking_from_location':
                                 currentApp.usersBookFromLocation.push({
                                     id: settingValue,
-                                    name: $('[name=' + key + '] option:selected').text()
+                                    name: name
                                 });
+                                break;
+                            case 'allow_change_holiday_ticket_roles':
+                                currentApp.changeHolidayTicketRoles.push(settingValue);
                                 break;
                         }
                     }
@@ -116,6 +130,11 @@ createApp({
                                 case 'users_booking_from_location':
                                     currentApp.usersBookFromLocation = currentApp.usersBookFromLocation.filter(function (user) {
                                         return user.id !== id;
+                                    });
+                                    break;
+                                case 'allow_change_holiday_ticket_roles':
+                                    currentApp.changeHolidayTicketRoles = currentApp.changeHolidayTicketRoles.filter(function (role) {
+                                        return role !== id;
                                     });
                                     break;
                             }
