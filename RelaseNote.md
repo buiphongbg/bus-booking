@@ -191,3 +191,7 @@
 #### V2.7.6 - 2022-12-16
 - Fix error check can change date for holiday
 - Update rollback price for agent_logs
+#### V2.7.7 - 2022-12-19
+- Fix error generate list bus order for assign
+- Validate role change holiday ticket with setting
+- Update setting for allow role change holiday ticket

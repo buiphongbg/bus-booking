@@ -14,7 +14,7 @@
     <ul id="widgets" class="navbar-nav-custom pull-right">
         <li class="divider-vertical"></li>
         <li id="rss-widget" class="dropdown dropdown-left-responsive">
-            <a href="javascript:">v2.7.6</a>
+            <a href="javascript:">v2.7.7</a>
         </li>
         <li class="divider-vertical"></li>
         <li class="dropdown dropdown-left-responsive">
