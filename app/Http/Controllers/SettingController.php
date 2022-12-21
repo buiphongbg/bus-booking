@@ -111,7 +111,9 @@ class SettingController extends Controller
             $usersBookFromLocation = $users->whereIn('id', json_decode($settings['users_booking_from_location'], true));
         }
 
-        $settings['allow_change_holiday_ticket_roles'] = json_decode($settings['allow_change_holiday_ticket_roles'], true) ?? [];
+        $settings['allow_change_holiday_ticket_roles'] = !empty($settings['allow_change_holiday_ticket_roles']) ?
+            json_decode($settings['allow_change_holiday_ticket_roles'], true) : [];
+
         $roles = Role::all();
 
         return view('setting.restriction', compact('settings', 'locations', 'users',
