@@ -195,3 +195,5 @@
 - Fix error generate list bus order for assign
 - Validate role change holiday ticket with setting
 - Update setting for allow role change holiday ticket
+#### V2.7.8 - 2022-12-20
+- Fix error get setting allow_change_holiday_ticket_roles
