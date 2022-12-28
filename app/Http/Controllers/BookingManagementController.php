@@ -335,6 +335,7 @@ class BookingManagementController extends Controller
         $order_detail_info['cancel_fee'] = $cancel_fee;
         $order_detail_info['refund_type'] = $refund_type;
         $order_detail_info['is_holiday'] = $this->bookingService->isHolidayBookingDetail($order_detail);
+        $order_detail_info['can_change'] = $this->bookingService->canChangeDate($order_detail, Auth::user());
         return $order_detail_info;
     }
 }
