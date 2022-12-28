@@ -101,31 +101,16 @@ class BookingManagementController extends Controller
                 'success' => true,
                 'message' => '',
                 'order_details' => $order_details->map(function ($order_detail) {
-                    $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
-                    $order_detail_info['route_name'] = $order_detail->route->name;
-                    $order_detail_info['from_id'] = $order_detail->route->from;
-                    $order_detail_info['to_id'] = $order_detail->route->to;
-                    $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
-                    $order_detail_info['cancel_fee'] = $this->bookingService->getCancelFee($order_detail);
-                    $order_detail_info['is_holiday'] = $this->bookingService->isHolidayBookingDetail($order_detail);
-                    return $order_detail_info;
+                    return $this->getOrderDetail($order_detail);
                 })
             ];
         } elseif (!empty($id)) {
             $order_detail = BusOrderDetail::find($id);
             if (!empty($order_detail)) {
-                $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
-                $order_detail_info['route_name'] = $order_detail->route->name;
-                $order_detail_info['from_id'] = $order_detail->route->from;
-                $order_detail_info['to_id'] = $order_detail->route->to;
-                $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
-                $order_detail_info['cancel_fee'] = $this->bookingService->getCancelFee($order_detail);
-                $order_detail_info['is_holiday'] = $this->bookingService->isHolidayBookingDetail($order_detail);
-                $order_detail_info['can_change'] = $this->bookingService->canChangeDate($order_detail, Auth::user());
                 return [
                     'success' => true,
                     'message' => '',
-                    'order_detail' => $order_detail_info
+                    'order_detail' => $this->getOrderDetail($order_detail)
                 ];
             }
         }
@@ -337,5 +322,20 @@ class BookingManagementController extends Controller
         return [
             'items' => $routes
         ];
+    }
+
+    protected function getOrderDetail(BusOrderDetail $order_detail): array
+    {
+        $order_detail_info = $order_detail->only(['id', 'seat_id', 'price', 'time_to_start']);
+        $order_detail_info['route_name'] = $order_detail->route->name;
+        $order_detail_info['from_id'] = $order_detail->route->from;
+        $order_detail_info['to_id'] = $order_detail->route->to;
+        $order_detail_info['start_date'] = $order_detail->bus_order->date_to_start;
+        [$cancel_fee, $refund_type] = $this->bookingService->getCancelFee($order_detail);
+        $order_detail_info['cancel_fee'] = $cancel_fee;
+        $order_detail_info['refund_type'] = $refund_type;
+        $order_detail_info['is_holiday'] = $this->bookingService->isHolidayBookingDetail($order_detail);
+        $order_detail_info['can_change'] = $this->bookingService->canChangeDate($order_detail, Auth::user());
+        return $order_detail_info;
     }
 }
